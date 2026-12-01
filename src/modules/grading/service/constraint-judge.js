@@ -161,7 +161,7 @@ export class ConstraintJudge {
     }
     if (reply instanceof Error) {
       return {
-        verdicts: allUnsure(`model-error: ${reply.message}`),
+        verdicts: allUnsure('model-error'),
         call: record('model-error'),
       };
     }

@@ -18,6 +18,7 @@
  * @typedef {{
  *   constraintId: string,
  *   verdict: 'pass' | 'violation' | 'unsure',
+ *   reason?: string,
  *   evidence: Array<{ line: number, text: string }>,
  *   deduction?: number,
  * }} VerdictInput
@@ -26,6 +27,7 @@
  *   submissionId: string,
  *   constraintId: string,
  *   verdict: 'pass' | 'violation' | 'unsure',
+ *   reason?: string,
  *   evidence: Array<{ line: number, text: string }>,
  *   deduction: number,
  *   isReviewed: boolean,
@@ -46,7 +48,7 @@
  *   studentId: string,
  *   source: string,
  *   constraintId: string,
- *   proposal: { verdict: 'pass' | 'violation' | 'unsure', evidence: Array<{ line: number, text: string }> },
+ *   proposal: { reason?: string, verdict: 'pass' | 'violation' | 'unsure', evidence: Array<{ line: number, text: string }> },
  *   decision: Decision | null,
  * }} ReviewRow
  * @typedef {{
@@ -70,6 +72,8 @@
  *   findJobsBySubmission(submissionId: string): Promise<JudgeJob[]>,
  *   findReviewQueue(labId: string): Promise<ReviewRow[]>,
  *   findReviewRow(labId: string, verdictId: string): Promise<ReviewRow | null>,
+ *   publish(labId:string,key:string,now:Date,snapshot:(rows:ReviewRow[])=>Record<string,number>):Promise<{publishedAt:string,replayed:boolean}>,
+ *   publishedDeduction(labId:string,submissionId:string):Promise<number|undefined>,
  *   saveDecision(verdictId: string, decision: Decision): Promise<void>,
  * }} JudgeJobsRepository
  */

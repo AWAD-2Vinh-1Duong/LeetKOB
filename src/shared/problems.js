@@ -1,6 +1,11 @@
 // RFC 9457 problem types. Slugs and titles are fixed by the endpoint contracts in docs/contract/.
 export const PROBLEMS = /** @type {const} */ ({
   'validation-error': { status: 400, title: 'Request body is invalid' },
+  'review-pending': {
+    status: 409,
+    title: 'Review queue has pending decisions',
+  },
+  'invalid-cursor': { status: 400, title: 'Invalid pagination cursor' },
   'idempotency-key-missing': {
     status: 400,
     title: 'Idempotency-Key header is required',

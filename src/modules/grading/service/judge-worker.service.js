@@ -90,6 +90,7 @@ export class JudgeWorkerService {
         constraintId: v.constraintId,
         verdict: v.verdict,
         evidence: v.evidence,
+        ...(v.verdict === 'unsure' && v.reason ? { reason: v.reason } : {}),
         deduction: 0,
       }));
 
@@ -194,7 +195,7 @@ export class JudgeWorkerService {
       }
     }
 
-    /** @type {Map<string, { verdict: 'pass' | 'violation' | 'unsure', evidence: Array<{ line: number, text: string }> }>} */
+    /** @type {Map<string, { reason?:string, verdict: 'pass' | 'violation' | 'unsure', evidence: Array<{ line: number, text: string }> }>} */
     const decided = new Map();
     const semantic = [];
 
@@ -224,16 +225,26 @@ export class JudgeWorkerService {
         decided.set(v.constraintId, {
           verdict: v.verdict,
           evidence: v.evidence,
+          reason:
+            v.reason ??
+            (v.decidedBy === 'model' && v.verdict === 'unsure'
+              ? 'model returned unsure'
+              : undefined),
         });
       }
     }
 
     const verdicts = ctx.lab.constraints.map((c) => {
-      const d = decided.get(c.id) ?? { verdict: 'unsure', evidence: [] };
+      const d = decided.get(c.id) ?? {
+        verdict: 'unsure',
+        evidence: [],
+        reason: this.judge ? 'judge returned no verdict' : 'model unavailable',
+      };
       return /** @type {VerdictInput} */ ({
         constraintId: c.id,
         verdict: d.verdict,
         evidence: d.evidence,
+        reason: d.reason,
         deduction: 0,
       });
     });
