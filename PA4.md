@@ -71,14 +71,11 @@
 
 ## 5. Where we stop it
 
-1. **Who pays when the checker is wrong?**
-   - [Quantify using your lab numbers: e.g., in a lab of 80 students with a `[X]`-point constraint deduction, a false positive (`wrongful deduction`) unfairly penalizes compliant students, potentially causing course failure/scholarship loss and triggering up to `[N]` manual appeals. Conversely, a false negative lets a rule-breaking submission pass without penalty, undermining grading fairness.]
-2. **How do you know it is wrong?**
-   - [Explain your detection layers with metrics: (a) Pre-merge CI `eval-gate` blocks any change causing `> 0` wrongful deductions or `< 90%` recall; (b) Runtime guardrails `G1`–`G4` automatically convert malformed JSON, hallucinated/misaligned evidence lines, timeouts, or over-budget calls into `unsure` with explicit failure reasons; (c) Server-side random 10% sampling (`Math.ceil(0.1 * passCount)`) surfaces potential false negatives in the review queue; (d) Post-publish student appeals catch any remaining errors.]
-3. **Where do you stop it?**
-   - [Trace the pipeline gates: deterministic AST/syntax hard rules decide ban-lists first without LLM calls $\rightarrow$ guardrails sanitize/verify LLM verdicts and strip any model-suggested deductions $\rightarrow$ the human gate blocks `POST /labs/:labId/publish` at the API layer (`4xx` RFC 9457) until the TA has reviewed every `violation`, `unsure`, and sampled `pass` in the queue.]
-4. **Why the human gate sits on `Publish` and not on every verdict (including the cost of unsampled passes):**
-   - [Explain the engineering trade-off with your numbers: `Publish` is the irreversible state transition that exposes deductions to students. Placing the gate on `Publish` batches review work and guarantees no unreviewed deduction ever leaks, while avoiding blocking the async worker pipeline. For a typical lab of `[80]` submissions where `[~70]` are `pass`, sampling 10% sends `[7]` passes to the queue and leaves `[63]` unsampled passes (`90%`). Reviewing all `[63]` unsampled passes at `[2–3]` minutes per submission would cost the TA `[126–189]` minutes (`~2–3 hours`) of manual labor per lab—defeating the purpose of automation—whereas the 10% random audit + post-publish appeal mechanism bounds the residual risk at near-zero human overhead.]
+Our HTTP test lab assigns 3 points to the sorting constraint and 4 to the merge constraint. A false violation on sorting would cost a compliant student 3 points if a TA accepted it. A missed violation can leave a rule-breaking submission with those points. These figures come from the test fixture.
+
+The TA sees the original source, proposed verdict, evidence and configured deduction. Every violation and unsure enters the queue. In our fixed lab sample, 23 pass verdicts produce 3 additional reviews. The other 20 passes receive no routine inspection. A missed violation among them can survive publication. At an assumed two minutes per review, inspecting all 20 would add 40 minutes to this fixture; we have not measured staff review time.
+
+The worker stores a proposal. A staff decision records the deduction, and Publish checks all selected verdicts before making the reviewed total visible. In the 51-item HTTP test, reviewing the first 50 still leaves Publish blocked. Placing the check at publication lets workers finish grading while the TA reviews the batch. See the [HTTP tests](tests/labs/review-queue.test.js) and [Publish contract](docs/contract/publish-lab.md).
 
 ---
 

@@ -81,6 +81,7 @@ describe('review queue (PostgreSQL)', { skip: !hasDb }, () => {
       {
         constraintId: 'c2',
         verdict: /** @type {const} */ ('unsure'),
+        reason: 'schema: no answer for this constraint',
         evidence: [],
       },
     ];
@@ -123,6 +124,7 @@ describe('review queue (PostgreSQL)', { skip: !hasDb }, () => {
     });
     assert.deepEqual(decided.body.proposal, {
       verdict: 'unsure',
+      reason: 'schema: no answer for this constraint',
       evidence: [],
     });
 
@@ -158,5 +160,37 @@ describe('review queue (PostgreSQL)', { skip: !hasDb }, () => {
       'studentId',
     ]);
     assert.equal(JSON.stringify(seen.body).includes('deduction'), false);
+
+    const publish = () =>
+      request(app)
+        .post('/labs/lab-a/publish')
+        .set('Authorization', taAuth)
+        .set('Idempotency-Key', 'pg-publish');
+    assert.equal((await publish()).status, 409);
+    assert.equal(
+      (
+        await request(app)
+          .put(`/labs/lab-a/review-queue/${c1.id}`)
+          .set('Authorization', taAuth)
+          .send({ verdict: 'pass' })
+      ).status,
+      200,
+    );
+    const responses = await Promise.all([publish(), publish()]);
+    assert.deepEqual(
+      responses.map((r) => r.status),
+      [200, 200],
+    );
+    assert.equal(
+      responses.filter((r) => r.headers['idempotent-replayed'] === 'true')
+        .length,
+      1,
+    );
+    const restarted = createApp({ jwtSecret: SECRET, pool });
+    const published = await request(restarted)
+      .get(`/submissions/${sub.body.id}`)
+      .set('Authorization', studentAuth);
+    assert.equal(published.status, 200);
+    assert.equal(published.body.deduction, 4);
   });
 });

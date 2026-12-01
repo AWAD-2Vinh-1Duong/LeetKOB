@@ -1,8 +1,8 @@
 # Review queue
 
-Revision 1. Source of truth for the content of `GET /labs/{labId}/review-queue` and for `PUT /labs/{labId}/review-queue/{verdictId}`. Who may open the queue, and the order of the checks, is in `auth-and-lab-access.md` section 4. Errors are RFC 9457 problem details with `type` = `https://leettkob.dev/problems/<slug>`; a slug used in another contract keeps its status there.
+Revision 2. Source of truth for the content of `GET /labs/{labId}/review-queue` and for `PUT /labs/{labId}/review-queue/{verdictId}`. Who may open the queue, and the order of the checks, is in `auth-and-lab-access.md` section 4. Errors are RFC 9457 problem details with `type` = `https://leettkob.dev/problems/<slug>`; a slug used in another contract keeps its status there.
 
-A verdict is one (submission, constraint) pair. The hard rules or the model write a **proposal** (`pass`, `violation` or `unsure`). Only a TA's **decision** (`pass` or `violation`) can become a deduction, and nothing in this build turns a decision into a published mark: there is no Publish action yet. Students never see a proposal or a decision before publishing (product owners' FAQ-08).
+A verdict is one (submission, constraint) pair. The hard rules or the model write a **proposal** (`pass`, `violation` or `unsure`). Only a TA's **decision** (`pass` or `violation`) can become a deduction, and the Publish endpoint freezes the reviewed deductions for student access. Students never see a proposal or a decision before publishing (product owners' FAQ-08).
 
 ## 1. GET /labs/{labId}/review-queue
 
@@ -29,9 +29,11 @@ A verdict is one (submission, constraint) pair. The hard rules or the model writ
 }
 ```
 
-- One item per stored verdict of the lab's submissions, ordered by the submission's creation time, then by `constraintId`. A lab with no judged submission gives `{ "items": [] }`.
+- The queue includes every `violation`, every `unsure`, and a server-selected sample of `ceil(pass verdicts / 10)` per lab. The server ranks pass verdicts by hashing the lab ID and verdict ID. The sample stays the same as long as the set of verdicts is unchanged.
+- Items are ordered by submission creation time, then submission ID, then constraint ID. A page contains at most 50 items. When more items exist, send the returned `nextCursor` as the `cursor` query parameter. A cursor that no longer identifies an item in the queue returns 400 `invalid-cursor` so the client can restart. An empty queue returns `{ "items": [] }`.
 - `constraint` and `deduction` come from the lab's constraint: the deduction is the number the TA set on the lab, never one from a model (FAQ-11).
 - `source` is the whole submitted code, so the TA can check the evidence lines (FAQ-09).
+- An unsure proposal includes `proposal.reason` when the checker recorded a cause. Historical rows without a recorded cause omit this field. Pass and violation proposals omit it.
 - `proposal` is what the hard rules or the model said. A TA decision never changes it.
 - `decision` is `null` until a TA decides, then `{ "verdict", "evidence", "deduction", "reviewedBy", "reviewedAt" }` (section 2).
 

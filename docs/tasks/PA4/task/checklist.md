@@ -102,13 +102,13 @@
 
 ### Giai đoạn 3: Hoàn thiện Review Queue & Khóa Cổng API `Publish` (Ngày 29/11 – 30/11)
 
-- [ ] **T08** — **Hoàn thiện `GET /labs/:labId/review-queue` & Lấy mẫu ngẫu nhiên 10% `pass` (Luật `H1`)**
+- [x] **T08** — **Hoàn thiện `GET /labs/:labId/review-queue` & Lấy mẫu ngẫu nhiên 10% `pass` (Luật `H1`)**
   - **Phụ trách:** `@Quang Vinh`
   - **Phụ thuộc:** `T01`
   - **Chi tiết:** Thay thế mảng rỗng hiện tại của `GET /labs/:labId/review-queue` bằng truy vấn dữ liệu thật từ bảng `verdicts`. Đảm bảo queue chứa: **100% `violation`**, **100% `unsure`**, và **ngẫu nhiên 10% số verdict `pass`** (làm tròn lên `Math.ceil`, do server tự bốc ngẫu nhiên chứ không lấy những bài nộp đầu tiên), kèm lý do chi tiết khi rơi vào `unsure` (timeout, schema, evidence mismatch, cost cap). Viết unit/integration test với **fixed seed** để chứng minh tính ngẫu nhiên và tỷ lệ 10%.
   - **Tiêu chí xong:** API trả về đầy đủ danh sách cần duyệt (kèm phân trang cursor); test fixed seed pass.
 
-- [ ] **T09** — **Khóa cứng API `Publish` & Kiểm tra phân quyền (Luật `H2`, `H3`)**
+- [x] **T09** — **Khóa cứng API `Publish` & Kiểm tra phân quyền (Luật `H2`, `H3`)**
   - **Phụ trách:** `@Quang Vinh`
   - **Phụ thuộc:** `T08`
   - **Chi tiết:** Cài đặt endpoint `POST /labs/:labId/publish` (hỗ trợ `Idempotency-Key` và chuẩn lỗi RFC 9457):

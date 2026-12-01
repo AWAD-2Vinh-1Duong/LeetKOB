@@ -2,6 +2,22 @@
 
 Khi ghi AI Log thì phải ghi ở trên cùng.
 
+## 2026-12-01 — Preserve unsure reasons in the Review Queue (PA#4 T08, Quang Vinh)
+
+Tool: Codex. A new HTTP test reproduced the worker dropping a timeout reason before storage. The worker now preserves the checker reason on each unsure verdict, including through PostgreSQL replay. Historical rows keep an unknown cause. The public review field uses a generic model-error reason for provider exceptions.
+
+## 2026-12-01 — Publish gate (PA#4 T09, Quang Vinh)
+
+Tool: Codex. Added HTTP tests for staff access, pending reviews beyond page one, concurrent replay and frozen student deductions. Replaced the example review-cost numbers in PA4.md with counts from the sampling test and marked the time per review as an assumption.
+
+## 2026-12-01 — Review Queue sampling and Publish contract (PA#4 T08–T09, Quang Vinh)
+
+Tool: Codex
+Asked for: Start the PA4 Human Gate work at T08 and T09.
+Kept: Added contract-first HTTP tests, server-side seeded pass sampling, cursor pagination, and a draft Publish contract.
+Changed: Based T08 on the existing verdict and review repositories. The checklist still described an empty queue, but the current API already reads stored proposals and decisions.
+Rejected: Taking the first 10% of pass verdicts would follow submission order. The queue ranks passes by a stable lab-seeded hash before selecting the sample.
+
 ## 2026-11-28 — Update AGENTS.md, .gitignore, CODEOWNERS & PA#4 Context Log (PA#4 T02, Dương)
 
 Tool: Antigravity
@@ -9,6 +25,7 @@ Asked for: Run pre-flight checks on branch and existing config, then execute tas
 Kept: Verified `feat/pa4-prototype` branch and `LLM_COST_CAP_PER_LAB_USD=` already present in `.env.example`; updated `AGENTS.md` and `.gitignore` (verified `git check-ignore -v marking.env`); created `.github/CODEOWNERS` (`@AWAD-2Vinh-1Duong`); updated `docs/tasks/PA4/context/context-28-11.md`; ran `npm run format && npm run check` (lint, format:check, typecheck, 234/234 tests pass) and committed `f8d5c79` locally. Note: prepare for PA4.
 Changed:
 Rejected:
+
 ## 2026-11-28 — PA#3 Submission Docs & E2E Recording Link Sync (PA#3 T22, Dương)
 
 Tool: Antigravity

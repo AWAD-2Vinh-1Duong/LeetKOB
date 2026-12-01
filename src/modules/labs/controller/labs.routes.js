@@ -1,3 +1,4 @@
+import { requireIdempotencyKey } from '../../../middlewares/index.js';
 import express from 'express';
 
 /**
@@ -22,6 +23,13 @@ export function createLabsRouter({ controller, requireAuth }) {
     requireAuth,
     express.json({ limit: '16kb', strict: false }),
     controller.decide,
+  );
+  router.post(
+    '/:labId/publish',
+    requireAuth,
+    controller.requirePublishAccess,
+    requireIdempotencyKey,
+    controller.publish,
   );
   return router;
 }

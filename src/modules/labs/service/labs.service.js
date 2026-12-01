@@ -1,4 +1,4 @@
-import { randomUUID } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 import { assertStaff } from '../../auth/service/roles.js';
 import { ProblemError } from '../../../shared/problems.js';
 
@@ -88,18 +88,57 @@ export class LabService {
   }
 
   /**
-   * Every stored verdict of the lab, with the constraint text and the deduction the TA set.
-   * shortcut: lists every verdict; FAQ-10 asks for all violations, all unsure and a 10% sample
-   * of the passes, which comes with the Publish work (PA#4).
+   * A page of the lab's mandatory verdicts and sampled passes.
    * @param {Viewer} user
    * @param {string} labId
-   * @returns {Promise<{ items: ReviewItem[] }>}
+   * @param {unknown} [cursor]
+   * @returns {Promise<{ items: ReviewItem[], nextCursor?: string }>}
    */
-  async openReviewQueue(user, labId) {
+  async openReviewQueue(user, labId, cursor) {
     const lab = await this.getReviewable(user, labId);
-    if (!this.judgeJobsRepository) return { items: [] };
-    const rows = await this.judgeJobsRepository.findReviewQueue(lab.id);
-    return { items: rows.map((row) => toItem(lab, row)) };
+    const rows =
+      (await this.judgeJobsRepository?.findReviewQueue(lab.id)) ?? [];
+    const queue = selectReviewRows(lab.id, rows);
+    const first =
+      cursor === undefined
+        ? 0
+        : queue.findIndex((row) => row.id === cursor) + 1;
+    if (cursor !== undefined && first === 0) {
+      throw new ProblemError(
+        'invalid-cursor',
+        'Restart at the first page of the review queue.',
+      );
+    }
+    const page = queue.slice(first, first + 50);
+    return {
+      items: page.map((row) => toItem(lab, row)),
+      ...(first + page.length < queue.length
+        ? { nextCursor: page.at(-1)?.id }
+        : {}),
+    };
+  }
+
+  /** @param {string} labId @param {string} key */
+  async publish(labId, key) {
+    if (!this.judgeJobsRepository)
+      throw new Error('Publication repository is unavailable');
+    return this.judgeJobsRepository.publish(labId, key, this.now(), (rows) => {
+      if (selectReviewRows(labId, rows).some((row) => !row.decision)) {
+        throw new ProblemError(
+          'review-pending',
+          'Review all selected verdicts before publishing.',
+        );
+      }
+      /** @type {Record<string,number>} */
+      const deductions = Object.create(null);
+      for (const row of rows) {
+        deductions[row.submissionId] =
+          (deductions[row.submissionId] ?? 0) +
+          Math.round((row.decision?.deduction ?? 0) * 100);
+      }
+      for (const id of Object.keys(deductions)) deductions[id] /= 100;
+      return deductions;
+    });
   }
 
   /**
@@ -148,6 +187,28 @@ export class LabService {
     await this.judgeJobsRepository.saveDecision(row.id, decision);
     return toItem(lab, { ...row, decision });
   }
+}
+
+/**
+ * @param {string} labId
+ * @param {ReviewRow[]} rows
+ */
+export function selectReviewRows(labId, rows) {
+  const rankedPasses = rows
+    .filter((row) => row.proposal.verdict === 'pass')
+    .map(({ id }) => ({
+      id,
+      rank: createHash('sha256').update(`${labId}\0${id}`).digest('hex'),
+    }))
+    .sort((a, b) => a.rank.localeCompare(b.rank) || a.id.localeCompare(b.id));
+  const sample = new Set(
+    rankedPasses
+      .slice(0, Math.ceil(rankedPasses.length / 10))
+      .map(({ id }) => id),
+  );
+  return rows.filter(
+    (row) => row.proposal.verdict !== 'pass' || sample.has(row.id),
+  );
 }
 
 /**

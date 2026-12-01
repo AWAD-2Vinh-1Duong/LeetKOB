@@ -48,6 +48,14 @@ export class SubmissionsController {
       req.params.id,
     );
     const { id, labId, studentId, language, status, createdAt } = submission;
-    res.json({ id, labId, studentId, language, status, createdAt });
+    res.json({
+      id,
+      labId,
+      studentId,
+      language,
+      status,
+      createdAt,
+      deduction: submission.deduction,
+    });
   };
 }
