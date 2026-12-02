@@ -34,6 +34,7 @@ A verdict is one (submission, constraint) pair. The hard rules or the model writ
 - `constraint` and `deduction` come from the lab's constraint: the deduction is the number the TA set on the lab, never one from a model (FAQ-11).
 - `source` is the whole submitted code, so the TA can check the evidence lines (FAQ-09).
 - An unsure proposal includes `proposal.reason` when the checker recorded a cause. Historical rows without a recorded cause omit this field. Pass and violation proposals omit it.
+- Lab cost cap (`LLM_COST_CAP_PER_LAB_USD`): before calling the model for a submission, the worker adds up the recorded cost of every model call for that lab. When the total has reached the cap, the model is not called; every constraint the hard rules cannot decide is `unsure` with `proposal.reason` starting `cost cap:`. Hard-rule verdicts are unchanged. With no cap set, there is no limit.
 - `proposal` is what the hard rules or the model said. A TA decision never changes it.
 - `decision` is `null` until a TA decides, then `{ "verdict", "evidence", "deduction", "reviewedBy", "reviewedAt" }` (section 2).
 
