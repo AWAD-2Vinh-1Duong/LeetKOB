@@ -38,3 +38,10 @@
    - Tạo nhánh `gate/*` cố tình phá prompt/checker → mở PR → lưu link PR bị `eval-gate` báo đỏ chặn merge.
    - Push commit sửa checker (không sửa data/label) → chứng minh PR chuyển xanh.
    - Kích hoạt `workflow_dispatch` 3 lần trên cùng 1 commit ổn định → tải artifact `eval-gate-results-*` để lập bảng stability + chi phí 1 lần chạy cho `PA4.md`.
+
+### 4. T03 — Endpoint LLM public cho CI và `marking.env` (`@Thế Vinh`, với Claude Code)
+
+- **`Caddyfile`:** thêm site `llm.{$PUBLIC_DOMAIN}` (trên VPS là `llm.57.155.2.27.sslip.io`). Chỉ `/v1/*` được proxy tới `9router:20128` qua mạng Docker; mọi đường dẫn khác trả 404, dashboard 9router vẫn chỉ ở `127.0.0.1` của VPS. `caddy validate` và `caddy fmt` pass.
+- **Điều kiện an toàn:** 9router phải bật "Require API key" trước khi deploy, để gọi không có key nhận 401 (9router chỉ kiểm key khi setting `requireApiKey` bật).
+- **Việc người làm (Tier 3, không qua AI):** deploy trên VPS, nạp `LLM_BASE_URL=https://llm.57.155.2.27.sslip.io/v1`, `LLM_MODEL`, `LLM_API_KEY` vào GitHub Secrets, tạo `marking.env` ở máy local (không commit, `.gitignore` đã có).
+- **Chưa kiểm chứng:** gọi endpoint từ mạng ngoài và chạy `Dockerfile.checker --env-file marking.env`; T03 chỉ tick sau khi chạy được.
