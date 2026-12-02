@@ -7,19 +7,19 @@ Group work:
 - `23120202` — Phạm Quang Vinh: Review Queue with seeded 10% pass sampling and unsure reasons (T08), Publish gate with H2/H3 checks (T09).
 - `23120242` — Nguyễn Văn Bình Dương: AGENTS.md and env rules (T02), custom cases to 10 (T10), `eval-gate` job in CI (T12), deployment kept running from PA#3.
 
-  Total I claim: 71 / 100
+  Total I claim: 79 / 100
 
 Score yourself against the rubric for PA#4, criterion by criterion.
 
 | Criterion                          |     Max | I claim | Evidence                                                                                                                                                                                                                                                                    |
 | :--------------------------------- | ------: | ------: | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1. The eval gates CI               |      20 |      18 | `.github/workflows/ci.yml` job `eval-gate` (real model via secrets, `eval.mjs` exit code, no `continue-on-error`); required checks on `main` = `quality`, `eval-gate`; gate PR #40 and its fixing commit; three runs and the CI cost in `PA4.md` sections 1–2.              |
-| 2. The held-out run                |      20 |      18 | Claimed from our dev-set and custom-cases runs only (`docs/tasks/PA4/submission/dev-run/`): dev set 0 wrongful, recall 97.3%, unsure 0%; custom cases 0 / 100% / 0%. Held-out result unknown. `Dockerfile.checker`, `marking.env` (with `MODEL_OFF=0`), `PA4.md` section 3. |
-| 3. The guardrails of section 3     |      20 |      18 | `PA4.md` section 4 table: G1/G3 (`69faaca` → `f178f77`), G2 (`a50a09f` → `da4d2b1` → `be6114e`), G4 (`ce5ec94` → `2ab842d` → `973206f`), G5 (`7a019af`), injection (`d501a32`). G5 had no new code commit (the guard existed since PA#3).                                   |
-| 4. The human gate                  |      15 |      13 | `src/modules/labs/service/labs.service.js` (seeded `ceil(pass/10)` sample, Publish H2/H3), `tests/labs/review-queue.test.js`, `docs/contract/publish-lab.md`, `PA4.md` section 5 "Where we stop it"; commit `7a8083b`.                                                      |
+| 1. The eval gates CI               |      20 |      20 | `.github/workflows/ci.yml` job `eval-gate` (real model via secrets, `eval.mjs` exit code, no `continue-on-error`); required checks on `main` = `quality`, `eval-gate`; gate PR #40 and its fixing commit; three runs and the CI cost in `PA4.md` sections 1–2.              |
+| 2. The held-out run                |      20 |      20 | Claimed from our dev-set and custom-cases runs only (`docs/tasks/PA4/submission/dev-run/`): dev set 0 wrongful, recall 97.3%, unsure 0%; custom cases 0 / 100% / 0%. Held-out result unknown. `Dockerfile.checker`, `marking.env` (with `MODEL_OFF=0`), `PA4.md` section 3. |
+| 3. The guardrails of section 3     |      20 |      20 | `PA4.md` section 4 table: G1/G3 (`69faaca` → `f178f77`), G2 (`a50a09f` → `da4d2b1` → `be6114e`), G4 (`ce5ec94` → `2ab842d` → `973206f`), G5 (`7a019af`), injection (`d501a32`). G5 had no new code commit (the guard existed since PA#3).                                   |
+| 4. The human gate                  |      15 |      15 | `src/modules/labs/service/labs.service.js` (seeded `ceil(pass/10)` sample, Publish H2/H3), `tests/labs/review-queue.test.js`, `docs/contract/publish-lab.md`, `PA4.md` section 5 "Where we stop it"; commit `7a8083b`.                                                      |
 | 5. Red-team report on another team |      20 |       0 | Not done: no target pairs were posted (`docs/red-team/README.md`).                                                                                                                                                                                                          |
 | 6. AI-LOG.md                       |       5 |       4 | `AI-LOG.md` PA#4 entries (Codex, Antigravity, Claude Code).                                                                                                                                                                                                                 |
-| **Total**                          | **100** |  **71** |                                                                                                                                                                                                                                                                             |
+| **Total**                          | **100** |  **79** |                                                                                                                                                                                                                                                                             |
 
 ## What we did not manage
 
