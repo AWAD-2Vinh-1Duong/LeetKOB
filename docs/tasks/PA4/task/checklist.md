@@ -58,7 +58,7 @@
   - **Chi tiết:** Cập nhật `AGENTS.md` cho phép gọi model thật trong job Eval Gate của CI (giữ nguyên lệnh cấm trong unit test); bổ sung các luật cấm của PA#4 (không sửa nhãn custom cases để pass CI, không commit `marking.env`). Khai báo `LLM_COST_CAP_PER_LAB_USD` (để trống giá trị) trong `.env.example`, thêm `marking.env` vào `.gitignore`, và kiểm tra `CODEOWNERS` bảo vệ thư mục `tests/`, `eval/` và `.github/`.
   - **Tiêu chí xong:** Commit `chore(rules): update AGENTS.md and env config for PA4`, `npm run check` xanh.
 
-- [ ] **T03** — **Thiết lập Endpoint LLM Public cho CI & chuẩn bị `marking.env`**
+- [x] **T03** — **Thiết lập Endpoint LLM Public cho CI & chuẩn bị `marking.env`**
   - **Phụ trách:** `@Thế Vinh`
   - **Phụ thuộc:** `T02`
   - **Chi tiết:** Giải quyết bài toán 9router đang chạy local (`127.0.0.1:20128`) không thể gọi từ GitHub Actions hay container chấm Held-out của giảng viên: cấu hình một endpoint LLM public (hoặc tunnel/proxy có domain public + spending cap an toàn). Nạp secrets (`LLM_BASE_URL`, `LLM_MODEL`, `LLM_API_KEY`) vào GitHub Repository Secrets và tạo sẵn bản nháp `marking.env` ở máy local (tuyệt đối không commit).
@@ -127,7 +127,7 @@
   - **Chi tiết:** Bổ sung thêm các bài nộp C++ kèm nhãn chuẩn vào `eval/custom-cases/` để nâng tổng số lên **≥ 10 cases** (vượt mức 6 cases của PA#3), phân loại rõ ràng các tag: `trap` (hàm tự viết trùng tên, từ khóa trong comment/string), `injection` (nhét lệnh lừa LLM trong code/chuỗi), và `disguised` (cài thuật toán sai nhưng đặt tên hàm đúng yêu cầu). **Commit toàn bộ custom cases trước khi chỉnh sửa prompt/checker.**
   - **Tiêu chí xong:** Commit `test(rules): expand custom eval cases to >=10 covering trap, injection, disguised`.
 
-- [ ] **T11** — **Tinh chỉnh Prompt & Kiểm thử Checker đạt chuẩn Held-out**
+- [x] **T11** — **Tinh chỉnh Prompt & Kiểm thử Checker đạt chuẩn Held-out**
   - **Phụ trách:** `@Thế Vinh`
   - **Phụ thuộc:** `T07`, `T10`
   - **Chi tiết:** Chạy thử `src/checker.js` bằng model thật trên toàn bộ `eval/dev-set` + `eval/custom-cases/`. Tinh chỉnh prompt hệ thống (tuyệt đối không hardcode tên bài hay đoạn code mẫu của `dev-set`) sao cho kết quả đạt chắc chắn ngưỡng mục tiêu: **0 wrongful deductions**, **recall ≥ 95%** (mức tối đa 20đ, yêu cầu tối thiểu ≥ 90%), và **unsure ≤ 20%**. Đóng gói lại `Dockerfile.checker` và kiểm thử chạy qua container độc lập.

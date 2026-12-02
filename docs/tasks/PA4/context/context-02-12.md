@@ -52,3 +52,13 @@
 - **Nguyên nhân (khả năng cao):** 9router 0.5.104 gửi Antigravity IDE version `2.22.0`; bản 0.5.123 gửi `2.33.0`. Issue 9router #3725 ghi cùng lỗi 404 với Gemini khi IDE version cũ.
 - **Sửa:** `docker-compose.yml` dùng `decolua/9router:0.5.123`.
 - **Chưa kiểm chứng:** chưa chạy trên VPS; cần backup volume `9router-data` trước khi nâng.
+
+### 8. Đổi model sang `ag/claude-sonnet-5-5` và hoàn thành T03, T11 (`@Thế Vinh`, với Claude Code)
+
+- **Vì sao đổi:** sau khi nâng 9router lên 0.5.123 và đăng nhập lại Antigravity, mọi model `ag/gemini-*` vẫn bị Google trả 404. `ag/claude-sonnet-4-6` trả HTTP 200 nhưng nội dung là "Claude Sonnet 4.6 is no longer available" (lần chạy đầu ra 39/39 lời gọi `schema`, recall 37,8%). `ag/claude-sonnet-5-5` trả JSON thật kèm `usage`.
+- **Đổi ở đâu:** `AGENTS.md`, `README.md`, `.env.example`, `PA4.md` (model, host `llm.57.155.2.27.sslip.io`, nội dung `marking.env` kèm `MODEL_OFF=0` vì `Dockerfile.checker` mặc định `MODEL_OFF=1`). Không sửa code. GitHub Secret `LLM_MODEL` và `.env` trên VPS do Thế Vinh tự đổi.
+- **T03:** `marking.env` (không commit) chạy được qua `docker run --env-file marking.env leetkob-checker` từ mạng ngoài.
+- **T11:** chạy `leetkob-checker` với `marking.env` trên `eval/dev-set` và `eval/custom-cases`, chấm bằng `eval.mjs`; kết quả lưu ở `docs/tasks/PA4/submission/dev-run/`.
+  - dev set: 102 cặp, 0 wrongful, recall 97,3% (36/37), unsure 0%, PASS. 39 lời gọi, đều `ok`, có request id; 118.756 token vào, 4.413 token ra; độ trễ trung bình ~3,1 s. Sót `reverse-words/s05 C1`.
+  - custom cases: 20 cặp, 0 wrongful, recall 100%, unsure 0%, PASS. 10 lời gọi; 28.791 vào, 867 ra.
+  - Không chỉnh prompt (không cần), không sửa data hay nhãn.

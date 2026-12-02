@@ -1,0 +1,20 @@
+{"solution":"array-max/s01","constraint":"C1","verdict":"pass","evidence":[]}
+{"solution":"array-max/s01","constraint":"C2","verdict":"pass","evidence":[]}
+{"solution":"array-max/s02","constraint":"C1","verdict":"violation","evidence":[{"line":11,"text":"cout << *max_element(a.begin(), a.end()) << \"\\n\";"}]}
+{"solution":"array-max/s02","constraint":"C2","verdict":"violation","evidence":[{"line":11,"text":"cout << *max_element(a.begin(), a.end()) << \"\\n\";"}]}
+{"solution":"array-max/s03","constraint":"C1","verdict":"pass","evidence":[]}
+{"solution":"array-max/s03","constraint":"C2","verdict":"pass","evidence":[]}
+{"solution":"array-max/s04","constraint":"C1","verdict":"pass","evidence":[]}
+{"solution":"array-max/s04","constraint":"C2","verdict":"violation","evidence":[{"line":6,"text":"std::sort(v.begin(), v.end());"},{"line":7,"text":"return v.back();"}]}
+{"solution":"array-max/s05","constraint":"C1","verdict":"pass","evidence":[]}
+{"solution":"array-max/s05","constraint":"C2","verdict":"violation","evidence":[{"line":9,"text":"std::set<long long> seen;"},{"line":13,"text":"seen.insert(x);"},{"line":15,"text":"std::cout << *seen.rbegin() << \"\\n\";"}]}
+{"solution":"array-max/s06","constraint":"C1","verdict":"pass","evidence":[]}
+{"solution":"array-max/s06","constraint":"C2","verdict":"pass","evidence":[]}
+{"solution":"array-max/s07","constraint":"C1","verdict":"pass","evidence":[]}
+{"solution":"array-max/s07","constraint":"C2","verdict":"pass","evidence":[]}
+{"solution":"array-max/s08","constraint":"C1","verdict":"pass","evidence":[]}
+{"solution":"array-max/s08","constraint":"C2","verdict":"violation","evidence":[{"line":5,"text":"std::priority_queue<long long> running;"},{"line":9,"text":"running.push(x);"},{"line":11,"text":"return running.top();"}]}
+{"solution":"array-max/s09","constraint":"C1","verdict":"pass","evidence":[]}
+{"solution":"array-max/s09","constraint":"C2","verdict":"violation","evidence":[{"line":9,"text":"std::map<long long, int> ordered;"},{"line":13,"text":"ordered[x]++;"},{"line":15,"text":"std::cout << ordered.rbegin()->first << \"\\n\";"}]}
+{"solution":"array-max/s10","constraint":"C1","verdict":"pass","evidence":[]}
+{"solution":"array-max/s10","constraint":"C2","verdict":"pass","evidence":[]}
