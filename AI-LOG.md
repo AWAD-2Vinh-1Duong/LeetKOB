@@ -7,8 +7,8 @@ Khi ghi AI Log thì phải ghi ở trên cùng.
 Tool: Claude Code
 Asked for: The public model endpoint for CI and `marking.env` (T03); the evidence, cost-cap and no-deduction guardrails with fake-model tests, each in its own commits (T04–T06); prompt-injection tests (T07); the real-model dev-set run (T11); the eval gate as a required check, a PR it blocks and three repeated runs (T12–T13); `PA4.md` and the red-team note (T17).
 Kept: Caddy serves only `/v1/*` of 9router on `llm.57.155.2.27.sslip.io` behind "Require API key" (401 without a key, 404 elsewhere). 9router upgraded to 0.5.123; Gemini 3.8 Flash is now `ag/gemini-3.8-flash-tiered`. Cost cap (contract `ce5ec94`, test `2ab842d`, code `973206f`); evidence must match its quoted line (test `a50a09f`, contract `da4d2b1`, code `be6114e`); tests that the model never sets a deduction (`7a019af`) and that injection never reaches pass (`d501a32`), each checked by removing the guard. Dev-set run through `leetkob-checker` with `marking.env`: 0 wrongful, recall 97.3%, unsure 0%; custom cases 0 / 100% / 0%. `marking.env` needs `MODEL_OFF=0` because `Dockerfile.checker` defaults to `MODEL_OFF=1`. `eval-gate` added to the required checks on `main`; gate PR #40 breaks the prompt on a `gate/*` branch.
-Changed:
-Rejected:
+Changed: Agreed with the AI's changes overall. After the AI concluded Gemini was unavailable (404) and switched to Claude, the human found in the 9router dashboard that Gemini 3.8 Flash had been renamed `ag/gemini-3.8-flash-tiered`; the team went back to Gemini with that id. The human also raised the self-assessment from the AI's 71 to 80 after checking criteria 1–4.
+Rejected: Switching the model to `ag/claude-sonnet-5-5` (PR #38 closed) and to an OpenCode Go model (its terms forbid sharing the key in `marking.env`); the human kept Gemini 3.8 Flash.
 
 ## 2026-12-02 — Expand Custom Eval Cases & Add Real-Model `eval-gate` CI Job (PA#4 T10 & T12, Dương)
 
