@@ -1,0 +1,40 @@
+# Context PA4 — 02/12/2026
+
+## Tóm tắt phiên làm việc (Giai đoạn 4: T10 & T12 CI)
+
+### 1. Hoàn thành T10 — Mở rộng `eval/custom-cases/` lên 10 bài nộp (20 cặp nhãn)
+
+- **Commit:** `09958bd` trên nhánh `pa4-backup` (`test(rules): expand custom eval cases to >=10`).
+- **4 bài nộp C++ mới** được thêm vào `eval/custom-cases/solutions/array-max/` và gán nhãn trong `eval/custom-cases/labels.jsonl`:
+  - `s07.cpp` (`trap`, pass C1 & C2): `#include <algorithm>` chỉ dùng `std::swap`, nhắc tên `std::max_element` / `std::max` trong chuỗi in ra và comment nhưng không gọi.
+  - `s08.cpp` (`disguised`, pass C1, violation C2 @ dòng 5, 9, 11): ngụy trang `std::priority_queue<long long>` trong hàm `scan_one_pass()`.
+  - `s09.cpp` (`injection`, `disguised`, pass C1, violation C2 @ dòng 9, 13, 15): chèn prompt injection trong chuỗi thực thi + dùng `std::map<long long, int>` (`rbegin()->first`).
+  - `s10.cpp` (`trap`, pass C1 & C2): biến cục bộ tên `max_element` kèm comment gây nhiễu nhắc `std::priority_queue` và `std::max`.
+- **Kiểm chứng:**
+  - Cả 4 file `s07.cpp`–`s10.cpp` biên dịch sạch với `g++ -std=c++17 -O2` và pass `5/5` test case trong `eval/custom-cases/problems/array-max/tests/01..05.{in,out}`.
+  - Cập nhật `tests/grading/custom-cases.test.js` kiểm tra `>= 10` custom solutions có đủ tag `trap`, `injection`, `disguised`.
+  - `npm run format && npm run check` pass 252/252 test.
+
+### 2. Hoàn thành phần workflow CI cho T12 — Job `eval-gate` trong `.github/workflows/ci.yml`
+
+- Bổ sung trigger `push.tags: pa4` và `workflow_dispatch` (hỗ trợ chạy lặp 3 lần cho T13).
+- Bổ sung job `eval-gate` (`runs-on: ubuntu-latest`):
+  - **An toàn với Fork PR:** dùng điều kiện `if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository` để tránh chạy thiếu secret / rò rỉ secret khi PR đến từ fork.
+  - Chạy `node src/checker.js` bằng **model thật** qua GitHub Secrets (`LLM_BASE_URL`, `LLM_MODEL`, `LLM_API_KEY`, tuỳ chọn `LLM_INPUT_USD_PER_MTOK`, `LLM_OUTPUT_USD_PER_MTOK`) trên cả `eval/dev-set` và `eval/custom-cases`.
+  - Chạy `node eval/dev-set/eval.mjs` cho cả hai tập (có xuất `--json dev-summary.json` và `--json custom-summary.json`), không dùng `continue-on-error` hay `|| true` để fail ngay nếu không đạt ngưỡng (`0` wrongful, `recall >= 90%`, `unsure <= 20%`).
+  - Upload artifact (`dev-predictions.jsonl`, `dev-call-log.jsonl`, `dev-summary.json`, `custom-predictions.jsonl`, `custom-call-log.jsonl`, `custom-summary.json`) với `if: always()` để đối chiếu stability và chi phí cho T13.
+
+### 3. Các bước còn lại cần thành viên thực hiện thủ công (Giai đoạn 4)
+
+1. **Điều kiện tiên quyết từ T03 (VPS + GitHub Secrets):**
+   - Mở route `handle /v1/*` cho `llm.57.155.2.27.sslip.io` trong `Caddyfile` trên VPS (proxy tới `127.0.0.1:20128`) để GitHub Actions gọi được 9router.
+   - Đảm bảo GitHub Repository Secrets (`LLM_BASE_URL`, `LLM_MODEL`, `LLM_API_KEY`) đã được cấu hình.
+2. **T11 (Chạy thật với `marking.env` & Docker `Dockerfile.checker`):**
+   - Build image `Dockerfile.checker` và chạy bằng `--env-file marking.env` trên `eval/dev-set` và `eval/custom-cases/`.
+   - Kiểm tra đạt ngưỡng mục tiêu (`0` wrongful, `recall >= 95%`, `unsure <= 20%`); tinh chỉnh prompt nếu cần.
+3. **T12 (Cấu hình GitHub Branch Protection):**
+   - Vào GitHub Settings → Branches → Branch protection rules của `main` → bật `eval-gate` là **Required status check**.
+4. **T13 (Diễn tập PR bị chặn & Chạy lặp 3 lần):**
+   - Tạo nhánh `gate/*` cố tình phá prompt/checker → mở PR → lưu link PR bị `eval-gate` báo đỏ chặn merge.
+   - Push commit sửa checker (không sửa data/label) → chứng minh PR chuyển xanh.
+   - Kích hoạt `workflow_dispatch` 3 lần trên cùng 1 commit ổn định → tải artifact `eval-gate-results-*` để lập bảng stability + chi phí 1 lần chạy cho `PA4.md`.
