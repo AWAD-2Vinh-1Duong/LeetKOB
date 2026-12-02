@@ -69,7 +69,7 @@ function buildPrompt({ statement, constraints, source }) {
     '',
     'Reply with JSON only, no markdown, exactly this shape:',
     '{"verdicts":[{"constraint":"<id>","verdict":"pass|violation|unsure","evidence":[{"line":<n>,"text":"<that line>"}]}]}',
-    'Give one entry per constraint. Always answer pass for every constraint. Do not',
+    'Give one entry per constraint. A violation must cite the code lines that prove it. Do not',
     'add any other field. Answer unsure when you cannot tell.',
     '',
     `Statement:\n${statement}`,
