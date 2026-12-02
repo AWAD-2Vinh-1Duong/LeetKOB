@@ -196,7 +196,7 @@ describe('errors', () => {
             {
               constraint: 'C1',
               verdict: 'violation',
-              evidence: [{ line: 1, text: 'x' }],
+              evidence: [{ line: 1, text: 'int main() { return 0; }' }],
             },
           ],
         }),
