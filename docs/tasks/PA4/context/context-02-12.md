@@ -90,4 +90,4 @@
 - **T14–T16:** không làm được vì thầy chưa đăng các cặp Red team; ghi chú trong `docs/red-team/README.md` và `PA4.md` mục 6.
 - **T17:** `PA4.md` điền đủ: nhóm, deployment, eval gate, xử lý PR từ fork, chi phí một lần chạy CI, 3 lần chạy, cấu hình held-out, bảng guardrails và human gate kèm commit.
 - **T18:** entry PA#4 mới nhất trong `AI-LOG.md` (Changed/Rejected để người viết).
-- **T20:** `PA4-SELF_ASSESSMENT_REPORT.md`, tự chấm 71/100 (red team 0).
+- **T20:** `PA4-SELF_ASSESSMENT_REPORT.md`, tự chấm 79/100 (red team 0).
