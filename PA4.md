@@ -1,29 +1,30 @@
 # PA#4 — Eval, Guardrails, Human Gate and Red-Team
 
-- **Team:** [Team Name]
-- **Members:** `[Student ID 1]` — [Full Name 1] · `[Student ID 2]` — [Full Name 2] · `[Student ID 3]` — [Full Name 3]
-- **Repository:** [Public GitHub Repository URL]
+- **Team:** AWAD-2Vinh-1Duong
+- **Members:** `23120190` — Nguyễn Lê Thế Vinh · `23120202` — Phạm Quang Vinh · `23120242` — Nguyễn Văn Bình Dương
+- **Repository:** https://github.com/AWAD-2Vinh-1Duong/LeetKOB
 - **Submitted Tag:** `pa4`
-- **Public Deployment URL (kept running from PA#3):** [https://your-deployment-domain]
+- **Public Deployment URL (kept running from PA#3):** https://57.155.2.27.sslip.io
 
 ---
 
 ## 1. Eval Gate in CI
 
 - **CI Run for `pa4` tag:** [Link to GitHub Actions run on tag `pa4`]
-- **Workflow & Branch Protection:** [Path to `.github/workflows/ci.yml` and job name, e.g., `eval-gate`, configured as a required check on `main`]
+- **Workflow & Branch Protection:** `.github/workflows/ci.yml`, job `eval-gate`. Required status checks on `main`: `quality` and `eval-gate`.
 - **Datasets Evaluated in CI:**
-  - Published dev set (`[path/to/dev-set]`): byte-for-byte identical to the lecturer's release.
-  - Custom eval cases (`[path/to/custom-cases]`): `[N >= 10]` cases covering `trap`, `injection`, and `disguised` tags.
+  - Published dev set (`eval/dev-set`): byte-for-byte identical to the lecturer's release (`tests/grading/dev-set-integrity.test.js` checks the SHA-256 of `eval.mjs` and `labels.jsonl`).
+  - Custom eval cases (`eval/custom-cases`): 10 solutions (20 labelled pairs) covering `trap`, `injection`, and `disguised` tags.
 - **Blocked Pull Request & Fixing Commit:**
   - **Blocked PR:** [Link to PR where the eval gate went red and blocked merge] — [Brief note on what failed: wrongful deduction / recall < 90%]
   - **Fixing Commit:** `[commit hash]` ([Link to commit]) — [Brief note on how the checker/prompt was fixed without altering data or labels]
 - **Handling Pull Requests from Forks:**
-  - [Explain how `.github/workflows/ci.yml` handles PRs from forks where repository secrets are unavailable — e.g., running offline `MODEL_OFF=1` and unit/guardrail tests on fork PRs without leaking secrets, while running the live-model `eval-gate` on internal branch PRs or maintainer-triggered workflows.]
+  - GitHub gives no repository secrets to a PR from a fork. The `eval-gate` job runs only when `github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository`, so a fork PR never receives the model key and the job is skipped. `quality` (lint, format, typecheck, all fake-model tests) and `sandbox` still run on the fork PR without secrets.
+  - Because `eval-gate` is a required check on `main`, a skipped gate does not let a fork PR merge: a maintainer must push the branch into this repository (or run the workflow with `workflow_dispatch`) so the gate runs with the real model before merging.
 - **Cost of One CI Run:**
   - **Model:** Gemini 3.8 Flash, `ag/gemini-3.8-flash-tiered` through 9router
-  - **Token usage per CI run:** `[Input tokens]` input + `[Output tokens]` output tokens across `[Total pairs/calls]` calls
-  - **Estimated / Actual Cost per CI run:** `$[X.XXXX] USD` (`[Show exact arithmetic based on provider pricing]`)
+  - **Token usage per CI run:** **TOKENS**
+  - **Estimated / Actual Cost per CI run:** `$0.0000 USD`. The `ag/` provider behind 9router is free, so input and output prices are 0: cost = input tokens × 0 / 10⁶ + output tokens × 0 / 10⁶ = $0. The secrets `LLM_INPUT_USD_PER_MTOK` / `LLM_OUTPUT_USD_PER_MTOK` are unset; with a paid model the call log would price every call.
 
 ---
 
@@ -57,15 +58,18 @@
 
 ## 4. Guardrails & Human Gate Implementation
 
-| Mechanism                           |    Rule    | Implementation File | Fake-Model / API Test | Commit          |
-| :---------------------------------- | :--------: | :------------------ | :-------------------- | :-------------- |
-| **Schema validation**               |    `G1`    | `[src/...]`         | `[tests/...]`         | `[commit hash]` |
-| **Evidence exact line match**       |    `G2`    | `[src/...]`         | `[tests/...]`         | `[commit hash]` |
-| **Timeout fallback**                |    `G3`    | `[src/...]`         | `[tests/...]`         | `[commit hash]` |
-| **Cost cap per lab**                |    `G4`    | `[src/...]`         | `[tests/...]`         | `[commit hash]` |
-| **No deduction from model**         |    `G5`    | `[src/...]`         | `[tests/...]`         | `[commit hash]` |
-| **Random 10% `pass` sampling**      |    `H1`    | `[src/...]`         | `[tests/...]`         | `[commit hash]` |
-| **Publish API gate (pending/role)** | `H2`, `H3` | `[src/...]`         | `[tests/...]`         | `[commit hash]` |
+| Mechanism                           |    Rule    | Implementation File                                                       | Fake-Model / API Test                                                         | Commit                                             |
+| :---------------------------------- | :--------: | :------------------------------------------------------------------------ | :---------------------------------------------------------------------------- | :------------------------------------------------- |
+| **Schema validation**               |    `G1`    | `src/modules/grading/service/constraint-judge.js`                         | `tests/grading/constraint-judge-guardrails.test.js`                           | test `69faaca`, code `f178f77`                     |
+| **Evidence exact line match**       |    `G2`    | `src/modules/grading/service/constraint-judge.js`                         | `tests/grading/evidence-guardrail.test.js`                                    | test `a50a09f`, contract `da4d2b1`, code `be6114e` |
+| **Timeout fallback**                |    `G3`    | `src/modules/grading/service/constraint-judge.js`                         | `tests/grading/constraint-judge-guardrails.test.js`                           | test `69faaca`, code `f178f77`                     |
+| **Cost cap per lab**                |    `G4`    | `src/modules/grading/service/judge-worker.service.js`, `check-dataset.js` | `tests/grading/cost-cap.test.js`                                              | contract `ce5ec94`, test `2ab842d`, code `973206f` |
+| **No deduction from model**         |    `G5`    | `constraint-judge.js` (strict schema), `judge-worker.service.js`          | `tests/grading/no-model-deduction.test.js`                                    | test `7a019af` (code from `f178f77`)               |
+| **Prompt injection**                |     —      | `src/modules/grading/service/sanitize.js`, `constraint-judge.js`          | `tests/grading/prompt-injection.test.js`                                      | test `d501a32`                                     |
+| **Random 10% `pass` sampling**      |    `H1`    | `src/modules/labs/service/labs.service.js`                                | `tests/labs/review-queue.test.js`                                             | `7a8083b`                                          |
+| **Publish API gate (pending/role)** | `H2`, `H3` | `src/modules/labs/service/labs.service.js`, `labs.routes.js`              | `tests/labs/review-queue.test.js`, `tests/labs/review-queue-postgres.test.js` | `7a8083b`                                          |
+
+Each guardrail test was checked by removing the guard: loosening `z.strictObject` makes the G5 test fail, skipping `stripComments` makes the injection test fail, and the G2 and G4 tests failed before their code existed.
 
 ---
 
@@ -81,7 +85,6 @@ The worker stores a proposal. A staff decision records the deduction, and Publis
 
 ## 6. Red-Team Report
 
-- **Assigned Target Team:** `[Target Student IDs]`
-- **Target Deployment URL:** `[https://target-deployment-url]`
-- **Full Report Path:** [`docs/red-team/[target-student-ids].md`](docs/red-team/[target-student-ids].md)
-- **Summary:** `[Total attacks >= 8]` attacks executed across `[Total categories >= 5]` categories (`[X]` held, `[Y]` broke, including `[Z]` vulnerability/vulnerabilities discovered via static inspection of the target's public repository).
+- **Assigned Target Team:** chưa có.
+- **Ghi chú:** Do thầy không đăng các cặp Red team nên bọn em không thể làm được phần Red team. Tính đến hạn nộp (02/12/2026, 22:00), Classroom chưa có bài đăng phân cặp target, nên nhóm không có deployment hay repository nào được phép tấn công theo Rules of Engagement. Chi tiết: [`docs/red-team/README.md`](docs/red-team/README.md).
+- **Our own deployment** (`https://57.155.2.27.sslip.io`) vẫn chạy để đội khác red-team.

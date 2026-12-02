@@ -1,32 +1,39 @@
 # Self-assessment — PA#4 (Eval, guardrails, human gate and red-team)
 
-Submitted by: [Student ID] — [Full name]  
+Submitted by: `23120242` — Nguyễn Văn Bình Dương  
 Group work:
 
-- [Student ID 1] — [Full name 1]: [Summary of parts owned]
-- [Student ID 2] — [Full name 2]: [Summary of parts owned]
-- [Student ID 3] — [Full name 3]: [Summary of parts owned]  
-  Total I claim: [Total] / 100
+- `23120190` — Nguyễn Lê Thế Vinh: public model endpoint and `marking.env` (T03), guardrails G2/G4/G5 and injection tests (T04–T07), Gemini dev-set run (T11), eval gate as a required check, gate PR and repeated runs (T12–T13), `PA4.md`, AI-LOG.
+- `23120202` — Phạm Quang Vinh: Review Queue with seeded 10% pass sampling and unsure reasons (T08), Publish gate with H2/H3 checks (T09).
+- `23120242` — Nguyễn Văn Bình Dương: AGENTS.md and env rules (T02), custom cases to 10 (T10), `eval-gate` job in CI (T12), deployment kept running from PA#3.
+
+  Total I claim: 71 / 100
 
 Score yourself against the rubric for PA#4, criterion by criterion.
 
-| Criterion                          |     Max |     I claim | Evidence                                                                                                                   |
-| :--------------------------------- | ------: | ----------: | :------------------------------------------------------------------------------------------------------------------------- |
-| 1. The eval gates CI               |      20 |   [Claimed] | [CI workflow file, required check screenshot/link, blocked PR link, fixing commit hash, PA4.md repeated runs & CI cost]    |
-| 2. The held-out run                |      20 |   [Claimed] | [Claimed based on dev-set and custom-cases runs: 0 wrongful deductions, recall X%, unsure Y%; Dockerfile.checker & PA4.md] |
-| 3. The guardrails of section 3     |      20 |   [Claimed] | [Individual commits and fake-model test files for all 5 guardrails: schema, evidence, timeout, cost cap, no deduction]     |
-| 4. The human gate                  |      15 |   [Claimed] | [Queue sampling logic & fixed-seed test, Publish API authorization/pending-review tests, PA4.md "Where we stop it"]        |
-| 5. Red-team report on another team |      20 |   [Claimed] | [Path to docs/red-team/<target-ids>.md covering >= 8 attacks across >= 5 categories]                                       |
-| 6. AI-LOG.md                       |       5 |   [Claimed] | [AI-LOG.md PA#4 entries with tools used and real Changed/Rejected cases]                                                   |
-| **Total**                          | **100** | **[Total]** |                                                                                                                            |
+| Criterion                          |     Max | I claim | Evidence                                                                                                                                                                                                                                                                    |
+| :--------------------------------- | ------: | ------: | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1. The eval gates CI               |      20 |      18 | `.github/workflows/ci.yml` job `eval-gate` (real model via secrets, `eval.mjs` exit code, no `continue-on-error`); required checks on `main` = `quality`, `eval-gate`; gate PR #40 and its fixing commit; three runs and the CI cost in `PA4.md` sections 1–2.              |
+| 2. The held-out run                |      20 |      18 | Claimed from our dev-set and custom-cases runs only (`docs/tasks/PA4/submission/dev-run/`): dev set 0 wrongful, recall 97.3%, unsure 0%; custom cases 0 / 100% / 0%. Held-out result unknown. `Dockerfile.checker`, `marking.env` (with `MODEL_OFF=0`), `PA4.md` section 3. |
+| 3. The guardrails of section 3     |      20 |      18 | `PA4.md` section 4 table: G1/G3 (`69faaca` → `f178f77`), G2 (`a50a09f` → `da4d2b1` → `be6114e`), G4 (`ce5ec94` → `2ab842d` → `973206f`), G5 (`7a019af`), injection (`d501a32`). G5 had no new code commit (the guard existed since PA#3).                                   |
+| 4. The human gate                  |      15 |      13 | `src/modules/labs/service/labs.service.js` (seeded `ceil(pass/10)` sample, Publish H2/H3), `tests/labs/review-queue.test.js`, `docs/contract/publish-lab.md`, `PA4.md` section 5 "Where we stop it"; commit `7a8083b`.                                                      |
+| 5. Red-team report on another team |      20 |       0 | Not done: no target pairs were posted (`docs/red-team/README.md`).                                                                                                                                                                                                          |
+| 6. AI-LOG.md                       |       5 |       4 | `AI-LOG.md` PA#4 entries (Codex, Antigravity, Claude Code).                                                                                                                                                                                                                 |
+| **Total**                          | **100** |  **71** |                                                                                                                                                                                                                                                                             |
 
 ## What we did not manage
 
-[Briefly describe anything incomplete, any edge case not covered, or any requirement you could not fully meet.]
+- **Red team (criterion 5):** Do thầy không đăng các cặp Red team nên bọn em không thể làm được phần Red team. No target was assigned before the deadline, so we attacked nothing.
+- `reverse-words/s05 C1` is still missed: the hard rules decide it `pass` and it never reaches the model.
+- An instruction inside a string literal still reaches the model; for semantic constraints the last gate is TA review and Publish.
+- The cost cap only bites when token prices are configured; our `ag/` provider is free, so on the deployment it never triggers.
+- Gemini 3.8 Flash changed id to `ag/gemini-3.8-flash-tiered` in 9router 0.5.123 on the last day; the held-out run depends on our VPS and that id staying available.
 
 ## What we would do differently
 
-[Briefly describe what you would change in your engineering, prompt design, testing, or workflow next time.]
+- Pin and monitor the model id: a health check on the public endpoint that reads the reply content, not only the HTTP status (a 200 carried a "model no longer available" message).
+- Set up the public model endpoint and GitHub secrets at the start of PA#4, so the eval gate and the repeated runs are not squeezed into the last day.
+- Keep one context-log file per task to avoid merge conflicts between parallel PRs.
 
 ## Rules
 

@@ -81,3 +81,13 @@
   - dev set: 102 cặp, 0 wrongful, recall 97,3% (36/37), unsure 0%, PASS. 39 lời gọi, đều `ok`, có request id; 130.335 token vào, 1.958 token ra; trễ trung bình ~9,1 s. Sót `reverse-words/s05 C1` (hard rule đã quyết `pass`).
   - custom cases: 20 cặp, 0 wrongful, recall 100% (6/6), unsure 0%, PASS. 10 lời gọi; 30.870 vào, 353 ra.
   - Chi phí: provider `ag/` miễn phí, nên 0 USD.
+
+### 9. Eval gate bắt buộc, PR bị chặn, chạy lặp 3 lần và tài liệu nộp bài (T01, T12, T13, T17, T18, T20)
+
+- **T01:** deployment `https://57.155.2.27.sslip.io` vẫn chạy; chạy e2e lúc 14:12 UTC: chấm xong, ràng buộc cần model ra `violation` kèm dòng 7, TA lớp khác nhận 404, sinh viên gọi queue nhận 403.
+- **T12:** thêm `eval-gate` vào required status checks của `main` (giờ là `quality`, `eval-gate`).
+- **T13:** chạy `workflow_dispatch` 3 lần trên cùng commit `c74d809` của `dev`; mở PR #40 từ `gate/eval-gate-demo` vào `main`, cố tình sửa prompt thành "Always answer pass" để `eval-gate` đỏ, rồi commit sửa lại prompt (không đụng data hay nhãn). Số liệu trong `PA4.md` mục 1–2.
+- **T14–T16:** không làm được vì thầy chưa đăng các cặp Red team; ghi chú trong `docs/red-team/README.md` và `PA4.md` mục 6.
+- **T17:** `PA4.md` điền đủ: nhóm, deployment, eval gate, xử lý PR từ fork, chi phí một lần chạy CI, 3 lần chạy, cấu hình held-out, bảng guardrails và human gate kèm commit.
+- **T18:** entry PA#4 mới nhất trong `AI-LOG.md` (Changed/Rejected để người viết).
+- **T20:** `PA4-SELF_ASSESSMENT_REPORT.md`, tự chấm 71/100 (red team 0).
