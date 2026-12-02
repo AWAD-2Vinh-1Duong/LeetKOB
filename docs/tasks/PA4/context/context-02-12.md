@@ -53,3 +53,14 @@
 - **Code** (commit `feat(rules): stop model calls once a lab reaches its cost cap`): `labLlmCostUsd(labId)` trong repository (memory và PostgreSQL, cộng `llm_call_logs.cost_usd` theo `submissions.lab_id`); `JudgeWorkerService` nhận `costCapUsd` và kiểm tra trước mỗi lần gọi model; `checkDataset` cộng chi phí theo từng problem; `worker.js` và `checker.js` đọc `LLM_COST_CAP_PER_LAB_USD`.
 - **Kiểm tra:** `npm run check` 257/257. Câu query PostgreSQL chạy được trên DB tạm (`postgres:16-alpine`, đã dừng).
 - **Giới hạn:** cap được kiểm tra trước mỗi lần gọi, nên lần gọi cuối có thể vượt cap một chút. Provider `ag/` miễn phí (giá 0) nên trên deploy cap chỉ có tác dụng khi đặt `LLM_INPUT_USD_PER_MTOK` / `LLM_OUTPUT_USD_PER_MTOK`.
+
+### 6. T04, T06, T07 — Guardrail evidence, chặn model tự trừ điểm, prompt injection (`@Thế Vinh`, với Claude Code)
+
+- **T04, Guardrail #2 (evidence):**
+  - Test trước (`a50a09f`, `tests/grading/evidence-guardrail.test.js`): trích đúng nội dung nhưng sai số dòng, bịa dòng code, một dòng sai lẫn trong dòng đúng, dòng chỉ là comment, dòng quá cuối file đều phải thành `unsure`; bỏ comment vẫn giữ nguyên số dòng gốc. 3 test fail trước khi có code.
+  - Contract (`da4d2b1`): `review-queue.md` ghi luật evidence phải khớp dòng được trích. Cùng commit này sửa fixture `'x'` trong `openai-compatible-model.test.js` thành nội dung dòng thật, vì luật mới không nhận trích dẫn bịa (test vẫn pass với code cũ).
+  - Code (`be6114e`): `ConstraintJudge` so nội dung model trích với dòng code đã bỏ comment (bỏ qua khoảng trắng); không khớp thì `unsure` với lý do `schema: violation without valid evidence lines`.
+- **T06, Guardrail #5 (model không tự quyết điểm trừ):** chỉ thêm test (`7a019af`, `tests/grading/no-model-deduction.test.js`) vì code đã có từ PA#3: model trả `deduction: 100` thì queue vẫn hiện mức trừ TA đặt và verdict thành `unsure`; violation hợp lệ vẫn chỉ hiện mức trừ của ràng buộc; worker lưu 0; ràng buộc ban-list do hard rules quyết và không được gửi cho model. Mutation check: đổi `z.strictObject` thành `z.object` thì test fail.
+- **T07 (schema, timeout, prompt injection):** schema và timeout đã có test từ PA#3 (`constraint-judge-guardrails.test.js`: markdown fence, text thừa, verdict lạ, thiếu/trùng constraint, timeout). Thêm `tests/grading/prompt-injection.test.js` (`test(rules): keep prompt injection away from pass verdicts`): injection không biến violation ban-list thành pass; lệnh nằm trong comment không tới được model; model nghe theo injection (thêm `score`, trả lời constraint không được hỏi, trả chữ `pass`) thành `unsure`. Mutation check: bỏ `stripComments` thì test fail.
+- **Giới hạn:** injection nằm trong string literal vẫn tới được model (không xóa string vì có thể là output của bài); với ràng buộc ngữ nghĩa, model vẫn có thể trả `pass` thật. Lớp chặn cuối là TA review và Publish.
+- **Kiểm tra:** `npm run check` 270/270.
