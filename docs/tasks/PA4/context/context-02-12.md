@@ -53,3 +53,10 @@
 - **Code** (commit `feat(rules): stop model calls once a lab reaches its cost cap`): `labLlmCostUsd(labId)` trong repository (memory và PostgreSQL, cộng `llm_call_logs.cost_usd` theo `submissions.lab_id`); `JudgeWorkerService` nhận `costCapUsd` và kiểm tra trước mỗi lần gọi model; `checkDataset` cộng chi phí theo từng problem; `worker.js` và `checker.js` đọc `LLM_COST_CAP_PER_LAB_USD`.
 - **Kiểm tra:** `npm run check` 257/257. Câu query PostgreSQL chạy được trên DB tạm (`postgres:16-alpine`, đã dừng).
 - **Giới hạn:** cap được kiểm tra trước mỗi lần gọi, nên lần gọi cuối có thể vượt cap một chút. Provider `ag/` miễn phí (giá 0) nên trên deploy cap chỉ có tác dụng khi đặt `LLM_INPUT_USD_PER_MTOK` / `LLM_OUTPUT_USD_PER_MTOK`.
+
+### 7. Sửa lỗi Gemini 404 trên VPS: nâng 9router lên 0.5.123 (`@Thế Vinh`, với Claude Code)
+
+- **Triệu chứng:** qua endpoint public, mọi model `ag/gemini-*` trả `503` với lỗi Google `404 Requested entity was not found`, trong khi `ag/claude-sonnet-4-6` vẫn `200`. Worker deploy, job `eval-gate` và `marking.env` đều không gọi được Gemini.
+- **Nguyên nhân (khả năng cao):** 9router 0.5.104 gửi Antigravity IDE version `2.22.0`; bản 0.5.123 gửi `2.33.0`. Issue 9router #3725 ghi cùng lỗi 404 với Gemini khi IDE version cũ.
+- **Sửa:** `docker-compose.yml` dùng `decolua/9router:0.5.123`.
+- **Chưa kiểm chứng:** chưa chạy trên VPS; cần backup volume `9router-data` trước khi nâng.
