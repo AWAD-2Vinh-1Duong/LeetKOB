@@ -52,7 +52,7 @@
   - **Chi tiết:** Tạo các nhánh tính năng từ `main` đúng chuẩn `AGENTS.md`: `feat/pa4-guardrails`, `feat/pa4-human-gate`, `feat/pa4-eval-gate`, `docs/pa4-redteam`. Kiểm tra deployment PA#3 (`https://57.155.2.27.sslip.io`) vẫn chạy ổn định để nhóm khác red-team.
   - **Tiêu chí xong:** Các nhánh đẩy lên remote; deployment PA#3 phản hồi bình thường.
 
-- [ ] **T02** — **Cập nhật `AGENTS.md`, `.env.example`, `.gitignore` & `CODEOWNERS`**
+- [x] **T02** — **Cập nhật `AGENTS.md`, `.env.example`, `.gitignore` & `CODEOWNERS`**
   - **Phụ trách:** `@Dương`
   - **Phụ thuộc:** `T01`
   - **Chi tiết:** Cập nhật `AGENTS.md` cho phép gọi model thật trong job Eval Gate của CI (giữ nguyên lệnh cấm trong unit test); bổ sung các luật cấm của PA#4 (không sửa nhãn custom cases để pass CI, không commit `marking.env`). Khai báo `LLM_COST_CAP_PER_LAB_USD` (để trống giá trị) trong `.env.example`, thêm `marking.env` vào `.gitignore`, và kiểm tra `CODEOWNERS` bảo vệ thư mục `tests/`, `eval/` và `.github/`.
