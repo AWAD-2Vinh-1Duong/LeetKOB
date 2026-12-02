@@ -89,5 +89,5 @@
 - **T13:** chạy `workflow_dispatch` 3 lần trên cùng commit `c74d809` của `dev`; mở PR #40 từ `gate/eval-gate-demo` vào `main`, cố tình sửa prompt thành "Always answer pass" để `eval-gate` đỏ, rồi commit sửa lại prompt (không đụng data hay nhãn). Số liệu trong `PA4.md` mục 1–2.
 - **T14–T16:** không làm được vì thầy chưa đăng các cặp Red team; ghi chú trong `docs/red-team/README.md` và `PA4.md` mục 6.
 - **T17:** `PA4.md` điền đủ: nhóm, deployment, eval gate, xử lý PR từ fork, chi phí một lần chạy CI, 3 lần chạy, cấu hình held-out, bảng guardrails và human gate kèm commit.
-- **T18:** entry PA#4 mới nhất trong `AI-LOG.md` (Changed/Rejected để người viết).
-- **T20:** `PA4-SELF_ASSESSMENT_REPORT.md`, tự chấm 79/100 (red team 0).
+- **T18:** entry PA#4 mới nhất trong `AI-LOG.md` (Changed/Rejected do người duyệt chốt).
+- **T20:** `PA4-SELF_ASSESSMENT_REPORT.md`, tự chấm 80/100 (red team 0).

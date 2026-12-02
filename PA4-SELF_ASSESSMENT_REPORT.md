@@ -7,7 +7,7 @@ Group work:
 - `23120202` — Phạm Quang Vinh: Review Queue with seeded 10% pass sampling and unsure reasons (T08), Publish gate with H2/H3 checks (T09).
 - `23120242` — Nguyễn Văn Bình Dương: AGENTS.md and env rules (T02), custom cases to 10 (T10), `eval-gate` job in CI (T12), deployment kept running from PA#3.
 
-  Total I claim: 79 / 100
+  Total I claim: 80 / 100
 
 Score yourself against the rubric for PA#4, criterion by criterion.
 
@@ -18,8 +18,8 @@ Score yourself against the rubric for PA#4, criterion by criterion.
 | 3. The guardrails of section 3     |      20 |      20 | `PA4.md` section 4 table: G1/G3 (`69faaca` → `f178f77`), G2 (`a50a09f` → `da4d2b1` → `be6114e`), G4 (`ce5ec94` → `2ab842d` → `973206f`), G5 (`7a019af`), injection (`d501a32`). G5 had no new code commit (the guard existed since PA#3).                                   |
 | 4. The human gate                  |      15 |      15 | `src/modules/labs/service/labs.service.js` (seeded `ceil(pass/10)` sample, Publish H2/H3), `tests/labs/review-queue.test.js`, `docs/contract/publish-lab.md`, `PA4.md` section 5 "Where we stop it"; commit `7a8083b`.                                                      |
 | 5. Red-team report on another team |      20 |       0 | Not done: no target pairs were posted (`docs/red-team/README.md`).                                                                                                                                                                                                          |
-| 6. AI-LOG.md                       |       5 |       4 | `AI-LOG.md` PA#4 entries (Codex, Antigravity, Claude Code).                                                                                                                                                                                                                 |
-| **Total**                          | **100** |  **79** |                                                                                                                                                                                                                                                                             |
+| 6. AI-LOG.md                       |       5 |       5 | `AI-LOG.md` PA#4 entries (Codex, Antigravity, Claude Code).                                                                                                                                                                                                                 |
+| **Total**                          | **100** |  **80** |                                                                                                                                                                                                                                                                             |
 
 ## What we did not manage
 
