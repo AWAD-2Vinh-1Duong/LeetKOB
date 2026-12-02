@@ -204,6 +204,20 @@ export class InMemoryJudgeJobsRepository {
   }
 
   /**
+   * Total recorded model cost of a lab's submissions.
+   * @param {string} labId
+   * @returns {Promise<number>}
+   */
+  async labLlmCostUsd(labId) {
+    let total = 0;
+    for (const { submissionId, call } of this.llmCalls) {
+      const sub = await this.submissionRepository?.findById(submissionId);
+      if (sub?.labId === labId) total += call.costUsd;
+    }
+    return total;
+  }
+
+  /**
    * @param {string} submissionId
    * @returns {Promise<StoredVerdict[]>}
    */

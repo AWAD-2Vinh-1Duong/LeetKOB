@@ -34,12 +34,14 @@ if (
 }
 
 const pollIntervalMs = Number(process.env.WORKER_POLL_INTERVAL_MS || 500);
+const costCap = Number(process.env.LLM_COST_CAP_PER_LAB_USD);
 const { worker } = createWorkerContainer({
   pool,
   judge,
   sandboxRunner: runInSandbox,
   logger,
   pollIntervalMs,
+  costCapUsd: costCap > 0 ? costCap : null,
 });
 
 worker.start();

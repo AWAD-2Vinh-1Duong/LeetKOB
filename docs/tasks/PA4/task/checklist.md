@@ -76,7 +76,7 @@
     - **Bước 2 (Code):** Cài đặt bộ ánh xạ số dòng gốc (_line-number mapping_) sau bước xóa comment và bộ đối chiếu exact-match từng dòng evidence.
   - **Tiêu chí xong:** Test và code nằm trong commit riêng (test không muộn hơn code); xóa logic kiểm tra evidence thì test phải fail.
 
-- [ ] **T05** — **Cài đặt Guardrail #4: Giới hạn chi phí theo Lab — Cost Cap (Commit riêng)**
+- [x] **T05** — **Cài đặt Guardrail #4: Giới hạn chi phí theo Lab — Cost Cap (Commit riêng)**
   - **Phụ trách:** `@Thế Vinh`
   - **Phụ thuộc:** `T01`
   - **Chi tiết:**
