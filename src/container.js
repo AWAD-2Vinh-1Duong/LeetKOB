@@ -86,6 +86,7 @@ export function createContainer({
  *   evaluator?: import('./modules/grading/service/judge-worker.service.js').SubmissionEvaluator,
  *   workerId?: string,
  *   pollIntervalMs?: number,
+ *   costCapUsd?: number | null,
  *   logger?: import('pino').Logger,
  *   now?: () => Date,
  * }} deps
@@ -98,6 +99,7 @@ export function createWorkerContainer({
   evaluator,
   workerId,
   pollIntervalMs = 500,
+  costCapUsd = null,
   logger = pino({ level: process.env.LOG_LEVEL || 'silent' }),
   now = () => new Date(),
 }) {
@@ -111,6 +113,7 @@ export function createWorkerContainer({
     evaluator,
     workerId,
     pollIntervalMs,
+    costCapUsd,
     logger,
     now,
   });

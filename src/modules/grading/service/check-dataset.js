@@ -24,10 +24,10 @@ const sortedEntries = async (dir) => (await readdir(dir)).sort();
  * none (MODEL_OFF=1). Works from statement.md and constraints.json alone, with no setting
  * per problem.
  * @param {string} dataDir
- * @param {{ judge: Judge | null }} options
+ * @param {{ judge: Judge | null, costCapUsd?: number | null }} options
  * @returns {Promise<{ predictions: Prediction[], calls: LoggedCall[] }>}
  */
-export async function checkDataset(dataDir, { judge }) {
+export async function checkDataset(dataDir, { judge, costCapUsd = null }) {
   /** @type {Prediction[]} */
   const predictions = [];
   /** @type {LoggedCall[]} */
@@ -41,6 +41,8 @@ export async function checkDataset(dataDir, { judge }) {
       await readFile(join(problemDir, 'constraints.json'), 'utf8'),
     );
 
+    // Guardrail #4: one problem is one lab; its model calls stop at the cost cap.
+    let spent = 0;
     const solutionDir = join(dataDir, 'solutions', problem);
     const files = (await sortedEntries(solutionDir)).filter((f) =>
       f.endsWith('.cpp'),
@@ -61,7 +63,8 @@ export async function checkDataset(dataDir, { judge }) {
         }
       }
 
-      if (semantic.length > 0 && judge) {
+      const capped = costCapUsd != null && spent >= costCapUsd;
+      if (semantic.length > 0 && judge && !capped) {
         const { verdicts, call } = await judge.judge({
           statement,
           constraints: semantic,
@@ -73,7 +76,10 @@ export async function checkDataset(dataDir, { judge }) {
             evidence: v.evidence,
           });
         }
-        if (call) calls.push({ solution, ...call });
+        if (call) {
+          calls.push({ solution, ...call });
+          spent += call.costUsd;
+        }
       }
 
       for (const c of constraints) {

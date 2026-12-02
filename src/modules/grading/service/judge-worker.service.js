@@ -27,6 +27,7 @@ export class JudgeWorkerService {
    *   evaluator?: SubmissionEvaluator,
    *   workerId?: string,
    *   pollIntervalMs?: number,
+   *   costCapUsd?: number | null,
    *   logger?: { info: (...args: any[]) => void, error: (...args: any[]) => void },
    *   now?: () => Date,
    * }} deps
@@ -38,6 +39,7 @@ export class JudgeWorkerService {
     evaluator,
     workerId = `worker-${randomUUID()}`,
     pollIntervalMs = 500,
+    costCapUsd = null,
     logger = { info: () => {}, error: () => {} },
     now = () => new Date(),
   }) {
@@ -47,6 +49,7 @@ export class JudgeWorkerService {
     this.evaluator = evaluator;
     this.workerId = workerId;
     this.pollIntervalMs = pollIntervalMs;
+    this.costCapUsd = costCapUsd;
     this.logger = logger;
     this.now = now;
     this.running = false;
@@ -210,7 +213,17 @@ export class JudgeWorkerService {
 
     /** @type {CallRecord | null} */
     let call = null;
-    if (semantic.length > 0 && this.judge) {
+    // Guardrail #4: a lab that has spent its cap gets no more model calls.
+    const capReason = await this.#costCapReason(ctx.lab.id);
+    if (semantic.length > 0 && capReason) {
+      for (const c of semantic) {
+        decided.set(c.id, {
+          verdict: 'unsure',
+          evidence: [],
+          reason: capReason,
+        });
+      }
+    } else if (semantic.length > 0 && this.judge) {
       const res = await this.judge.judge({
         statement: ctx.lab.statement,
         constraints: semantic,
@@ -250,6 +263,17 @@ export class JudgeWorkerService {
     });
 
     return { verdicts, call };
+  }
+
+  /**
+   * @param {string} labId
+   * @returns {Promise<string | null>} the unsure reason when the lab has reached its cost cap
+   */
+  async #costCapReason(labId) {
+    if (this.costCapUsd == null || !this.judge) return null;
+    const spent = await this.judgeJobsRepository.labLlmCostUsd(labId);
+    if (spent < this.costCapUsd) return null;
+    return `cost cap: lab spent ${spent.toFixed(4)} of ${this.costCapUsd} USD`;
   }
 
   /**

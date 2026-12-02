@@ -68,6 +68,7 @@
  *   completeJob(jobId: string, submissionId: string, verdicts: VerdictInput[], now?: Date): Promise<void>,
  *   failJob(jobId: string, submissionId: string, now?: Date): Promise<JudgeJob | null>,
  *   recordLlmCall(submissionId: string, call: import('../service/constraint-judge.js').CallRecord): Promise<void>,
+ *   labLlmCostUsd(labId: string): Promise<number>,
  *   findVerdictsBySubmission(submissionId: string): Promise<StoredVerdict[]>,
  *   findJobsBySubmission(submissionId: string): Promise<JudgeJob[]>,
  *   findReviewQueue(labId: string): Promise<ReviewRow[]>,

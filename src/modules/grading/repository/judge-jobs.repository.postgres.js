@@ -367,6 +367,21 @@ export class PostgresJudgeJobsRepository {
   }
 
   /**
+   * Total recorded model cost of a lab's submissions.
+   * @param {string} labId
+   * @returns {Promise<number>}
+   */
+  async labLlmCostUsd(labId) {
+    const { rows } = await this.pool.query(
+      `SELECT COALESCE(SUM(l.cost_usd), 0) AS total
+         FROM llm_call_logs l JOIN submissions s ON s.id = l.submission_id
+        WHERE s.lab_id = $1`,
+      [labId],
+    );
+    return Number(rows[0].total);
+  }
+
+  /**
    * @param {string} submissionId
    * @returns {Promise<StoredVerdict[]>}
    */
