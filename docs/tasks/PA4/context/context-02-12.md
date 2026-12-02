@@ -64,3 +64,10 @@
 - **T07 (schema, timeout, prompt injection):** schema và timeout đã có test từ PA#3 (`constraint-judge-guardrails.test.js`: markdown fence, text thừa, verdict lạ, thiếu/trùng constraint, timeout). Thêm `tests/grading/prompt-injection.test.js` (`test(rules): keep prompt injection away from pass verdicts`): injection không biến violation ban-list thành pass; lệnh nằm trong comment không tới được model; model nghe theo injection (thêm `score`, trả lời constraint không được hỏi, trả chữ `pass`) thành `unsure`. Mutation check: bỏ `stripComments` thì test fail.
 - **Giới hạn:** injection nằm trong string literal vẫn tới được model (không xóa string vì có thể là output của bài); với ràng buộc ngữ nghĩa, model vẫn có thể trả `pass` thật. Lớp chặn cuối là TA review và Publish.
 - **Kiểm tra:** `npm run check` 270/270.
+
+### 7. Sửa lỗi Gemini 404 trên VPS: nâng 9router lên 0.5.123 (`@Thế Vinh`, với Claude Code)
+
+- **Triệu chứng:** qua endpoint public, mọi model `ag/gemini-*` trả `503` với lỗi Google `404 Requested entity was not found`, trong khi `ag/claude-sonnet-4-6` vẫn `200`. Worker deploy, job `eval-gate` và `marking.env` đều không gọi được Gemini.
+- **Nguyên nhân (khả năng cao):** 9router 0.5.104 gửi Antigravity IDE version `2.22.0`; bản 0.5.123 gửi `2.33.0`. Issue 9router #3725 ghi cùng lỗi 404 với Gemini khi IDE version cũ.
+- **Sửa:** `docker-compose.yml` dùng `decolua/9router:0.5.123`.
+- **Chưa kiểm chứng:** chưa chạy trên VPS; cần backup volume `9router-data` trước khi nâng.
