@@ -11,7 +11,7 @@ Read this before touching the LeeTKOB grading harness. Tool-specific files (`CLA
 - `zod` validation, JWT with `jose`, passwords hashed with `scrypt` from `node:crypto`.
 - Tests: `node:test` + `supertest`. Lint/format: ESLint 10 flat config + Prettier 3.
 - PostgreSQL 16 via `pg` and plain SQL, migrations with `node-pg-migrate`; job queue in a table claimed with `FOR UPDATE SKIP LOCKED`; `pino` logging with request IDs.
-- Sandbox: own Docker runner meeting section 4. LLM: `ConstraintJudge` adapter, Gemini 3.8 Flash (`ag/gemini-3.8-flash`) through a 9router OpenAI-compatible endpoint (`LLM_BASE_URL`), model set by `LLM_MODEL`.
+- Sandbox: own Docker runner meeting section 4. LLM: `ConstraintJudge` adapter, Claude Sonnet 5.5 (`ag/claude-sonnet-5-5`) through a 9router OpenAI-compatible endpoint (`LLM_BASE_URL`), model set by `LLM_MODEL`. PA#3 used `ag/gemini-3.8-flash`; on 2026-12-02 every Gemini model on our Antigravity account answered Google 404, so PA#4 switched.
 
 ## 2. Commands
 
