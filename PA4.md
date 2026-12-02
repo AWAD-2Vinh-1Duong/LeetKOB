@@ -21,7 +21,7 @@
 - **Handling Pull Requests from Forks:**
   - [Explain how `.github/workflows/ci.yml` handles PRs from forks where repository secrets are unavailable — e.g., running offline `MODEL_OFF=1` and unit/guardrail tests on fork PRs without leaking secrets, while running the live-model `eval-gate` on internal branch PRs or maintainer-triggered workflows.]
 - **Cost of One CI Run:**
-  - **Model:** `[Model ID / Name]`
+  - **Model:** Gemini 3.8 Flash, `ag/gemini-3.8-flash-tiered` through 9router
   - **Token usage per CI run:** `[Input tokens]` input + `[Output tokens]` output tokens across `[Total pairs/calls]` calls
   - **Estimated / Actual Cost per CI run:** `$[X.XXXX] USD` (`[Show exact arithmetic based on provider pricing]`)
 
@@ -45,12 +45,12 @@
 
 ## 3. Held-Out Run Configuration
 
-- **Model Host to Allow Through Proxy:** `[api.example.com]` _(exact hostname/domain the checker container connects to during the lecturer's held-out run)_
-- **Environment File:** `marking.env` (attached separately on Classroom beside the `.zip`, never committed to Git; defines `[LLM_BASE_URL]`, `[LLM_MODEL]`, `[LLM_API_KEY]`).
+- **Model Host to Allow Through Proxy:** `llm.57.155.2.27.sslip.io` (HTTPS, port 443; resolves to `57.155.2.27`). Only `/v1/*` is served there, and a call without the key gets `401`.
+- **Environment File:** `marking.env` (attached separately on Classroom beside the `.zip`, never committed to Git; defines `LLM_BASE_URL=https://llm.57.155.2.27.sslip.io/v1`, `LLM_MODEL=ag/gemini-3.8-flash-tiered`, `LLM_API_KEY` (a key made only for marking, revoked after PA#4 marks) and `MODEL_OFF=0`, which is needed because `Dockerfile.checker` sets `MODEL_OFF=1` by default).
 - **Build & Run Commands:**
   ```bash
-  docker build -f [Dockerfile.checker] -t [image-name] .
-  docker run --rm --env-file marking.env -v "/path/to/held-out:/data:ro" [image-name] --data /data > predictions.jsonl
+  docker build -f Dockerfile.checker -t leetkob-checker .
+  docker run --rm --env-file marking.env -v "/path/to/held-out:/data:ro" leetkob-checker --data /data > predictions.jsonl
   ```
 
 ---
