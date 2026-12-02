@@ -59,7 +59,7 @@
   - **Tiêu chí xong:** Commit `chore(rules): update AGENTS.md and env config for PA4`, `npm run check` xanh.
 
 - [ ] **T03** — **Thiết lập Endpoint LLM Public cho CI & chuẩn bị `marking.env`**
-  - **Phụ trách:** `@Dương` (phối hợp `@Thế Vinh`)
+  - **Phụ trách:** `@Thế Vinh`
   - **Phụ thuộc:** `T02`
   - **Chi tiết:** Giải quyết bài toán 9router đang chạy local (`127.0.0.1:20128`) không thể gọi từ GitHub Actions hay container chấm Held-out của giảng viên: cấu hình một endpoint LLM public (hoặc tunnel/proxy có domain public + spending cap an toàn). Nạp secrets (`LLM_BASE_URL`, `LLM_MODEL`, `LLM_API_KEY`) vào GitHub Repository Secrets và tạo sẵn bản nháp `marking.env` ở máy local (tuyệt đối không commit).
   - **Tiêu chí xong:** Chạy thử `Dockerfile.checker` với `--env-file marking.env` trên 1 bài mẫu và gọi thành công model từ mạng ngoài.
