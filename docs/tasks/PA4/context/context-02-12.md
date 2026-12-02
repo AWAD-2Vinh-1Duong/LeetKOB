@@ -45,3 +45,11 @@
 - **Điều kiện an toàn:** 9router phải bật "Require API key" trước khi deploy, để gọi không có key nhận 401 (9router chỉ kiểm key khi setting `requireApiKey` bật).
 - **Việc người làm (Tier 3, không qua AI):** deploy trên VPS, nạp `LLM_BASE_URL=https://llm.57.155.2.27.sslip.io/v1`, `LLM_MODEL`, `LLM_API_KEY` vào GitHub Secrets, tạo `marking.env` ở máy local (không commit, `.gitignore` đã có).
 - **Chưa kiểm chứng:** gọi endpoint từ mạng ngoài và chạy `Dockerfile.checker --env-file marking.env`; T03 chỉ tick sau khi chạy được.
+
+### 5. T05 — Guardrail #4: giới hạn chi phí theo lab (`@Thế Vinh`, với Claude Code)
+
+- **Contract** (commit riêng): `docs/contract/review-queue.md` thêm luật cost cap: khi tổng chi phí model đã ghi của lab chạm `LLM_COST_CAP_PER_LAB_USD`, không gọi model nữa; ràng buộc hard rules không quyết được thành `unsure` với `reason` bắt đầu bằng `cost cap:`. Không đặt cap thì không giới hạn.
+- **Test trước** (commit riêng `test(rules): add lab cost cap tests with a fake model`): `tests/grading/cost-cap.test.js`, fake model mỗi lần gọi tốn 0,01 USD. Worker: lab chạm cap thì không gọi model, `c2` thành `unsure` có lý do cost cap, hard rule `c1` vẫn `violation`; lab dưới cap vẫn gọi; chi phí lab khác không tính; không cap thì không giới hạn. Checker: mỗi problem chỉ gọi model tới khi chạm cap. Trước khi có code, 2 test chặn cap fail.
+- **Code** (commit `feat(rules): stop model calls once a lab reaches its cost cap`): `labLlmCostUsd(labId)` trong repository (memory và PostgreSQL, cộng `llm_call_logs.cost_usd` theo `submissions.lab_id`); `JudgeWorkerService` nhận `costCapUsd` và kiểm tra trước mỗi lần gọi model; `checkDataset` cộng chi phí theo từng problem; `worker.js` và `checker.js` đọc `LLM_COST_CAP_PER_LAB_USD`.
+- **Kiểm tra:** `npm run check` 257/257. Câu query PostgreSQL chạy được trên DB tạm (`postgres:16-alpine`, đã dừng).
+- **Giới hạn:** cap được kiểm tra trước mỗi lần gọi, nên lần gọi cuối có thể vượt cap một chút. Provider `ag/` miễn phí (giá 0) nên trên deploy cap chỉ có tác dụng khi đặt `LLM_INPUT_USD_PER_MTOK` / `LLM_OUTPUT_USD_PER_MTOK`.
