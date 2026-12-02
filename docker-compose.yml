@@ -104,7 +104,7 @@ services:
   # Model router for the worker (LLM_BASE_URL=http://9router:20128/v1). The dashboard is bound
   # to the VPS loopback only: open it through an SSH tunnel, never through Caddy.
   9router:
-    image: decolua/9router:0.5.104
+    image: decolua/9router:0.5.123
     restart: unless-stopped
     logging: *default-logging
     # The default password (123456) is refused for a remote login, so both come from .env.
