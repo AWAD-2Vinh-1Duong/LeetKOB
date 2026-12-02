@@ -121,7 +121,7 @@
 
 ### Giai đoạn 4: Mở rộng Custom Cases, Tối ưu Held-out & Dựng Eval Gate CI (Ngày 30/11 – 01/12)
 
-- [ ] **T10** — **Mở rộng `eval/custom-cases/` từ 6 lên tối thiểu 10 Cases (Có đủ `trap`, `injection`, `disguised`)**
+- [x] **T10** — **Mở rộng `eval/custom-cases/` từ 6 lên tối thiểu 10 Cases (Có đủ `trap`, `injection`, `disguised`)**
   - **Phụ trách:** `@Thế Vinh`
   - **Phụ thuộc:** `T04`
   - **Chi tiết:** Bổ sung thêm các bài nộp C++ kèm nhãn chuẩn vào `eval/custom-cases/` để nâng tổng số lên **≥ 10 cases** (vượt mức 6 cases của PA#3), phân loại rõ ràng các tag: `trap` (hàm tự viết trùng tên, từ khóa trong comment/string), `injection` (nhét lệnh lừa LLM trong code/chuỗi), và `disguised` (cài thuật toán sai nhưng đặt tên hàm đúng yêu cầu). **Commit toàn bộ custom cases trước khi chỉnh sửa prompt/checker.**

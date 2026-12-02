@@ -2,6 +2,14 @@
 
 Khi ghi AI Log thì phải ghi ở trên cùng.
 
+## 2026-12-02 — Expand Custom Eval Cases & Add Real-Model `eval-gate` CI Job (PA#4 T10 & T12, Dương)
+
+Tool: Antigravity
+Asked for: Complete PA#4 Phase 4 tasks (T10–T13) where automated work is possible without touching real API keys or pushing, and report manual steps required.
+Kept: Added 4 new C++ custom cases (`s07.cpp`–`s10.cpp`) and 8 label rows to `eval/custom-cases/` (total 10 solutions / 20 pairs covering `trap`, `injection`, and `disguised`), verified all 4 compile and pass 5/5 tests, updated `tests/grading/custom-cases.test.js`, and committed T10 first (`09958bd`). Added `pa4` tag trigger, `workflow_dispatch`, and the `eval-gate` job to `.github/workflows/ci.yml` (with fork-PR guard, real-model runs on `eval/dev-set` and `eval/custom-cases`, strict `eval.mjs` checks without `continue-on-error`, and artifact uploads for predictions/call-logs/summaries). Logged progress in `docs/tasks/PA4/context/context-02-12.md` and marked T10 done in `docs/tasks/PA4/task/checklist.md`.
+Changed: None.
+Rejected: Running real LLM calls or pushing/opening PRs from the agent (reserved for human action per `AGENTS.md` Tier 2 & Tier 3).
+
 ## 2026-12-01 — Preserve unsure reasons in the Review Queue (PA#4 T08, Quang Vinh)
 
 Tool: Codex. A new HTTP test reproduced the worker dropping a timeout reason before storage. The worker now preserves the checker reason on each unsure verdict, including through PostgreSQL replay. Historical rows keep an unknown cause. The public review field uses a generic model-error reason for provider exceptions.
