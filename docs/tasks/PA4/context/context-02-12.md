@@ -45,3 +45,10 @@
 - **Điều kiện an toàn:** 9router phải bật "Require API key" trước khi deploy, để gọi không có key nhận 401 (9router chỉ kiểm key khi setting `requireApiKey` bật).
 - **Việc người làm (Tier 3, không qua AI):** deploy trên VPS, nạp `LLM_BASE_URL=https://llm.57.155.2.27.sslip.io/v1`, `LLM_MODEL`, `LLM_API_KEY` vào GitHub Secrets, tạo `marking.env` ở máy local (không commit, `.gitignore` đã có).
 - **Chưa kiểm chứng:** gọi endpoint từ mạng ngoài và chạy `Dockerfile.checker --env-file marking.env`; T03 chỉ tick sau khi chạy được.
+
+### 7. Sửa lỗi Gemini 404 trên VPS: nâng 9router lên 0.5.123 (`@Thế Vinh`, với Claude Code)
+
+- **Triệu chứng:** qua endpoint public, mọi model `ag/gemini-*` trả `503` với lỗi Google `404 Requested entity was not found`, trong khi `ag/claude-sonnet-4-6` vẫn `200`. Worker deploy, job `eval-gate` và `marking.env` đều không gọi được Gemini.
+- **Nguyên nhân (khả năng cao):** 9router 0.5.104 gửi Antigravity IDE version `2.22.0`; bản 0.5.123 gửi `2.33.0`. Issue 9router #3725 ghi cùng lỗi 404 với Gemini khi IDE version cũ.
+- **Sửa:** `docker-compose.yml` dùng `decolua/9router:0.5.123`.
+- **Chưa kiểm chứng:** chưa chạy trên VPS; cần backup volume `9router-data` trước khi nâng.
