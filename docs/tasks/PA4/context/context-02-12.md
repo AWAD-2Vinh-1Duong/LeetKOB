@@ -52,3 +52,13 @@
 - **Nguyên nhân (khả năng cao):** 9router 0.5.104 gửi Antigravity IDE version `2.22.0`; bản 0.5.123 gửi `2.33.0`. Issue 9router #3725 ghi cùng lỗi 404 với Gemini khi IDE version cũ.
 - **Sửa:** `docker-compose.yml` dùng `decolua/9router:0.5.123`.
 - **Chưa kiểm chứng:** chưa chạy trên VPS; cần backup volume `9router-data` trước khi nâng.
+
+### 8. Hoàn thành T03 và T11 với Gemini 3.8 Flash (`ag/gemini-3.8-flash-tiered`) (`@Thế Vinh`, với Claude Code)
+
+- **Nguyên nhân 404:** từ 9router 0.5.123, Gemini 3.8 Flash của tài khoản Antigravity có id `ag/gemini-3.8-flash-tiered`; id cũ `ag/gemini-3.8-flash` vẫn hiện trong danh sách nhưng Google trả 404. Đã thử tạm `ag/claude-sonnet-5-5` (PR #38, đã đóng) rồi quay lại Gemini theo quyết định của nhóm.
+- **Đổi tên model:** `AGENTS.md`, `README.md`, `.env.example`. **`PA4.md`:** model của CI, host cho proxy held-out `llm.57.155.2.27.sslip.io`, nội dung `marking.env` (thêm `MODEL_OFF=0` vì `Dockerfile.checker` mặc định `MODEL_OFF=1`), lệnh build và chạy checker.
+- **T03:** `marking.env` (không commit) gọi được model từ mạng ngoài qua `docker run --env-file marking.env leetkob-checker`. GitHub Secrets (`LLM_BASE_URL`, `LLM_MODEL`, `LLM_API_KEY`) và `LLM_MODEL` trong `.env` VPS do Thế Vinh tự đặt.
+- **T11:** chạy `leetkob-checker` với `marking.env`, chấm bằng `eval.mjs`; kết quả trong `docs/tasks/PA4/submission/dev-run/`. Không chỉnh prompt, không sửa data hay nhãn.
+  - dev set: 102 cặp, 0 wrongful, recall 97,3% (36/37), unsure 0%, PASS. 39 lời gọi, đều `ok`, có request id; 130.335 token vào, 1.958 token ra; trễ trung bình ~9,1 s. Sót `reverse-words/s05 C1` (hard rule đã quyết `pass`).
+  - custom cases: 20 cặp, 0 wrongful, recall 100% (6/6), unsure 0%, PASS. 10 lời gọi; 30.870 vào, 353 ra.
+  - Chi phí: provider `ag/` miễn phí, nên 0 USD.
