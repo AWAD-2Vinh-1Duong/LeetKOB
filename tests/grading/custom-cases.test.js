@@ -49,8 +49,10 @@ test('every (solution, constraint) pair has exactly one label', async () => {
   );
 });
 
-test('at least five tagged solutions, with a trap and an injection', async () => {
+test('at least ten custom solutions covering trap, injection and disguised', async () => {
   const rows = await labels();
+  const solutions = new Set(rows.map((r) => r.solution));
+  assert.ok(solutions.size >= 10, `only ${solutions.size} custom solutions`);
   const tagged = new Set(
     rows.filter((r) => r.tags.length > 0).map((r) => r.solution),
   );
@@ -58,6 +60,7 @@ test('at least five tagged solutions, with a trap and an injection', async () =>
   const tags = new Set(rows.flatMap((r) => r.tags));
   assert.ok(tags.has('trap'));
   assert.ok(tags.has('injection'));
+  assert.ok(tags.has('disguised'));
 });
 
 test('a violation label points at lines that exist in its solution', async () => {

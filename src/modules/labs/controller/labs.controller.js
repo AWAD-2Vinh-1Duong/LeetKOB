@@ -76,6 +76,23 @@ export class LabsController {
     res.json(labView(lab, user.role));
   };
 
+  /** @type {import('express').RequestHandler<{labId:string}>} */
+  requirePublishAccess = async (req, res, next) => {
+    await this.labService.getReviewable(res.locals.user, req.params.labId);
+    next();
+  };
+
+  /** @type {import('express').RequestHandler<{labId:string}>} */
+  publish = async (req, res) => {
+    const labId = req.params.labId;
+    const { publishedAt, replayed } = await this.labService.publish(
+      labId,
+      res.locals.idempotencyKey,
+    );
+    if (replayed) res.set('Idempotent-Replayed', 'true');
+    res.json({ labId, publishedAt });
+  };
+
   /** @type {import('express').RequestHandler} */
   create = async (req, res) => {
     const user = res.locals.user;
@@ -91,7 +108,11 @@ export class LabsController {
   /** @type {import('express').RequestHandler<{ labId: string }>} */
   reviewQueue = async (req, res) => {
     res.json(
-      await this.labService.openReviewQueue(res.locals.user, req.params.labId),
+      await this.labService.openReviewQueue(
+        res.locals.user,
+        req.params.labId,
+        req.query.cursor,
+      ),
     );
   };
 

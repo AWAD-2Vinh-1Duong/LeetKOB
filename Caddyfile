@@ -1,3 +1,15 @@
 {$PUBLIC_DOMAIN:localhost} {
 	reverse_proxy api:3000
 }
+
+# Public model endpoint for the CI eval gate and the held-out marking container (marking.env).
+# Only the OpenAI-compatible /v1 API is exposed; the 9router dashboard stays on the VPS loopback.
+# 9router must have "Require API key" on, so a call without the key gets 401.
+llm.{$PUBLIC_DOMAIN:localhost} {
+	handle /v1/* {
+		reverse_proxy 9router:20128
+	}
+	handle {
+		respond "Not found" 404
+	}
+}

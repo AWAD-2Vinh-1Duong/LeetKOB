@@ -62,7 +62,11 @@ async function main() {
     });
   }
 
-  const { predictions, calls } = await checkDataset(args.data, { judge });
+  const costCap = Number(process.env.LLM_COST_CAP_PER_LAB_USD);
+  const { predictions, calls } = await checkDataset(args.data, {
+    judge,
+    costCapUsd: costCap > 0 ? costCap : null,
+  });
   if (args.out) await writeFile(args.out, toJsonl(predictions));
   else process.stdout.write(toJsonl(predictions));
   if (args['call-log'])

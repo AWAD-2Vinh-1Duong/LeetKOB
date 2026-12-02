@@ -1,4 +1,4 @@
-// Contract tests for docs/contract/review-queue.md (revision 1), written before the code.
+// Contract tests for docs/contract/review-queue.md.
 // Verdicts land only in the TA's review queue; a TA decision is the only thing that can
 // carry a deduction, and a student never sees a proposal, a decision or a deduction.
 import { describe, test, beforeEach } from 'node:test';
@@ -52,6 +52,8 @@ function assertProblem(res, status, slug) {
 let app;
 /** @type {InMemoryJudgeJobsRepository} */
 let judgeJobsRepository;
+/** @type {InMemorySubmissionRepository} */
+let submissionRepository;
 
 beforeEach(() => {
   const labRepository = new InMemoryLabRepository({
@@ -84,7 +86,7 @@ beforeEach(() => {
       { userId: 'ta-b', classId: 'class-b' },
     ],
   });
-  const submissionRepository = new InMemorySubmissionRepository();
+  submissionRepository = new InMemorySubmissionRepository();
   judgeJobsRepository = new InMemoryJudgeJobsRepository({
     submissionRepository,
     labRepository,
@@ -151,7 +153,118 @@ async function judgedLab() {
 }
 
 describe('GET /labs/:labId/review-queue', () => {
-  test('lists every verdict with its proposal, evidence, constraint, deduction and source', async () => {
+  test('shows the guardrail reason from the default worker on the semantic constraint', async () => {
+    const submission = await request(app)
+      .post('/labs/lab-a/submissions')
+      .set('Authorization', `Bearer ${await token('s-a', 'student')}`)
+      .set('Idempotency-Key', 'guardrail-reason')
+      .send({ language: 'cpp', source: SOURCE });
+    assert.equal(submission.status, 202);
+    const { worker } = createWorkerContainer({
+      judgeJobsRepository,
+      now: () => NOW,
+      judge: {
+        async judge({ constraints }) {
+          return {
+            call: null,
+            verdicts: constraints.map((c) => ({
+              constraintId: c.id,
+              verdict: 'unsure',
+              evidence: [],
+              decidedBy: 'guardrail',
+              reason: 'timeout',
+            })),
+          };
+        },
+      },
+    });
+    assert.equal((await worker.runOnce())?.outcome, 'completed');
+    const queue = await getQueue('lab-a', 'ta-a');
+    assert.equal(queue.status, 200);
+    const row = queue.body.items.find(
+      (/** @type {{constraintId:string}} */ item) => item.constraintId === 'c2',
+    );
+    assert.equal(row.proposal.reason, 'timeout');
+  });
+
+  test('samples three of 23 passes, keeping every violation and unsure', async () => {
+    for (let index = 0; index < 13; index++) {
+      const id = `sample-${index}`;
+      await submissionRepository.insertIfAbsent({
+        id,
+        labId: 'lab-a',
+        studentId: 's-a',
+        language: 'cpp',
+        source: SOURCE,
+        status: 'queued',
+        createdAt: NOW.toISOString(),
+        idempotencyKey: id,
+        fingerprint: id,
+      });
+      const { job } = await judgeJobsRepository.enqueue(id, NOW);
+      await judgeJobsRepository.claimNext('review-test', NOW);
+      const pass = { verdict: /** @type {const} */ ('pass'), evidence: [] };
+      const verdicts =
+        index === 12
+          ? [PROPOSALS[1]]
+          : [
+              { constraintId: 'c1', ...pass },
+              index === 11
+                ? { ...PROPOSALS[0], constraintId: 'c2' }
+                : { constraintId: 'c2', ...pass },
+            ];
+      await judgeJobsRepository.completeJob(job.id, id, verdicts, NOW);
+    }
+    const first = await getQueue('lab-a', 'ta-a');
+    assert.equal(first.status, 200);
+    assert.deepEqual(
+      first.body.items.map(
+        (
+          /** @type {{ submissionId: string, constraintId: string, proposal: { verdict: string } }} */ row,
+        ) => [row.submissionId, row.constraintId, row.proposal.verdict],
+      ),
+      [
+        ['sample-0', 'c1', 'pass'],
+        ['sample-11', 'c2', 'violation'],
+        ['sample-12', 'c2', 'unsure'],
+        ['sample-3', 'c1', 'pass'],
+        ['sample-8', 'c2', 'pass'],
+      ],
+    );
+    assert.deepEqual((await getQueue('lab-a', 'ta-a')).body, first.body);
+  });
+
+  test('pages through mandatory verdicts without repeats', async () => {
+    const verdicts = Array.from({ length: 51 }, (_, index) => ({
+      constraintId: `check-${index}`,
+      verdict: /** @type {const} */ ('unsure'),
+      evidence: [],
+    }));
+    await submitAndJudge('lab-a', 's-a', verdicts);
+    const first = await getQueue('lab-a', 'ta-a');
+    assert.equal(first.status, 200);
+    assert.equal(first.body.items.length, 50);
+    assert.equal(typeof first.body.nextCursor, 'string');
+    const authorization = `Bearer ${await token('ta-a', 'ta')}`;
+    const second = await request(app)
+      .get('/labs/lab-a/review-queue')
+      .query({ cursor: first.body.nextCursor })
+      .set('Authorization', authorization);
+    assert.equal(second.status, 200);
+    assert.equal(second.body.items.length, 1);
+    assert.equal(second.body.nextCursor, undefined);
+    const ids = [...first.body.items, ...second.body.items].map(
+      (row) => row.id,
+    );
+    assert.equal(new Set(ids).size, 51);
+    const invalid = await request(app)
+      .get('/labs/lab-a/review-queue')
+      .query({ cursor: 'unknown-cursor' })
+      .set('Authorization', authorization);
+    assertProblem(invalid, 400, 'invalid-cursor');
+  });
+
+  test('lists every mandatory verdict with its proposal, evidence, constraint, deduction and source', async () => {
     const { submissionId, items } = await judgedLab();
     assert.equal(items.length, 2);
     const [c1, c2] = items;
@@ -364,5 +477,94 @@ describe('the human gate: a student never sees a verdict or a deduction', () => 
     for (const word of ['violation', 'deduction', 'evidence', 'std::sort']) {
       assert.equal(text.includes(word), false, word);
     }
+  });
+});
+
+describe('POST /labs/:labId/publish', () => {
+  /** @param {string} [user] @param {string} [role] */
+  async function publish(user = 'ta-a', role = 'ta') {
+    return request(app)
+      .post('/labs/lab-a/publish')
+      .set('Authorization', `Bearer ${await token(user, role)}`)
+      .set('Idempotency-Key', 'pub-1');
+  }
+
+  test('requires authentication, class access, staff and an idempotency key', async () => {
+    assertProblem(
+      await request(app).post('/labs/lab-a/publish'),
+      401,
+      'unauthenticated',
+    );
+    assertProblem(await publish('ta-b'), 404, 'lab-not-found');
+    assertProblem(await publish('s-a', 'student'), 403, 'staff-only');
+    assertProblem(
+      await request(app)
+        .post('/labs/lab-a/publish')
+        .set('Authorization', `Bearer ${await token('ta-a', 'ta')}`),
+      400,
+      'idempotency-key-missing',
+    );
+  });
+
+  test('checks pending reviews beyond page one', async () => {
+    await submitAndJudge(
+      'lab-a',
+      's-a',
+      Array.from({ length: 51 }, (_, i) => ({
+        constraintId: `c${i}`,
+        verdict: 'unsure',
+        evidence: [],
+      })),
+    );
+    const page = await getQueue('lab-a', 'ta-a');
+    for (const row of page.body.items) {
+      assert.equal(
+        (await decide('lab-a', row.id, { verdict: 'pass' })).status,
+        200,
+      );
+    }
+    assertProblem(await publish(), 409, 'review-pending');
+  });
+
+  test('publishes only reviewed deductions, and replays the frozen result', async () => {
+    const { submissionId, items } = await judgedLab();
+    assertProblem(await publish(), 409, 'review-pending');
+    for (const row of items) {
+      assert.equal(
+        (
+          await decide(
+            'lab-a',
+            row.id,
+            row.constraintId === 'c1'
+              ? { verdict: 'violation', evidenceLines: [4] }
+              : { verdict: 'pass' },
+          )
+        ).status,
+        200,
+      );
+    }
+    const [a, b] = await Promise.all([publish(), publish()]);
+    for (const res of [a, b]) {
+      assert.equal(res.status, 200);
+      assert.deepEqual(res.body, {
+        labId: 'lab-a',
+        publishedAt: NOW.toISOString(),
+      });
+    }
+    assert.equal(
+      [a, b].filter((res) => res.headers['idempotent-replayed'] === 'true')
+        .length,
+      1,
+    );
+    assert.equal(
+      (await decide('lab-a', items[0].id, { verdict: 'pass' })).status,
+      200,
+    );
+    const replay = await publish();
+    assert.equal(replay.headers['idempotent-replayed'], 'true');
+    const visible = await request(app)
+      .get(`/submissions/${submissionId}`)
+      .set('Authorization', `Bearer ${await token('s-a', 'student')}`);
+    assert.equal(visible.body.deduction, 3);
   });
 });

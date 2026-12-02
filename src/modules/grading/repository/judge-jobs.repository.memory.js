@@ -147,6 +147,7 @@ export class InMemoryJudgeJobsRepository {
           constraintId: v.constraintId,
           verdict: v.verdict,
           evidence: v.evidence,
+          ...(v.verdict === 'unsure' && v.reason ? { reason: v.reason } : {}),
           deduction: v.deduction ?? 0,
           isReviewed: false,
           reviewedBy: null,
@@ -203,6 +204,20 @@ export class InMemoryJudgeJobsRepository {
   }
 
   /**
+   * Total recorded model cost of a lab's submissions.
+   * @param {string} labId
+   * @returns {Promise<number>}
+   */
+  async labLlmCostUsd(labId) {
+    let total = 0;
+    for (const { submissionId, call } of this.llmCalls) {
+      const sub = await this.submissionRepository?.findById(submissionId);
+      if (sub?.labId === labId) total += call.costUsd;
+    }
+    return total;
+  }
+
+  /**
    * @param {string} submissionId
    * @returns {Promise<StoredVerdict[]>}
    */
@@ -241,7 +256,11 @@ export class InMemoryJudgeJobsRepository {
           studentId: sub.studentId,
           source: sub.source ?? '',
           constraintId: v.constraintId,
-          proposal: { verdict: v.verdict, evidence: v.evidence },
+          proposal: {
+            verdict: v.verdict,
+            evidence: v.evidence,
+            ...(v.reason ? { reason: v.reason } : {}),
+          },
           decision: this.decisions.get(v.id) ?? null,
         },
       });
@@ -264,6 +283,28 @@ export class InMemoryJudgeJobsRepository {
     const rows = await this.findReviewQueue(labId);
     return rows.find((r) => r.id === verdictId) ?? null;
   }
+
+  /** @type {Map<string,{publishedAt:string,deductions:Record<string,number>}>} */
+  publications = new Map();
+
+  /** @type {import('./judge-jobs.repository.js').JudgeJobsRepository['publish']} */
+  publish = async (labId, key, now, snapshot) => {
+    const scope = JSON.stringify([labId, key]);
+    const rows = await this.findReviewQueue(labId);
+    const previous = this.publications.get(scope);
+    if (previous) return { publishedAt: previous.publishedAt, replayed: true };
+    const publishedAt = now.toISOString();
+    this.publications.set(scope, { publishedAt, deductions: snapshot(rows) });
+    return { publishedAt, replayed: false };
+  };
+
+  /** @type {import('./judge-jobs.repository.js').JudgeJobsRepository['publishedDeduction']} */
+  publishedDeduction = async (labId, id) => {
+    for (const [scope, pub] of [...this.publications].reverse()) {
+      if (JSON.parse(scope)[0] === labId && Object.hasOwn(pub.deductions, id))
+        return pub.deductions[id];
+    }
+  };
 
   /**
    * @param {string} verdictId

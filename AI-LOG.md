@@ -2,6 +2,46 @@
 
 Khi ghi AI Log thì phải ghi ở trên cùng.
 
+## 2026-12-02 — Public model endpoint, guardrails G2/G4/G5, injection tests, Gemini dev-set run, eval gate and PA4.md (PA#4 T03–T07, T11–T13, T17)
+
+Tool: Claude Code
+Asked for: The public model endpoint for CI and `marking.env` (T03); the evidence, cost-cap and no-deduction guardrails with fake-model tests, each in its own commits (T04–T06); prompt-injection tests (T07); the real-model dev-set run (T11); the eval gate as a required check, a PR it blocks and three repeated runs (T12–T13); `PA4.md` and the red-team note (T17).
+Kept: Caddy serves only `/v1/*` of 9router on `llm.57.155.2.27.sslip.io` behind "Require API key" (401 without a key, 404 elsewhere). 9router upgraded to 0.5.123; Gemini 3.8 Flash is now `ag/gemini-3.8-flash-tiered`. Cost cap (contract `ce5ec94`, test `2ab842d`, code `973206f`); evidence must match its quoted line (test `a50a09f`, contract `da4d2b1`, code `be6114e`); tests that the model never sets a deduction (`7a019af`) and that injection never reaches pass (`d501a32`), each checked by removing the guard. Dev-set run through `leetkob-checker` with `marking.env`: 0 wrongful, recall 97.3%, unsure 0%; custom cases 0 / 100% / 0%. `marking.env` needs `MODEL_OFF=0` because `Dockerfile.checker` defaults to `MODEL_OFF=1`. `eval-gate` added to the required checks on `main`; gate PR #40 breaks the prompt on a `gate/*` branch.
+Changed: Agreed with the AI's changes overall. After the AI concluded Gemini was unavailable (404) and switched to Claude, the human found in the 9router dashboard that Gemini 3.8 Flash had been renamed `ag/gemini-3.8-flash-tiered`; the team went back to Gemini with that id. The human also raised the self-assessment from the AI's 71 to 80 after checking criteria 1–4.
+Rejected: Switching the model to `ag/claude-sonnet-5-5` (PR #38 closed) and to an OpenCode Go model (its terms forbid sharing the key in `marking.env`); the human kept Gemini 3.8 Flash.
+
+## 2026-12-02 — Expand Custom Eval Cases & Add Real-Model `eval-gate` CI Job (PA#4 T10 & T12, Dương)
+
+Tool: Antigravity
+Asked for: Complete PA#4 Phase 4 tasks (T10–T13) where automated work is possible without touching real API keys or pushing, and report manual steps required.
+Kept: Added 4 new C++ custom cases (`s07.cpp`–`s10.cpp`) and 8 label rows to `eval/custom-cases/` (total 10 solutions / 20 pairs covering `trap`, `injection`, and `disguised`), verified all 4 compile and pass 5/5 tests, updated `tests/grading/custom-cases.test.js`, and committed T10 first (`09958bd`). Added `pa4` tag trigger, `workflow_dispatch`, and the `eval-gate` job to `.github/workflows/ci.yml` (with fork-PR guard, real-model runs on `eval/dev-set` and `eval/custom-cases`, strict `eval.mjs` checks without `continue-on-error`, and artifact uploads for predictions/call-logs/summaries). Logged progress in `docs/tasks/PA4/context/context-02-12.md` and marked T10 done in `docs/tasks/PA4/task/checklist.md`.
+Changed: None.
+Rejected: Running real LLM calls or pushing/opening PRs from the agent (reserved for human action per `AGENTS.md` Tier 2 & Tier 3).
+
+## 2026-12-01 — Preserve unsure reasons in the Review Queue (PA#4 T08, Quang Vinh)
+
+Tool: Codex. A new HTTP test reproduced the worker dropping a timeout reason before storage. The worker now preserves the checker reason on each unsure verdict, including through PostgreSQL replay. Historical rows keep an unknown cause. The public review field uses a generic model-error reason for provider exceptions.
+
+## 2026-12-01 — Publish gate (PA#4 T09, Quang Vinh)
+
+Tool: Codex. Added HTTP tests for staff access, pending reviews beyond page one, concurrent replay and frozen student deductions. Replaced the example review-cost numbers in PA4.md with counts from the sampling test and marked the time per review as an assumption.
+
+## 2026-12-01 — Review Queue sampling and Publish contract (PA#4 T08–T09, Quang Vinh)
+
+Tool: Codex
+Asked for: Start the PA4 Human Gate work at T08 and T09.
+Kept: Added contract-first HTTP tests, server-side seeded pass sampling, cursor pagination, and a draft Publish contract.
+Changed: Based T08 on the existing verdict and review repositories. The checklist still described an empty queue, but the current API already reads stored proposals and decisions.
+Rejected: Taking the first 10% of pass verdicts would follow submission order. The queue ranks passes by a stable lab-seeded hash before selecting the sample.
+
+## 2026-11-28 — Update AGENTS.md, .gitignore, CODEOWNERS & PA#4 Context Log (PA#4 T02, Dương)
+
+Tool: Antigravity
+Asked for: Run pre-flight checks on branch and existing config, then execute task T02 for PA#4 (prepare for PA4): update `AGENTS.md` (allow real model calls only in the CI `eval-gate` job via secrets, keep unit/contract/`quality` offline, add PA#4 eval/guardrail/`marking.env` rules in `## 4. Never` and `marking.env` in `## 5. Permissions` Tier 3), ensure `LLM_COST_CAP_PER_LAB_USD=` is in `.env.example`, add `marking.env` to `.gitignore`, add `CODEOWNERS` protecting `/tests/`, `/eval/`, and `/.github/`, log in `docs/tasks/PA4/context/context-28-11.md`, verify `npm run check`, and commit locally as `chore(rules): update AGENTS.md and env config for PA4` without pushing.
+Kept: Verified `feat/pa4-prototype` branch and `LLM_COST_CAP_PER_LAB_USD=` already present in `.env.example`; updated `AGENTS.md` and `.gitignore` (verified `git check-ignore -v marking.env`); created `.github/CODEOWNERS` (`@AWAD-2Vinh-1Duong`); updated `docs/tasks/PA4/context/context-28-11.md`; ran `npm run format && npm run check` (lint, format:check, typecheck, 234/234 tests pass) and committed `f8d5c79` locally. Note: prepare for PA4.
+Changed:
+Rejected:
+
 ## 2026-11-28 — PA#3 Submission Docs & E2E Recording Link Sync (PA#3 T22, Dương)
 
 Tool: Antigravity

@@ -8,7 +8,7 @@ import { createHash, randomUUID } from 'node:crypto';
 /** @typedef {import('./judge-jobs.repository.js').Decision} Decision */
 
 const REVIEW_SELECT = `SELECT v.id, v.submission_id AS "submissionId", s.student_id AS "studentId",
-         s.source, v.constraint_id AS "constraintId", v.verdict, v.evidence,
+         s.source, v.constraint_id AS "constraintId", v.verdict, v.evidence, v.unsure_reason,
          v.decision, v.decision_evidence AS "decisionEvidence", v.deduction,
          v.reviewed_by AS "reviewedBy", v.reviewed_at AS "reviewedAt"
   FROM verdicts v
@@ -28,6 +28,7 @@ function mapReviewRow(row) {
     proposal: {
       verdict: row.verdict,
       evidence: Array.isArray(row.evidence) ? row.evidence : [],
+      ...(row.unsure_reason ? { reason: String(row.unsure_reason) } : {}),
     },
     decision: row.decision
       ? {
@@ -245,8 +246,8 @@ export class PostgresJudgeJobsRepository {
       for (const v of verdicts) {
         const verdictId = deterministicVerdictId(submissionId, v.constraintId);
         await client.query(
-          `INSERT INTO verdicts (id, submission_id, constraint_id, verdict, evidence, deduction, is_reviewed, created_at)
-           VALUES ($1, $2, $3, $4, $5::jsonb, $6, FALSE, $7)
+          `INSERT INTO verdicts (id, submission_id, constraint_id, verdict, evidence, deduction, is_reviewed, created_at, unsure_reason)
+           VALUES ($1, $2, $3, $4, $5::jsonb, $6, FALSE, $7, $8)
            ON CONFLICT (id) DO NOTHING`,
           [
             verdictId,
@@ -256,6 +257,7 @@ export class PostgresJudgeJobsRepository {
             JSON.stringify(v.evidence ?? []),
             v.deduction ?? 0,
             iso,
+            v.verdict === 'unsure' ? (v.reason ?? null) : null,
           ],
         );
       }
@@ -365,13 +367,28 @@ export class PostgresJudgeJobsRepository {
   }
 
   /**
+   * Total recorded model cost of a lab's submissions.
+   * @param {string} labId
+   * @returns {Promise<number>}
+   */
+  async labLlmCostUsd(labId) {
+    const { rows } = await this.pool.query(
+      `SELECT COALESCE(SUM(l.cost_usd), 0) AS total
+         FROM llm_call_logs l JOIN submissions s ON s.id = l.submission_id
+        WHERE s.lab_id = $1`,
+      [labId],
+    );
+    return Number(rows[0].total);
+  }
+
+  /**
    * @param {string} submissionId
    * @returns {Promise<StoredVerdict[]>}
    */
   async findVerdictsBySubmission(submissionId) {
     const res = await this.pool.query(
       `SELECT id, submission_id AS "submissionId", constraint_id AS "constraintId",
-              verdict, evidence, deduction, is_reviewed AS "isReviewed",
+              verdict, evidence, unsure_reason, deduction, is_reviewed AS "isReviewed",
               reviewed_by AS "reviewedBy", reviewed_at AS "reviewedAt",
               created_at AS "createdAt"
        FROM verdicts
@@ -385,6 +402,7 @@ export class PostgresJudgeJobsRepository {
       constraintId: String(row.constraintId),
       verdict: row.verdict,
       evidence: Array.isArray(row.evidence) ? row.evidence : [],
+      ...(row.unsure_reason ? { reason: String(row.unsure_reason) } : {}),
       deduction: Number(row.deduction),
       isReviewed: Boolean(row.isReviewed),
       reviewedBy: row.reviewedBy ? String(row.reviewedBy) : null,
@@ -440,6 +458,50 @@ export class PostgresJudgeJobsRepository {
     );
     return res.rows[0] ? mapReviewRow(res.rows[0]) : null;
   }
+
+  /** @type {import('./judge-jobs.repository.js').JudgeJobsRepository['publish']} */
+  publish = async (labId, key, now, snapshot) => {
+    const client = await this.pool.connect();
+    try {
+      await client.query('BEGIN');
+      await client.query('SELECT id FROM labs WHERE id=$1 FOR UPDATE', [labId]);
+      const existing = await client.query(
+        'SELECT published_at FROM lab_publications WHERE lab_id=$1 AND idempotency_key=$2',
+        [labId, key],
+      );
+      if (existing.rows.length) {
+        await client.query('COMMIT');
+        return {
+          publishedAt: existing.rows[0].published_at.toISOString(),
+          replayed: true,
+        };
+      }
+      const rows = await client.query(REVIEW_SELECT + ' WHERE s.lab_id=$1', [
+        labId,
+      ]);
+      const deductions = snapshot(rows.rows.map(mapReviewRow));
+      await client.query(
+        'INSERT INTO lab_publications(lab_id,idempotency_key,published_at,deductions) VALUES ($1,$2,$3,$4)',
+        [labId, key, now, deductions],
+      );
+      await client.query('COMMIT');
+      return { publishedAt: now.toISOString(), replayed: false };
+    } catch (error) {
+      await client.query('ROLLBACK');
+      throw error;
+    } finally {
+      client.release();
+    }
+  };
+
+  /** @type {import('./judge-jobs.repository.js').JudgeJobsRepository['publishedDeduction']} */
+  publishedDeduction = async (labId, id) => {
+    const result = await this.pool.query(
+      'SELECT deductions ->> $2 AS deduction FROM lab_publications WHERE lab_id=$1 AND deductions ? $2 ORDER BY id DESC LIMIT 1',
+      [labId, id],
+    );
+    if (result.rows.length) return Number(result.rows[0].deduction);
+  };
 
   /**
    * @param {string} verdictId

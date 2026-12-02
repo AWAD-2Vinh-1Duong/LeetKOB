@@ -79,7 +79,7 @@ export class SubmissionService {
    * Anyone else gets the same 404 as for a missing id.
    * @param {import('../../labs/repository/labs.repository.js').Viewer} user
    * @param {string} id
-   * @returns {Promise<Submission>}
+   * @returns {Promise<Submission & {deduction?:number}>}
    */
   async getVisible(user, id) {
     const submission = await this.submissionRepository.findById(id);
@@ -96,7 +96,11 @@ export class SubmissionService {
         `No submission "${id}" is open to you.`,
       );
     }
-    return submission;
+    const deduction = await this.judgeJobsRepository?.publishedDeduction(
+      submission.labId,
+      id,
+    );
+    return { ...submission, ...(deduction === undefined ? {} : { deduction }) };
   }
 
   /** @param {Submission} submission @param {string} fingerprint */

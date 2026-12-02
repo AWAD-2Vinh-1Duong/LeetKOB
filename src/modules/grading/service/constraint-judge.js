@@ -38,6 +38,9 @@ const replySchema = z.strictObject({
   ),
 });
 
+/** Compares code lines ignoring spacing. @param {string} text */
+const squash = (text) => text.replace(/\s+/g, '');
+
 /**
  * @param {string} constraintId
  * @param {string} reason
@@ -161,7 +164,7 @@ export class ConstraintJudge {
     }
     if (reply instanceof Error) {
       return {
-        verdicts: allUnsure(`model-error: ${reply.message}`),
+        verdicts: allUnsure('model-error'),
         call: record('model-error'),
       };
     }
@@ -204,12 +207,14 @@ export class ConstraintJudge {
           decidedBy: 'model',
         });
       }
-      // Evidence must point at a code line that exists; its text comes from the original file.
-      const valid = evidence.every(
-        (e) =>
-          e.line <= original.length &&
-          (cleanedLines[e.line - 1] ?? '').trim() !== '',
-      );
+      // Guardrail #2: each cited line must exist, be code (not a comment), and match the quote.
+      // Comments are stripped line for line, so line numbers are those of the original file.
+      const valid = evidence.every((e) => {
+        const code = squash(cleanedLines[e.line - 1] ?? '');
+        return (
+          e.line <= original.length && code !== '' && code === squash(e.text)
+        );
+      });
       if (evidence.length === 0 || !valid) {
         return unsure(id, 'schema: violation without valid evidence lines');
       }
