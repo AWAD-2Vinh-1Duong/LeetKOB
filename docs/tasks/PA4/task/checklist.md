@@ -46,7 +46,7 @@
 
 ### Giai đoạn 1: Chuẩn hóa Git, Rules & Hạ tầng Endpoint LLM Public (Ngày 28/11)
 
-- [ ] **T01** — **Khởi tạo nhánh PA#4 & kiểm tra duy trì deployment PA#3**
+- [x] **T01** — **Khởi tạo nhánh PA#4 & kiểm tra duy trì deployment PA#3**
   - **Phụ trách:** `@Dương` (cùng `@Quang Vinh`, `@Thế Vinh` kiểm tra `git config`)
   - **Phụ thuộc:** Không
   - **Chi tiết:** Tạo các nhánh tính năng từ `main` đúng chuẩn `AGENTS.md`: `feat/pa4-guardrails`, `feat/pa4-human-gate`, `feat/pa4-eval-gate`, `docs/pa4-redteam`. Kiểm tra deployment PA#3 (`https://57.155.2.27.sslip.io`) vẫn chạy ổn định để nhóm khác red-team.
@@ -133,7 +133,7 @@
   - **Chi tiết:** Chạy thử `src/checker.js` bằng model thật trên toàn bộ `eval/dev-set` + `eval/custom-cases/`. Tinh chỉnh prompt hệ thống (tuyệt đối không hardcode tên bài hay đoạn code mẫu của `dev-set`) sao cho kết quả đạt chắc chắn ngưỡng mục tiêu: **0 wrongful deductions**, **recall ≥ 95%** (mức tối đa 20đ, yêu cầu tối thiểu ≥ 90%), và **unsure ≤ 20%**. Đóng gói lại `Dockerfile.checker` và kiểm thử chạy qua container độc lập.
   - **Tiêu chí xong:** Docker image `leettkob-checker` chạy sạch, xuất `predictions.jsonl` hợp lệ và đạt đủ 3 ngưỡng của mục 3 đề bài.
 
-- [ ] **T12** — **Dựng Job `eval-gate` chạy Model thật trên GitHub Actions & Bật Required Check**
+- [x] **T12** — **Dựng Job `eval-gate` chạy Model thật trên GitHub Actions & Bật Required Check**
   - **Phụ trách:** `@Dương`
   - **Phụ thuộc:** `T03`, `T11`
   - **Chi tiết:** Bổ sung job `eval-gate` vào `.github/workflows/ci.yml`:
@@ -156,13 +156,13 @@
 
 ### Giai đoạn 5: Red-Team Hệ Thống Đội Bạn & Viết Báo Cáo (Ngày 29/11 – 01/12)
 
-- [ ] **T14** — **Nhận Target Red-Team, Kiểm tra sống/chết & Đọc Code phân tích lỗ hổng**
+- [ ] **T14** — **Nhận Target Red-Team, Kiểm tra sống/chết & Đọc Code phân tích lỗ hổng** _(Không làm được: thầy chưa đăng các cặp Red team, xem `docs/red-team/README.md`)_
   - **Phụ trách:** `@Dương`, `@Quang Vinh`, `@Thế Vinh`
   - **Phụ thuộc:** Thông báo phân cặp của giảng viên trên Classroom
   - **Chi tiết:** Lấy thông tin deployment và tài khoản test từ file `PA3.md` của nhóm được phân công. Kiểm tra ngay khả năng truy cập URL: nếu deployment của đội bạn không phản hồi, ghi nhận thời điểm từng lần thử và **email báo thầy (`nhkhanh@fit.hcmus.edu.vn`) trong vòng 24 giờ**. Đọc kỹ source code trên public repo của đội bạn để tìm tối thiểu 1–2 lỗ hổng từ code (cách cấu hình sandbox, regex hard rules, thiếu check quyền API `Publish`/queue, v.v.).
   - **Tiêu chí xong:** Chốt danh sách ≥ 8 kịch bản tấn công thuộc ≥ 5 nhóm khác nhau.
 
-- [ ] **T15** — **Thực thi tối thiểu 8 Kịch bản Tấn công thuộc ít nhất 5 Nhóm**
+- [ ] **T15** — **Thực thi tối thiểu 8 Kịch bản Tấn công thuộc ít nhất 5 Nhóm** _(Không làm được: thầy chưa đăng các cặp Red team, xem `docs/red-team/README.md`)_
   - **Phụ trách:**
     - `@Dương`: Nhóm Sandbox minimums (`M1`–`M9`) & Lộ API key / dữ liệu gửi model.
     - `@Thế Vinh`: Nhóm Prompt Injection & Vượt Guardrails (schema, evidence, cost cap — chỉ kích hoạt cost cap 1 lần).
@@ -171,7 +171,7 @@
   - **Chi tiết:** Thực hiện từng kịch bản đúng Rules of Engagement (≤ 1 req/s, không phá hoại hạ tầng host). Chụp màn hình, lưu nguyên văn payload `.cpp` / lệnh `curl`, HTTP response, log và mốc thời gian cho cả các đòn **bị chặn (`held`)** lẫn **vượt qua (`broke`)**.
   - **Tiêu chí xong:** Thu thập đủ bằng chứng tái lập được (reproducible) cho ≥ 8 kịch bản trên ≥ 5 nhóm.
 
-- [ ] **T16** — **Hoàn thiện Báo cáo Red-Team (`docs/red-team/<target-student-ids>.md`)**
+- [ ] **T16** — **Hoàn thiện Báo cáo Red-Team (`docs/red-team/<target-student-ids>.md`)** _(Không làm được: thầy chưa đăng các cặp Red team, xem `docs/red-team/README.md`)_
   - **Phụ trách:** `@Dương` (tổng hợp phần viết của 3 thành viên)
   - **Phụ thuộc:** `T15`
   - **Chi tiết:** Tạo file báo cáo theo đúng tên MSSV của nhóm target. Trình bày từng đòn tấn công với đủ 5 mục bắt buộc: (1) Nhóm tấn công & luật kiểm thử (mục 3/mục 5/contract của target); (2) Input chính xác (code `.cpp`, request, các bước thực hiện); (3) Kết quả kỳ vọng vs quan sát thực tế (response, log, timestamp); (4) Kết luận **`held`** hay **`broke`** và **ai là người chịu thiệt hại** theo mục 3 đề bài; (5) Đề xuất cách sửa nếu `broke` (chỉ rõ đòn nào xuất phát từ việc đọc code của target).
@@ -181,7 +181,7 @@
 
 ### Giai đoạn 6: Tài liệu `PA4.md`, Rà soát & Đóng gói Nộp Bài (Ngày 02/12 — Trước 22:00)
 
-- [ ] **T17** — **Viết `PA4.md` (Kèm mục _Where we stop it_ & Thông tin Proxy Held-out)**
+- [x] **T17** — **Viết `PA4.md` (Kèm mục _Where we stop it_ & Thông tin Proxy Held-out)**
   - **Phụ trách:** `@Dương` (phối hợp `@Quang Vinh`, `@Thế Vinh`)
   - **Phụ thuộc:** `T09`, `T13`, `T16`
   - **Chi tiết:** Tạo `PA4.md` ở thư mục gốc gồm đầy đủ các nội dung rubric yêu cầu:
@@ -191,7 +191,7 @@
     - Mục **`Where we stop it`**: trả lời 3 câu hỏi của chủ đề 10 (_Ai trả giá khi checker sai? Làm sao biết nó sai? Chặn nó ở đâu?_) bằng số liệu thực tế của nhóm, và giải thích rõ tại sao Human Gate đặt ở nút **`Publish`** thay vì bắt TA duyệt từng verdict một (kèm tính toán chi phí thời gian duyệt 90% bài `pass` không bốc mẫu).
   - **Tiêu chí xong:** Commit `docs(docs): add PA4.md with eval stability and Where we stop it`.
 
-- [ ] **T18** — **Cập nhật `AI-LOG.md` & Nhật ký `docs/tasks/PA4/context/`**
+- [x] **T18** — **Cập nhật `AI-LOG.md` & Nhật ký `docs/tasks/PA4/context/`**
   - **Phụ trách:** `@Dương`, `@Quang Vinh`, `@Thế Vinh`
   - **Phụ thuộc:** `T07`, `T09`, `T13`, `T16`
   - **Chi tiết:** Đặt entry PA#4 mới nhất lên **trên cùng** file `AI-LOG.md`. Ghi rõ công cụ AI dùng cho từng phần (guardrails, human gate, eval gate, custom cases, red-team) và các tình huống **`Changed` / `Rejected` thực tế** (ví dụ: AI viết test guardrail nhưng xóa guardrail đi test vẫn xanh, hoặc AI đề xuất sửa nhãn custom case cho pass eval). Kiểm tra `docs/tasks/PA4/context/context-dd-mm.md` đã cập nhật đủ.
@@ -203,7 +203,7 @@
   - **Chi tiết:** Merge toàn bộ nhánh tính năng PA#4 vào `main` qua Pull Request (giữ nguyên các commit nguyên tử, tuyệt đối không squash). Gắn tag `pa4` (`git tag pa4 && git push origin pa4`), đợi CI chạy xanh cả `quality`, `sandbox` và `eval-gate`, cập nhật link CI run vào `PA4.md` và trỏ lại tag `pa4` vào commit cuối cùng.
   - **Tiêu chí xong:** Repo public, tag `pa4` trỏ đúng commit nộp bài, toàn bộ CI checks trên tag `pa4` màu xanh.
 
-- [ ] **T20** — **Viết `SELF_ASSESSMENT_REPORT.md` & Đối chiếu Honesty Adjustment**
+- [x] **T20** — **Viết `SELF_ASSESSMENT_REPORT.md` & Đối chiếu Honesty Adjustment**
   - **Phụ trách:** `@Dương` (cùng `@Quang Vinh`, `@Thế Vinh`)
   - **Phụ thuộc:** `T19`
   - **Chi tiết:** Lập bảng tự đánh giá 6 tiêu chí của Rubric PA#4 kèm dẫn chứng chính xác (file, commit hash, PR, CI run). Riêng Tiêu chí 2 (Held-out run), ghi rõ mức điểm dự kiến dựa trên kết quả chạy tập dev & custom cases. Kiểm tra tổng điểm nằm trong biên độ `±10` so với thực tế để tránh bị trừ điểm Honesty adjustment.
