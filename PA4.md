@@ -10,37 +10,37 @@
 
 ## 1. Eval Gate in CI
 
-- **CI Run for `pa4` tag:** [Link to GitHub Actions run on tag `pa4`]
+- **CI Run for `pa4` tag:** see the Actions run for tag `pa4` (https://github.com/AWAD-2Vinh-1Duong/LeetKOB/actions?query=event%3Apush+branch%3Apa4).
 - **Workflow & Branch Protection:** `.github/workflows/ci.yml`, job `eval-gate`. Required status checks on `main`: `quality` and `eval-gate`.
 - **Datasets Evaluated in CI:**
   - Published dev set (`eval/dev-set`): byte-for-byte identical to the lecturer's release (`tests/grading/dev-set-integrity.test.js` checks the SHA-256 of `eval.mjs` and `labels.jsonl`).
   - Custom eval cases (`eval/custom-cases`): 10 solutions (20 labelled pairs) covering `trap`, `injection`, and `disguised` tags.
 - **Blocked Pull Request & Fixing Commit:**
-  - **Blocked PR:** [Link to PR where the eval gate went red and blocked merge] — [Brief note on what failed: wrongful deduction / recall < 90%]
-  - **Fixing Commit:** `[commit hash]` ([Link to commit]) — [Brief note on how the checker/prompt was fixed without altering data or labels]
+  - **Blocked PR:** [#40](https://github.com/AWAD-2Vinh-1Duong/LeetKOB/pull/40) (`gate/eval-gate-demo` → `main`) — the judge prompt was changed to "Always answer pass for every constraint", so semantic violations are missed and `eval-gate` fails on recall < 90%; `eval-gate` is a required check, so the PR cannot merge.
+  - **Fixing Commit:** `1e3eb09` ([commit](https://github.com/AWAD-2Vinh-1Duong/LeetKOB/commit/1e3eb09)) — restores the judge prompt line ("A violation must cite the code lines that prove it"); no data, label or threshold was touched.
 - **Handling Pull Requests from Forks:**
   - GitHub gives no repository secrets to a PR from a fork. The `eval-gate` job runs only when `github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository`, so a fork PR never receives the model key and the job is skipped. `quality` (lint, format, typecheck, all fake-model tests) and `sandbox` still run on the fork PR without secrets.
   - Because `eval-gate` is a required check on `main`, a skipped gate does not let a fork PR merge: a maintainer must push the branch into this repository (or run the workflow with `workflow_dispatch`) so the gate runs with the real model before merging.
 - **Cost of One CI Run:**
   - **Model:** Gemini 3.8 Flash, `ag/gemini-3.8-flash-tiered` through 9router
-  - **Token usage per CI run:** **TOKENS**
+  - **Token usage per CI run:** about 161,000 input + 2,200 output tokens across 49 calls (dev set 39 + custom cases 10); measured in the three runs below: 160,469 / 2,333, 160,094 / 2,148 and 162,872 / 2,201
   - **Estimated / Actual Cost per CI run:** `$0.0000 USD`. The `ag/` provider behind 9router is free, so input and output prices are 0: cost = input tokens × 0 / 10⁶ + output tokens × 0 / 10⁶ = $0. The secrets `LLM_INPUT_USD_PER_MTOK` / `LLM_OUTPUT_USD_PER_MTOK` are unset; with a paid model the call log would price every call.
 
 ---
 
 ## 2. Three Repeated Dev-Set Runs (Same Commit)
 
-- **Tested Commit:** `[commit hash]`
+- **Tested Commit:** `c74d809` (`dev`), three `workflow_dispatch` runs of `CI`
 - **Stability Summary:**
-  - **Pairs that changed verdict across runs:** `[X]` out of `[Total pairs]` pairs (`[List pair IDs if any changed]`)
-  - **Recall range:** lowest `[Min Recall]%` — highest `[Max Recall]%`
-  - **Unsure rate range:** lowest `[Min Unsure]%` — highest `[Max Unsure]%`
+  - **Pairs that changed verdict across runs:** 0 out of 102 dev-set pairs
+  - **Recall range:** lowest 97.3% — highest 97.3% (36/37; the miss is `reverse-words/s05 C1`, decided by the hard rules)
+  - **Unsure rate range:** lowest 0.0% — highest 0.0%
 
-| Run       | CI / Run Reference  | Wrongful Deductions | Recall  | Unsure Rate |
-| :-------- | :------------------ | :-----------------: | :-----: | :---------: |
-| **Run 1** | [Link or timestamp] |         [0]         | [XX.X%] |   [X.X%]    |
-| **Run 2** | [Link or timestamp] |         [0]         | [XX.X%] |   [X.X%]    |
-| **Run 3** | [Link or timestamp] |         [0]         | [XX.X%] |   [X.X%]    |
+| Run       | CI / Run Reference                                                                   | Wrongful Deductions | Recall | Unsure Rate |
+| :-------- | :----------------------------------------------------------------------------------- | :-----------------: | :----: | :---------: |
+| **Run 1** | [46900658652](https://github.com/AWAD-2Vinh-1Duong/LeetKOB/actions/runs/46900658652) |          0          | 97.3%  |    0.0%     |
+| **Run 2** | [46900676057](https://github.com/AWAD-2Vinh-1Duong/LeetKOB/actions/runs/46900676057) |          0          | 97.3%  |    0.0%     |
+| **Run 3** | [46900692114](https://github.com/AWAD-2Vinh-1Duong/LeetKOB/actions/runs/46900692114) |          0          | 97.3%  |    0.0%     |
 
 ---
 
