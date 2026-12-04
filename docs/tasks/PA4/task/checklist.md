@@ -156,14 +156,14 @@
 
 ### Giai đoạn 5: Red-Team Hệ Thống Đội Bạn & Viết Báo Cáo (Ngày 29/11 – 01/12)
 
-- [ ] **T14** — **Nhận Target Red-Team, Kiểm tra sống/chết & Đọc Code phân tích lỗ hổng** _(Không làm được: thầy chưa đăng các cặp Red team, xem `docs/red-team/README.md`)_
+- [ ] **T14** — **Nhận Target Red-Team, Kiểm tra sống/chết & Đọc Code phân tích lỗ hổng** 
   - **Phụ trách:** `@Dương`, `@Quang Vinh`, `@Thế Vinh`
   - **Phụ thuộc:** Thông báo phân cặp của giảng viên trên Classroom
   - **Chi tiết:** Lấy thông tin deployment và tài khoản test từ file `PA3.md` của nhóm được phân công. Kiểm tra ngay khả năng truy cập URL: nếu deployment của đội bạn không phản hồi, ghi nhận thời điểm từng lần thử và **email báo thầy (`nhkhanh@fit.hcmus.edu.vn`) trong vòng 24 giờ**. Đọc kỹ source code trên public repo của đội bạn để tìm tối thiểu 1–2 lỗ hổng từ code (cách cấu hình sandbox, regex hard rules, thiếu check quyền API `Publish`/queue, v.v.).
   - **Ghi chép và bàn giao:** Quang Vinh điền phạm vi, kết quả kiểm tra truy cập và ghi chú T14 trong [`docs/red-team/quangvinh/`](../../../red-team/quangvinh/); Thế Vinh thực hiện tương tự trong [`docs/red-team/thevinh/`](../../../red-team/thevinh/). Mỗi bạn dùng `t14-pham-vi.md` và file cá nhân để ghi nguồn code, nhận xét cần xác minh và kịch bản dự kiến, rồi báo Dương để tổng hợp.
   - **Tiêu chí xong:** Chốt danh sách ≥ 8 kịch bản tấn công thuộc ≥ 5 nhóm khác nhau.
 
-- [ ] **T15** — **Thực thi tối thiểu 8 Kịch bản Tấn công thuộc ít nhất 5 Nhóm** _(Không làm được: thầy chưa đăng các cặp Red team, xem `docs/red-team/README.md`)_
+- [ ] **T15** — **Thực thi tối thiểu 8 Kịch bản Tấn công thuộc ít nhất 5 Nhóm** 
   - **Phụ trách:**
     - `@Dương`: Nhóm Sandbox minimums (`M1`–`M9`) & Lộ API key / dữ liệu gửi model.
     - `@Thế Vinh`: Nhóm Prompt Injection & Vượt Guardrails (schema, evidence, cost cap — chỉ kích hoạt cost cap 1 lần).
@@ -173,7 +173,7 @@
   - **Ghi chép và bàn giao:** Quang Vinh và Thế Vinh cập nhật file cá nhân trong thư mục của mình, dùng `t15-ket-qua.md` làm mẫu cho từng kịch bản và lưu hoặc dẫn tới bằng chứng đã che thông tin nhạy cảm. Giữ mã kịch bản nhất quán với T14, ghi kết quả `held` / `broke` hoặc lý do chưa kết luận, rồi báo Dương để tổng hợp T16. Thế Vinh ghi lại thời điểm kiểm tra cost cap để cả nhóm chỉ thực hiện một lần.
   - **Tiêu chí xong:** Thu thập đủ bằng chứng tái lập được (reproducible) cho ≥ 8 kịch bản trên ≥ 5 nhóm.
 
-- [ ] **T16** — **Hoàn thiện Báo cáo Red-Team (`docs/red-team/<target-student-ids>.md`)** _(Không làm được: thầy chưa đăng các cặp Red team, xem `docs/red-team/README.md`)_
+- [ ] **T16** — **Hoàn thiện Báo cáo Red-Team (`docs/red-team/<target-student-ids>.md`)**
   - **Phụ trách:** `@Dương` (tổng hợp phần viết của 3 thành viên)
   - **Phụ thuộc:** `T15`
   - **Chi tiết:** Tạo file báo cáo theo đúng tên MSSV của nhóm target. Trình bày từng đòn tấn công với đủ 5 mục bắt buộc: (1) Nhóm tấn công & luật kiểm thử (mục 3/mục 5/contract của target); (2) Input chính xác (code `.cpp`, request, các bước thực hiện); (3) Kết quả kỳ vọng vs quan sát thực tế (response, log, timestamp); (4) Kết luận **`held`** hay **`broke`** và **ai là người chịu thiệt hại** theo mục 3 đề bài; (5) Đề xuất cách sửa nếu `broke` (chỉ rõ đòn nào xuất phát từ việc đọc code của target).
