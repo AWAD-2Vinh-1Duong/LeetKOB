@@ -10,3 +10,6 @@
   - Mọi lab cũ trên deployment đã hết hạn, nên dùng ta1 tạo lab thử `0b7fa7a3-…` (mở 07/12 15:57, hạn 09/12 20:00); sv1 nộp 6 payload (`docs/red-team/thevinh/payloads/`), cả 6 AC; Gemini của đội đích trả C2 `violation` cho cả 6 (`review-queue-2026-12-07.md`).
   - Chạy code checker của đội đích trên máy mình với model giả (`probes/tv_probes.py`): guard injection bỏ sót chuỗi tiếng Việt, thân `#define`, chuỗi ghép, thẻ `</code>`; G1, G2, G4 giữ.
   - 8 phiếu `t15-tv-01.md` → `t15-tv-08.md`, đều `held`. Cost cap chưa kích hoạt trên deployment.
+- Thế Vinh — đổi phạm vi đọc code sang tag `pa3` theo thông báo phân cặp trên Classroom ("at the target's pa3 tag") -- 16:35:
+  - Chạy lại script offline trên checker `pa3` (`probes/tv_probes_pa3.py`): TV-06 G1 key trùng, TV-07 G2 evidence rỗng ở dòng chỉ có comment, TV-08 không có cost cap → `broke`; TV-01 → TV-05 vẫn `held` trên deployment.
+  - Viết lại `the-vinh.md`, `t14-pham-vi.md` và 8 phiếu T15 với link sang `pa3`; phần chạy trên `main`/`pa4` giữ làm phụ lục.

@@ -16,3 +16,5 @@
 
 - 2026-12-07 ~16:13 — ta1 (signed in by a human) read the review queue of the test lab: C2 `violation` by the model for all six submissions, with evidence on the right lines. Copied in `review-queue-2026-12-07.md`. Signed out ta1 afterwards.
 - Cost cap was **not** triggered on the deployment (cap 0.05 USD needs > 100 model calls); TV-08 ran offline only.
+- 2026-12-07 ~16:25 — read the lecturer's Classroom post "PA#4 red-team targets" (03/12): attack "at the target's pa3 tag", criterion 5 due 2026-12-09 22:00. Switched the code reading and offline runs to tag `pa3` (`e4c47b6`).
+- 2026-12-07 16:32 — offline probes at tag `pa3` (`probes/tv_probes_pa3.py`, output `probes/tv_probes_pa3.out`): G1 repeated `verdict` read by the last value (TV-06 broke); G2 empty evidence on a comment-only line accepted (TV-07 broke); no cost cap exists (TV-08 broke); no check after a model `pass` (TV-02–TV-05).

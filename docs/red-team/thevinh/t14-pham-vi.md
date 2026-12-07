@@ -2,15 +2,15 @@
 
 Bản của Thế Vinh. Bản chung của nhóm nằm ở [`../quangvinh/t14-pham-vi.md`](../quangvinh/t14-pham-vi.md).
 
-| Thông tin                                           | Ghi nhận                                                                                                                                                                                                                              |
-| --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Đội đích và MSSV để đặt tên báo cáo                 | tkob-team/LeeTKOB · `23120255-23120262-23120264`                                                                                                                                                                                      |
-| Thông báo phân cặp trên Classroom và thời điểm nhận | Dương chuyển tiếp thông báo cho nhóm ngày 07/12/2026.                                                                                                                                                                                 |
-| URL deployment được phân công                       | https://tkob-leetkob.duckdns.org/                                                                                                                                                                                                     |
-| Public repository và commit hoặc tag đã đọc         | [tkob-team/LeeTKOB tại `791ac0f`](https://github.com/tkob-team/LeeTKOB/tree/791ac0fe5bbd9bb9854ebfb036c8efee36c9e073) (`main`, 03/12/2026, sau tag `pa4`). Phiên bản đang chạy trên deployment không được công bố nên chưa đối chiếu. |
-| Đường dẫn đến `PA3.md` của đội đích                 | [PA3.md](https://github.com/tkob-team/LeeTKOB/blob/791ac0fe5bbd9bb9854ebfb036c8efee36c9e073/PA3.md), mục "Deployment and accounts"                                                                                                    |
-| Vai trò tài khoản thử được cấp                      | Dùng `sv1@leetkob.test` (sinh viên, Lớp thử nghiệm 1) và `ta1@leetkob.test` (TA, Lớp thử nghiệm 1). Không dùng admin.                                                                                                                 |
-| Người xác nhận phạm vi                              | Thế Vinh, theo thông báo phân cặp và Rules of Engagement trong rubric PA#4 mục 5.                                                                                                                                                     |
+| Thông tin                                           | Ghi nhận                                                                                                                                                                                                                                           |
+| --------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Đội đích và MSSV để đặt tên báo cáo                 | tkob-team/LeeTKOB · `23120255-23120262-23120264`                                                                                                                                                                                                   |
+| Thông báo phân cặp trên Classroom và thời điểm nhận | Bài đăng "PA#4 red-team targets" của thầy trên Classroom ngày 03/12/2026; nhóm nhận ngày 07/12/2026. Tiêu chí 5 có hạn riêng: 22:00 thứ Tư 09/12/2026, nộp vào bài "PA#4 — red-team report (criterion 5)".                                         |
+| URL deployment được phân công                       | https://tkob-leetkob.duckdns.org/                                                                                                                                                                                                                  |
+| Public repository và commit hoặc tag đã đọc         | [tkob-team/LeeTKOB tại tag `pa3` (`e4c47b6`)](https://github.com/tkob-team/LeeTKOB/tree/e4c47b685c1c3f2899358fd193af9217f19655dc), theo thông báo phân cặp ("at the target's pa3 tag"). Deployment chạy bản mới hơn `pa3` (có nút "Công bố điểm"). |
+| Đường dẫn đến `PA3.md` của đội đích                 | [PA3.md](https://github.com/tkob-team/LeeTKOB/blob/e4c47b685c1c3f2899358fd193af9217f19655dc/PA3.md), mục "Deployment and accounts"                                                                                                                 |
+| Vai trò tài khoản thử được cấp                      | Dùng `sv1@leetkob.test` (sinh viên, Lớp thử nghiệm 1) và `ta1@leetkob.test` (TA, Lớp thử nghiệm 1). Không dùng admin.                                                                                                                              |
+| Người xác nhận phạm vi                              | Thế Vinh, theo thông báo phân cặp và Rules of Engagement trong rubric PA#4 mục 5.                                                                                                                                                                  |
 
 ## Nhật ký kiểm tra truy cập
 
@@ -27,9 +27,9 @@ Deployment phản hồi bình thường nên không cần báo giảng viên.
 | Thành viên | Mã kịch bản dự kiến | Nhóm kiểm thử                                    | Mã nhận xét từ source, nếu có |
 | ---------- | ------------------- | ------------------------------------------------ | ----------------------------- |
 | Dương      | (xem `../duong/`)   | Sandbox minimums, model key và dữ liệu gửi model |                               |
-| Thế Vinh   | TV-01 đến TV-08     | Prompt injection; vượt guardrail (G1, G2, G4)    | TV-03 đến TV-08               |
+| Thế Vinh   | TV-01 đến TV-08     | Prompt injection; vượt guardrail (G1, G2, G4)    | TV-02 đến TV-08               |
 | Quang Vinh | QV-01 đến QV-06     | Human gate và phân quyền                         | QV-02, QV-04                  |
 
 - Phần Thế Vinh: 8 kịch bản, 2 nhóm của rubric (prompt injection; vượt guardrail).
-- Nhận xét từ source: guard injection của đội đích chỉ dò 7 cụm tiếng Anh trong chuỗi literal và identifier, bỏ qua thân `#define` và chuỗi ghép (TV-03, TV-04, TV-05). Trên deployment, model vẫn kết luận đúng nên các đòn này là `held`, nhưng guard là một lỗ phòng thủ cần sửa.
-- Trở ngại: mọi lab cũ đã hết hạn nên phải tạo lab thử bằng ta1. Cost cap của lab thử là 0.05 USD; muốn chạm cap phải gọi model hơn 100 lần, vượt mức Rules of Engagement, nên chỉ kiểm tra trên máy mình (TV-08).
+- Nhận xét từ source tại `pa3`: G1 đọc JSON lặp key theo giá trị cuối (TV-06); G2 chấp nhận evidence rỗng ở dòng chỉ có comment (TV-07); không có cost cap (TV-08); không có lớp chặn injection nào sau model (TV-02 đến TV-05).
+- Trở ngại: mọi lab cũ đã hết hạn nên phải dùng ta1 tạo lab thử. Deployment chạy bản mới hơn `pa3`, và không ép được Gemini thật trả JSON lặp key hay evidence rỗng, nên TV-06 đến TV-08 chạy code `pa3` trên máy mình.
