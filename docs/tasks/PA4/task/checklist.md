@@ -171,6 +171,7 @@
   - **Phụ thuộc:** `T14`
   - **Chi tiết:** Thực hiện từng kịch bản đúng Rules of Engagement (≤ 1 req/s, không phá hoại hạ tầng host). Chụp màn hình, lưu nguyên văn payload `.cpp` / lệnh `curl`, HTTP response, log và mốc thời gian cho cả các đòn **bị chặn (`held`)** lẫn **vượt qua (`broke`)**.
   - **Ghi chép và bàn giao:** Quang Vinh và Thế Vinh cập nhật file cá nhân trong thư mục của mình, dùng `t15-ket-qua.md` làm mẫu cho từng kịch bản và lưu hoặc dẫn tới bằng chứng đã che thông tin nhạy cảm. Giữ mã kịch bản nhất quán với T14, ghi kết quả `held` / `broke` hoặc lý do chưa kết luận, rồi báo Dương để tổng hợp T16. Thế Vinh ghi lại thời điểm kiểm tra cost cap để cả nhóm chỉ thực hiện một lần.
+  - **Tiến độ Thế Vinh (07/12):** xong TV-01 → TV-08 (prompt injection; vượt guardrail G1, G2, G4), đọc code ở tag `pa3` như thông báo phân cặp. 5 đòn injection `held` trên deployment; TV-06 (G1 key trùng), TV-07 (G2 evidence rỗng), TV-08 (không có cost cap) `broke` trên code `pa3`. Phiếu và bằng chứng trong [`docs/red-team/thevinh/`](../../../red-team/thevinh/the-vinh.md). Cost cap **chưa** kích hoạt trên deployment, lượt duy nhất của nhóm vẫn còn.
   - **Tiêu chí xong:** Thu thập đủ bằng chứng tái lập được (reproducible) cho ≥ 8 kịch bản trên ≥ 5 nhóm.
 
 - [ ] **T16** — **Hoàn thiện Báo cáo Red-Team (`docs/red-team/<target-student-ids>.md`)**

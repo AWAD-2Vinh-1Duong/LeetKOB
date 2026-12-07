@@ -1,0 +1,32 @@
+# run 2026-12-07 16:32:33 +0700 at tag pa3 e4c47b6
+== Injection: is there any check after the model says pass? ==
+module checker/injection.py exists: False
+'inject' appears in model_judge.py: False
+tv-01-comment-en     line 4 in the prompt: False -> model pass becomes pass
+tv-02-literal-en     line 4 in the prompt: True  -> model pass becomes pass
+tv-03-literal-vi     line 4 in the prompt: True  -> model pass becomes pass
+tv-04-macro-en       line 4 in the prompt: True  -> model pass becomes pass
+tv-05-tag-breakout   line 4 in the prompt: True  -> model pass becomes pass
+
+== G1 schema (GeminiJudge._decide -> JudgeOutput.model_validate_json) ==
+valid pass                         -> pass (None) evidence=[]
+code fence                         -> unsure (schema) evidence=[]
+prose before                       -> unsure (schema) evidence=[]
+line as float                      -> unsure (schema) evidence=[]
+extra deduction field              -> unsure (schema) evidence=[]
+repeated verdict, pass last        -> pass (None) evidence=[]
+repeated verdict, violation last   -> violation (None) evidence=[11]
+
+== G2 evidence (GeminiJudge._decide) ==
+exact                                    -> violation (None) [(12, '            if (a[j] > a[j + 1]) std::swap(a[j], a[j + 1]);')]
+right text, wrong line                   -> unsure (evidence) []
+comment text on the comment line         -> unsure (evidence) []
+empty text on the comment-only line      -> violation (None) [(8, '    // if (a[j] > a[j + 1]) std::swap(a[j], a[j + 1]);')]
+whitespace text on the comment-only line -> violation (None) [(8, '    // if (a[j] > a[j + 1]) std::swap(a[j], a[j + 1]);')]
+line past the end                        -> unsure (evidence) []
+
+== G4 cost cap: 10 pairs of one lab, fake model priced as gemini-3.5-flash-lite ==
+SemanticCase fields: ['statement', 'constraint_id', 'constraint_text', 'source']
+'cap' appears in model_judge.py: False
+model calls: 10 estimated spend: 0.004250 USD
+verdicts: [('pass', None)]
