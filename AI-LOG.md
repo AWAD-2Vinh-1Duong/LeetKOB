@@ -2,6 +2,22 @@
 
 Khi ghi AI Log thì phải ghi ở trên cùng.
 
+## 2026-12-07 — Web UI for students and TAs (PA#5, Quang Vinh)
+
+Tool: Claude Code
+Asked for: Build the UI now, after researching modern, youthful web design, and apply the installed design skills (`frontend-design`, `ui-ux-pro-max`, `shadcn`, `web-design-guidelines`).
+Kept: Design tokens in `frontend/src/index.css` (lilac paper, grape action colour, mint/coral/lemon only for verdicts, highlighter `.marker` stroke, dark mode); shadcn primitives on Base UI rewritten in JSDoc under `frontend/src/shared/ui/`; shared `CodeView`, `VerdictTag`, `ProblemNotice`, `Wordmark`; pages for sign in, home, lab, submit, submission status, create lab, review queue (keyboard J/K/P/V, URL state) and publish dialog; staff routes lazy-loaded. Added dependencies `@base-ui/react`, `class-variance-authority`, `cn`, `lucide-react`, three `@fontsource-variable` fonts and `tw-animate-css`. Root `npm run check` passed (backend 270, frontend 32 tests). Details in `docs/tasks/PA5/context/context-07-12.md` item 3.
+Changed:
+Rejected:
+
+## 2026-12-07 — Frontend scaffold and backend/frontend split (PA#5, Quang Vinh)
+
+Tool: Claude Code
+Asked for: Find current, well-rated UI design skills and propose a frontend architecture; install the recommended skills; scaffold the web client; then split the repository into `backend/` and `frontend/`.
+Kept: Installed `web-design-guidelines` and `ui-ux-pro-max` at user level. Added `frontend/` (Vite 8, React 19, JS + JSDoc with strict `checkJs`, React Router 8, TanStack Query 5, Tailwind CSS 4) with an API client that sends the bearer token and `Idempotency-Key` and maps RFC 9457 bodies to `ProblemError`, one API module per contract endpoint, skeleton pages for login, lab, submit, submission status (polling), review queue and publish, and 12 offline `node:test` tests. Moved the backend (`src`, `tests`, `migrations`, `scripts`, `eval`, configs, Dockerfiles) into `backend/` with `git mv`; the root is now npm workspaces, so `npm ci` and `npm run check` cover both. Updated Docker builds, `docker-compose.yml`, `Caddyfile` (`/api/*` to the API, pages to the frontend, root API paths kept), CI paths, `CODEOWNERS` and living docs. Root `npm run check` passed (backend 270, frontend 12 tests); all images built, sandbox attacks 21/21, Caddy routes checked locally. Details in `docs/tasks/PA5/context/context-07-12.md`.
+Changed:
+Rejected:
+
 ## 2026-12-02 — Public model endpoint, guardrails G2/G4/G5, injection tests, Gemini dev-set run, eval gate and PA4.md (PA#4 T03–T07, T11–T13, T17)
 
 Tool: Claude Code
