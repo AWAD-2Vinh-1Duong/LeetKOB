@@ -1,11 +1,23 @@
 # Architecture of the LeeTKOB app
 
-One Express process. Code is grouped **by feature**, and inside a feature by **layer**. Objects are built in one place, `src/container.js`. The rules below are checked by ESLint (`eslint.config.js`), so breaking one turns `npm run check` red.
+The repository is two npm workspaces with one `package-lock.json` at the root:
+
+```
+backend/     API, worker, checker CLI, migrations, tests, eval data (sections 1-7)
+docs/        contracts, architecture, tasks
+Caddyfile, docker-compose.yml, .github/   deployment and CI, shared by both
+```
+
+Run `npm run check` from the root; it lints, formats, type-checks and tests every workspace.
+
+**Sections 1-7 describe the backend. Paths in them are relative to `backend/`** (so `src/container.js` is `backend/src/container.js`).
+
+One Express process. Code is grouped **by feature**, and inside a feature by **layer**. Objects are built in one place, `src/container.js`. The rules below are checked by ESLint (`backend/eslint.config.js`), so breaking one turns `npm run check` red.
 
 ## 1. Layout
 
 ```
-src/
+backend/src/
   server.js          starts the process, opens the pool and listens
   config.js          reads process.env (server.js may also read it)
   container.js       builds repositories, services and controllers
@@ -27,9 +39,10 @@ src/
       service/       submission creation, idempotency and visibility
       repository/    submissions interface and stores
   shared/            problems.js, validation.js and db.js
-migrations/          SQL for node-pg-migrate
-tests/               unit, middleware, contract and PostgreSQL tests
-docs/contract/       endpoint contracts
+backend/migrations/  SQL for node-pg-migrate
+backend/tests/       unit, middleware, contract and PostgreSQL tests
+backend/eval/        lecturer dev set (verbatim) and our custom cases
+docs/contract/       endpoint contracts (repository root)
 ```
 
 Feature layers live in `src/modules/<module>/`. HTTP middleware lives in `src/middlewares/`.

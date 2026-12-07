@@ -28,7 +28,7 @@ services:
   migrate:
     build:
       context: .
-      dockerfile: Dockerfile.app
+      dockerfile: backend/Dockerfile.app
       target: api
     restart: 'no'
     logging: *default-logging
@@ -37,7 +37,8 @@ services:
         required: false
     environment:
       DATABASE_URL: postgresql://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgres}@postgres:5432/${POSTGRES_DB:-leetkob}
-    command: ['./node_modules/.bin/node-pg-migrate', 'up']
+    # npm workspaces hoist the binary to /app/node_modules; the cwd is /app/backend.
+    command: ['/app/node_modules/.bin/node-pg-migrate', 'up']
     depends_on:
       postgres:
         condition: service_healthy
@@ -45,7 +46,7 @@ services:
   api:
     build:
       context: .
-      dockerfile: Dockerfile.app
+      dockerfile: backend/Dockerfile.app
       target: api
     restart: unless-stopped
     logging: *default-logging
@@ -67,7 +68,7 @@ services:
   worker:
     build:
       context: .
-      dockerfile: Dockerfile.app
+      dockerfile: backend/Dockerfile.app
       target: worker
     restart: unless-stopped
     logging: *default-logging

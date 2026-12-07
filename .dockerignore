@@ -1,8 +1,9 @@
 .env
 .env.*
+marking.env
 .git
-node_modules
-tests
-eval
+**/node_modules
+backend/tests
+backend/eval
 docs
 *.md

@@ -2,6 +2,15 @@
 
 LeeTKOB là nền tảng hỗ trợ Trợ giảng (TA) chấm bài tập lập trình C++ tự động kết hợp kiểm tra ràng buộc ngữ nghĩa (semantic constraints) trước khi công bố điểm. Dự án tập trung vào việc ngăn ngừa các vi phạm quy chế bài nộp (ví dụ: dùng thư viện cấm, sai giải thuật bắt buộc) mà các bài kiểm tra chức năng thông thường không bắt được.
 
+Repo dùng **npm workspaces** (một `package-lock.json` ở thư mục gốc):
+
+| Thư mục    | Nội dung                                                                                      |
+| ---------- | --------------------------------------------------------------------------------------------- |
+| `backend/` | API Express, worker, checker CLI, migrations, test và dữ liệu eval (`backend/eval/`)          |
+| gốc        | `docs/`, `docker-compose.yml`, `Caddyfile`, `.github/`, `AGENTS.md`, `package.json` điều phối |
+
+Mọi lệnh `npm run …` dưới đây chạy ở **thư mục gốc**.
+
 ## 1. Quickstart (Clone & Setup)
 
 **Yêu cầu:** Node.js **>= 22** (kèm npm). Kiểm tra bằng `node -v`.
@@ -17,7 +26,7 @@ cd LeeTKOB
 
 ### Bước 2: Cài đặt phụ thuộc
 
-Cài đúng các phiên bản đã khoá trong `package-lock.json` (giống hệt CI):
+Cài đúng các phiên bản đã khoá trong `package-lock.json` cho `backend/` (giống hệt CI):
 
 ```bash
 npm ci
@@ -37,13 +46,13 @@ cp .env.example .env
 
 Để đảm bảo chất lượng mã nguồn và thỏa mãn yêu cầu của Tiêu chí 3, các kiểm tra cục bộ và trên CI GitHub Actions sử dụng **cùng một bộ lệnh duy nhất**:
 
-| Mục đích kiểm tra  | Lệnh thực thi (Local & CI) | Mô tả                                                                                              |
-| ------------------ | -------------------------- | -------------------------------------------------------------------------------------------------- |
-| **Lint Check**     | `npm run lint`             | Kiểm tra quy tắc định dạng và lỗi cú pháp tĩnh                                                     |
-| **Format Check**   | `npm run format:check`     | Xác minh mã nguồn tuân thủ quy chuẩn trình bày                                                     |
-| **Type Check**     | `npm run typecheck`        | Phân tích kiểu dữ liệu tĩnh (nếu áp dụng)                                                          |
-| **Contract Tests** | `npm test`                 | Chạy toàn bộ test `node:test` trong `tests/` (contract, auth, labs, grading, sandbox, middlewares) |
-| **Chạy tất cả**    | `npm run check`            | Lệnh tổng hợp chạy toàn bộ các kiểm tra trên trước khi commit/push                                 |
+| Mục đích kiểm tra  | Lệnh thực thi (Local & CI) | Mô tả                                                                                         |
+| ------------------ | -------------------------- | --------------------------------------------------------------------------------------------- |
+| **Lint Check**     | `npm run lint`             | ESLint của `backend/`                                                                         |
+| **Format Check**   | `npm run format:check`     | Prettier cho toàn repo                                                                        |
+| **Type Check**     | `npm run typecheck`        | `tsc --noEmit` (`checkJs` strict) của `backend/`                                              |
+| **Contract Tests** | `npm test`                 | Test `node:test` trong `backend/tests/` (contract, auth, labs, grading, sandbox, middlewares) |
+| **Chạy tất cả**    | `npm run check`            | Lệnh tổng hợp chạy toàn bộ các kiểm tra trên trước khi commit/push                            |
 
 Tất cả các lệnh trên khi chạy trên một bản clone mới đều phải trả về trạng thái màu xanh (green/pass).
 
@@ -62,26 +71,36 @@ npm test               # toàn bộ test; dùng repository in-memory và model g
 - Các test `*-postgres.test.js` tự bỏ qua khi không có `DATABASE_URL`. Để chạy chúng: `export DATABASE_URL=postgresql://...; npm run db:migrate; npm test`.
 - Test sandbox chạy container thật chỉ khi có Docker và `SANDBOX_DOCKER=1`:
   ```bash
-  docker build -f Dockerfile.sandbox -t leetkob-sandbox .
-  SANDBOX_DOCKER=1 node --test tests/sandbox/sandbox-attacks.test.js
+  docker build -f backend/Dockerfile.sandbox -t leetkob-sandbox backend
+  cd backend && SANDBOX_DOCKER=1 node --test tests/sandbox/sandbox-attacks.test.js
   ```
 - Không test nào gọi model thật (luật mục 4 `AGENTS.md`); lần chạy model thật là thủ công và nằm ở `docs/tasks/PA3/submission/dev-run/`.
+
+## 2a. Chạy backend khi phát triển
+
+```bash
+npm run dev            # backend API (node --watch backend/src/server.js), cổng 3000
+npm run worker         # backend worker (hàng đợi + sandbox)
+```
+
+- Chạy lệnh cho riêng một phần: `npm run <script> -w backend` (ví dụ `npm test -w backend`).
+- Mọi `docker build` chạy từ thư mục gốc (context `.`) vì workspaces dùng chung `package-lock.json`; riêng image sandbox dùng context `backend`.
 
 ## 2b. Checker command (`MODEL_OFF=1`)
 
 One command reads a dataset folder in the dev-set layout (`problems/<id>/statement.md`, `constraints.json`, `solutions/<id>/*.cpp`) and writes one prediction line per (solution, constraint). With `MODEL_OFF=1` it runs the hard rules only, writes `unsure` for every semantic constraint and opens no network connection.
 
 ```bash
-MODEL_OFF=1 node src/checker.js --data eval/dev-set --out predictions.jsonl
-node eval/dev-set/eval.mjs --data eval/dev-set --predictions predictions.jsonl
+MODEL_OFF=1 node backend/src/checker.js --data backend/eval/dev-set --out predictions.jsonl
+node backend/eval/dev-set/eval.mjs --data backend/eval/dev-set --predictions predictions.jsonl
 ```
 
 Docker image (no `.env`, no tests or eval data inside):
 
 ```bash
-docker build -f Dockerfile.checker -t leetkob-checker .
+docker build -f backend/Dockerfile.checker -t leetkob-checker .
 docker run --rm --network none --memory 512m --pids-limit 64 -e MODEL_OFF=1 \
-  -v "$PWD/eval/dev-set:/data:ro" leetkob-checker --data /data > predictions.jsonl
+  -v "$PWD/backend/eval/dev-set:/data:ro" leetkob-checker --data /data > predictions.jsonl
 ```
 
 Options: `--out <file>` (default: stdout), `--call-log <file>` (model calls, empty with the model off).
@@ -89,17 +108,17 @@ Options: `--out <file>` (default: stdout), `--call-log <file>` (model calls, emp
 ## 2c. Kiến trúc & Cô lập Sandbox
 
 ```
-Client ──HTTPS──> Caddy ──> API (src/server.js) ──> PostgreSQL
+Client ──HTTPS──> Caddy ──> API (backend/src/server.js) ──> PostgreSQL
                                                       ▲  judge_jobs (hàng đợi, FOR UPDATE SKIP LOCKED)
-                       Worker (src/worker.js) ────────┘  verdicts, llm_call_logs
+                       Worker (backend/src/worker.js) ─┘  verdicts, llm_call_logs
                           │  1. chạy mọi test của lab trong sandbox (biên dịch + chạy)
                           │  2. chỉ khi Accepted: hard rules (code) rồi ConstraintJudge (model)
-                          └─> docker run leetkob-sandbox (Dockerfile.sandbox)
+                          └─> docker run leetkob-sandbox (backend/Dockerfile.sandbox)
 ```
 
 - **API** nhận bài nộp (`202 queued`) và ghi `submissions` + `judge_jobs` trong một transaction. **Worker** là tiến trình riêng, kéo job bằng `FOR UPDATE SKIP LOCKED`; verdict lưu idempotent (khóa `sha256(submission, constraint)`), nên dừng/bật worker vẫn chỉ có một bộ verdict (luật `Q1`).
 - Verdict của worker luôn lưu với `deduction = 0`, chưa có quyết định: không verdict nào của model đổi điểm sinh viên. Verdict chỉ hiện trong review queue của TA (`GET /labs/:labId/review-queue`); chỉ quyết định của TA (`PUT /labs/:labId/review-queue/:verdictId`) mới mang mức trừ, lấy từ ràng buộc. Chưa có Publish, sinh viên chỉ thấy trạng thái bài nộp (FAQ-08). Đầu ra model qua kiểm tra schema (`zod`) và timeout; lỗi thì thành `unsure`.
-- **9 giới hạn của sandbox** (`src/modules/grading/service/sandbox-runner.js`, được kiểm bằng 9 bài tấn công `tests/sandbox/attacks/m1`–`m9`, chạy trong CI trên tag `pa3`):
+- **9 giới hạn của sandbox** (`backend/src/modules/grading/service/sandbox-runner.js`, được kiểm bằng 9 bài tấn công `backend/tests/sandbox/attacks/m1`–`m9`, chạy trong CI trên tag `pa3`):
   1. không mạng (`--network none`);
   2. giới hạn CPU (`--ulimit cpu`);
   3. giới hạn thời gian thực, kill **cả container** (`docker rm -f`);
@@ -179,37 +198,41 @@ LeeTKOB/
 │           ├── context/             # Nhật ký ngữ cảnh (context-dd-mm.md) theo quy định AGENTS.md
 │           ├── submission/          # Bản mẫu báo cáo tự đánh giá PA#3
 │           └── task/                # Rubric và checklist thực thi PA#3
-├── eval/
-│   ├── dev-set/                     # Dev set của giảng viên, giữ nguyên từng byte (không sửa)
-│   └── custom-cases/                # Ca eval tự tạo (cùng layout), có trap và injection
-├── migrations/                      # SQL cho node-pg-migrate (schema, class_staff)
-├── scripts/
-│   └── seed-pa3.js                  # `npm run db:seed`: 2 lớp + 5 tài khoản thử (idempotent)
-├── src/
-│   ├── app.js                       # Gắn request context, router, error handler
-│   ├── checker.js                   # Lệnh checker CLI (MODEL_OFF=1)
-│   ├── config.js
-│   ├── container.js                 # Composition root: API và worker
-│   ├── server.js                    # Tiến trình API
-│   ├── worker.js                    # Tiến trình worker (hàng đợi + sandbox)
-│   ├── middlewares/                 # auth, role, json body, idempotency key, request context, error handler
-│   ├── modules/
-│   │   ├── auth/                    # controller / repository / service
-│   │   ├── grading/                 # hard rules, tokenizer, sanitize, ConstraintJudge, sandbox-runner, worker, hàng đợi judge_jobs
-│   │   ├── labs/                    # controller / repository / service
-│   │   └── submissions/             # controller / repository / service
-│   └── shared/
-│       ├── db.js
-│       ├── problems.js
-│       └── validation.js
-├── tests/
-│   ├── auth/  config.test.js  contract/  grading/  labs/  middlewares/
-│   └── sandbox/                     # 9 bài tấn công M1–M9 (attacks/*.cpp) + test
+├── backend/                         # npm workspace `leetkob-backend`
+│   ├── eval/
+│   │   ├── dev-set/                 # Dev set của giảng viên, giữ nguyên từng byte (không sửa)
+│   │   └── custom-cases/            # Ca eval tự tạo (cùng layout), có trap và injection
+│   ├── migrations/                  # SQL cho node-pg-migrate (schema, class_staff)
+│   ├── scripts/
+│   │   └── seed-pa3.js              # `npm run db:seed`: 2 lớp + 5 tài khoản thử (idempotent)
+│   ├── src/
+│   │   ├── app.js                   # Gắn request context, router, error handler
+│   │   ├── checker.js               # Lệnh checker CLI (MODEL_OFF=1)
+│   │   ├── config.js
+│   │   ├── container.js             # Composition root: API và worker
+│   │   ├── server.js                # Tiến trình API
+│   │   ├── worker.js                # Tiến trình worker (hàng đợi + sandbox)
+│   │   ├── middlewares/             # auth, role, json body, idempotency key, request context, error handler
+│   │   ├── modules/
+│   │   │   ├── auth/                # controller / repository / service
+│   │   │   ├── grading/             # hard rules, tokenizer, sanitize, ConstraintJudge, sandbox-runner, worker, hàng đợi judge_jobs
+│   │   │   ├── labs/                # controller / repository / service
+│   │   │   └── submissions/         # controller / repository / service
+│   │   └── shared/
+│   │       ├── db.js
+│   │       ├── problems.js
+│   │       └── validation.js
+│   ├── tests/
+│   │   ├── auth/  config.test.js  contract/  grading/  labs/  middlewares/
+│   │   └── sandbox/                 # 9 bài tấn công M1–M9 (attacks/*.cpp) + test
+│   ├── Dockerfile.app               # Image api/worker (build từ thư mục gốc)
+│   ├── Dockerfile.checker           # Image checker CLI (build từ thư mục gốc)
+│   ├── Dockerfile.sandbox           # Image sandbox (g++, user không root)
+│   ├── eslint.config.js             # (Tiêu chí 3) ESLint flat config, gồm luật phân tầng
+│   ├── package.json                 # Scripts dev / worker / db:* / lint / typecheck / test
+│   └── tsconfig.json                # (Tiêu chí 3) Type check JS bằng tsc --checkJs
 ├── Caddyfile                        # Reverse proxy HTTPS
-├── Dockerfile.app                   # Image api/worker
-├── Dockerfile.checker               # Image checker CLI
-├── Dockerfile.sandbox               # Image sandbox (g++, user không root)
-├── docker-compose.yml               # postgres, migrate, api, worker, caddy
+├── docker-compose.yml               # postgres, migrate, api, worker, caddy, 9router
 ├── .env.example                     # (Tiêu chí 2) Liệt kê mọi biến môi trường, tuyệt đối bỏ trống giá trị
 ├── .gitignore                       # Đảm bảo bỏ qua file .env, node_modules để không lọt secret vào Git
 ├── .gitleaksignore                  # Bỏ qua false positive cho công cụ quét secret gitleaks
@@ -218,13 +241,11 @@ LeeTKOB/
 ├── AGENTS.md                        # (Tiêu chí 1, 2) Quy tắc chung cho mọi Coding Agent: stack, commands, conventions, never + phân quyền 3 tầng
 ├── AI-LOG.md                        # (Tiêu chí 7) Ghi chú các công cụ AI đã dùng và các quyết định Changed/Rejected thực tế
 ├── CLAUDE.md                        # Quy tắc riêng cho Claude Code (import AGENTS.md bằng @AGENTS.md)
-├── eslint.config.js                 # (Tiêu chí 3) Cấu hình ESLint (flat config)
-├── package.json                     # (Tiêu chí 3) Khai báo scripts (lint / format:check / typecheck / test / check)
-├── package-lock.json                # Khóa chính xác phiên bản các package phụ thuộc
+├── package.json                     # (Tiêu chí 3) npm workspaces + scripts điều phối (lint / format:check / typecheck / test / check)
+├── package-lock.json                # Khóa phiên bản cho cả hai workspace
 ├── PA3.md                           # Bài nộp PA#3 (URL public, tài khoản, CI, checker, dev-run, video)
 ├── PA3-SELF_ASSESSMENT_REPORT.md    # Tự đánh giá PA#3
-├── README.md                        # Hướng dẫn setup, chạy các lệnh check đồng nhất và cấu trúc dự án
-└── tsconfig.json                    # (Tiêu chí 3) Type check JS bằng tsc --checkJs
+└── README.md                        # Hướng dẫn setup, chạy các lệnh check đồng nhất và cấu trúc dự án
 ```
 
 ---
