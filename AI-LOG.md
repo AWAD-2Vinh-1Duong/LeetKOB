@@ -2,6 +2,14 @@
 
 Khi ghi AI Log thì phải ghi ở trên cùng.
 
+## 2026-12-04 23:50 ICT — Personal red-team plan for T14–T15 (PA#4, Dương)
+
+Tool: Codex
+Asked for: “Ok bây giờ tôi cần bạn tạo 1 (hoặc nhiều hơn 1) file kế hoạch cá nhân của tôi cho T14 và T15, bao gồm cả scripts để test hoặc màn hình nào đó (của blue team) để test hoặc prompt để nhờ Coding Agent check những đoạn code có thể bị tấn công được.” The request identified the blue team's `PA3.md` and `docs/pa3` as references and specified `personal/pa4/GD5` as the destination. The preceding instruction selected the blue team's `pa3` tag for source review and testing.
+Kept: Created `personal/pa4/GD5/red-team/duong-t14-t15-plan.md` with D-01–D-03, UI observation steps, two existing local pytest commands and a defensive code-review prompt. Created `personal/pa4/GD5/red-team/check-pa3-baseline.sh` to verify the `pa3` commit and referenced paths. The script passed; the pytest commands and UI steps were not run, so no `held` or `broke` result was claimed. The files are currently in the `red-team` subdirectory.
+Changed:
+Rejected:
+
 ## 2026-12-07 — Web UI for students and TAs (PA#5, Quang Vinh)
 
 Tool: Claude Code

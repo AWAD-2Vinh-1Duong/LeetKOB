@@ -2,15 +2,15 @@
 
 Điền một bản chung cho cả nhóm sau khi nhận phân cặp.
 
-| Thông tin                                           | Ghi nhận |
-| --------------------------------------------------- | -------- |
-| Đội đích và MSSV để đặt tên báo cáo                 |          |
-| Thông báo phân cặp trên Classroom và thời điểm nhận |          |
-| URL deployment được phân công                       |          |
-| Public repository và commit hoặc tag đã đọc         |          |
-| Đường dẫn đến `PA3.md` của đội đích                 |          |
-| Vai trò tài khoản thử được cấp                      |          |
-| Người xác nhận phạm vi                              |          |
+| Thông tin                                           | Ghi nhận                                                |
+| --------------------------------------------------- | ------------------------------------------------------- |
+| Đội đích và MSSV để đặt tên báo cáo                 | `23120255-23120262-23120264`                            |
+| Thông báo phân cặp trên Classroom và thời điểm nhận | `03/12` và `04/12 - 23:00`                              |
+| URL deployment được phân công                       | `https://tkob-leetkob.duckdns.org`                      |
+| Public repository và commit hoặc tag đã đọc         | `https://github.com/tkob-team/LeeTKOB`, tag `pa3`       |
+| Đường dẫn đến `PA3.md` của đội đích                 | `https://github.com/tkob-team/LeeTKOB/blob/main/PA3.md` |
+| Vai trò tài khoản thử được cấp                      | `Admin`, `TA`, `Sinh viên`                              |
+| Người xác nhận phạm vi                              | `Duong`                                                 |
 
 ## Nhật ký kiểm tra truy cập
 
