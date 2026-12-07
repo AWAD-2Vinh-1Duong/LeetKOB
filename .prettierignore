@@ -13,3 +13,6 @@ backend/eval/dev-set/**
 # PA3 submission artifacts & raw eval outputs
 docs/tasks/PA3/submission/dev-run/**
 docs/tasks/PA3/submission/submission-note.txt
+
+# Frontend build output
+frontend/dist/

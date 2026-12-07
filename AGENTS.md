@@ -7,8 +7,9 @@ Read this before touching the LeeTKOB grading harness. Tool-specific files (`CLA
 ## 1. Stack
 
 - Node.js 22 LTS, ESM, JavaScript with JSDoc and strict `checkJs`; no other language, npm only.
-- npm workspaces: `backend/` (API, worker, checker, migrations, tests, `backend/eval/`), one `package-lock.json` at the root.
+- npm workspaces: `backend/` (API, worker, checker, migrations, tests, `backend/eval/`) and `frontend/` (web client), one `package-lock.json` at the root.
 - Backend: Express 5 in one process, code grouped by feature under `backend/src/modules/` with HTTP middleware in `backend/src/middlewares/`; layers and rules are in section 6 and `docs/architecture.md`.
+- Frontend: Vite + React 19, React Router, TanStack Query, Tailwind CSS 4; it calls the API only through `frontend/src/shared/api/client.js` (`docs/architecture.md` section 8).
 - `zod` validation, JWT with `jose`, passwords hashed with `scrypt` from `node:crypto`.
 - Tests: `node:test` + `supertest`. Lint/format: ESLint 10 flat config + Prettier 3.
 - PostgreSQL 16 via `pg` and plain SQL, migrations with `node-pg-migrate`; job queue in a table claimed with `FOR UPDATE SKIP LOCKED`; `pino` logging with request IDs.
@@ -16,19 +17,19 @@ Read this before touching the LeeTKOB grading harness. Tool-specific files (`CLA
 
 ## 2. Commands
 
-Run them from the repository root. Local and CI run the same commands. `npm run check` runs all four in order, for every workspace.
+Run them from the repository root. Local and CI run the same commands. `npm run check` runs all four in order, for both workspaces.
 
 - `npm run lint` · `npm run format:check` · `npm run typecheck` · `npm test`
 - `npm run format` fixes formatting.
-- `npm run dev` starts the backend in development mode (`node --watch src/server.js` in `backend/`).
+- `npm run dev` starts the backend in development mode (`node --watch src/server.js` in `backend/`); `npm run dev:frontend` starts the Vite dev server.
 - `npm run db:migrate` runs database migrations with `node-pg-migrate`.
-- One workspace only: `npm run <script> -w backend`.
+- One workspace only: `npm run <script> -w backend` or `-w frontend`.
 
 ## 3. Conventions
 
 - Every HTTP error is RFC 9457 problem details (`type`, `title`, `status`, `detail`, `instance`), `type` = `https://leettkob.dev/problems/<slug>` with the slug declared in the endpoint contract. Never ad-hoc `{ code, message }`.
 - Mutations (submit, publish) honour an `Idempotency-Key`, stored with a unique index by the repository. Lists and queues page with cursors.
-- Named exports only; the one exception is a tool config loaded by default export (`eslint.config.js`). No `console.log` in `backend/src/`.
+- Named exports only; the one exception is a tool config loaded by default export (`eslint.config.js`, `vite.config.js`). No `console.log` in `backend/src/` or `frontend/src/`.
 - Commits: Conventional Commits `<type>(<scope>): <summary>`, ≤ 72 chars, imperative, no final period. Types `feat fix test ci docs chore refactor`; scopes `contract submissions sandbox auth rules`. Never "update code" or "fix bug".
 - Branches: `feat/*`, `test/*`, `fix/*`, `gate/*`. Newest `AI-LOG.md` entry goes on top.
 - **Deliberate breaks only on `gate/*`.** A lint-breaking line meant for `gate/ci-test` landed on `main` in `cfcb089`; run `git branch --show-current` before committing a deliberate failure.
@@ -68,3 +69,4 @@ Full rules and the "add a feature" checklist: `docs/architecture.md`. ESLint enf
 - Only `backend/src/container.js` builds repositories, services and controllers, and picks PostgreSQL or in-memory. Only it imports a concrete repository. A class never builds its collaborators or reads `process.env`.
 - Throw `ProblemError` for known errors. `backend/src/middlewares/error-handler.middleware.js` turns them into RFC 9457 responses. A response for "exists but not yours" is the same 404 as for "does not exist".
 - Start work by writing the contract in `docs/contract/` and the tests in `backend/tests/<feature>/`, then the code.
+- A frontend feature lives in `frontend/src/features/<feature>/`, split by role: `api/<feature>.api.js` (one function per contract endpoint), `pages/`, `components/`, `hooks/`, `context/`, and `lib/` for pure helpers with a `*.test.js` beside them; create only the folders a feature needs (`docs/architecture.md` section 8). `frontend/src/shared/` never imports a feature.

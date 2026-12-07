@@ -1,5 +1,30 @@
 {$PUBLIC_DOMAIN:localhost} {
-	reverse_proxy api:3000
+	# The frontend calls the API under /api; the prefix is stripped before Express.
+	handle_path /api/* {
+		reverse_proxy api:3000
+	}
+
+	# Files of the built frontend (frontend/Dockerfile).
+	@webfile file {
+		root /srv/web
+	}
+	handle @webfile {
+		root * /srv/web
+		file_server
+	}
+
+	# A page load in a browser gets the frontend, which routes on the client side.
+	@page header Accept *text/html*
+	handle @page {
+		root * /srv/web
+		rewrite * /index.html
+		file_server
+	}
+
+	# Everything else keeps the API at the root, as scripts and the red team call it.
+	handle {
+		reverse_proxy api:3000
+	}
 }
 
 # Public model endpoint for the CI eval gate and the held-out marking container (marking.env).

@@ -3,6 +3,7 @@
 marking.env
 .git
 **/node_modules
+frontend/dist
 backend/tests
 backend/eval
 docs

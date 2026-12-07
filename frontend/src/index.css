@@ -1,0 +1,221 @@
+@import 'tailwindcss';
+@import 'tw-animate-css';
+@import '@fontsource-variable/bricolage-grotesque';
+@import '@fontsource-variable/instrument-sans';
+@import '@fontsource-variable/jetbrains-mono';
+
+/*
+ * LeeTKOB tokens. Paper and ink are a cool lilac pair; grape is the one action colour.
+ * The three marker colours belong to verdicts (pass, violation, unsure), as a TA's
+ * highlighters on printed code. The only other use is the lemon stroke in the wordmark.
+ */
+:root {
+  --paper: #f5f4fa;
+  --card: #ffffff;
+  --ink: #1a1530;
+  --ink-soft: #5d5875;
+  --line: #e3e0ef;
+  --wash: #eeecf6;
+  --grape: #5a3ff0;
+  --grape-ink: #ffffff;
+  --grape-soft: #ece8ff;
+
+  --mint: #3be8b0;
+  --mint-ink: #0b6b4d;
+  --coral: #ff7a7a;
+  --coral-ink: #b81e35;
+  --lemon: #ffe14d;
+  --lemon-ink: #7a5c00;
+
+  --marker-alpha: 70%;
+  --radius: 0.75rem;
+
+  --code-keyword: #5a3ff0;
+  --code-type: #0e7490;
+  --code-string: #a64b00;
+  --code-number: #a21caf;
+  --code-preproc: #6d28d9;
+  --code-comment: #7c7794;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #121020;
+    --card: #1b1830;
+    --ink: #edeaf8;
+    --ink-soft: #a39dbe;
+    --line: #2d2946;
+    --wash: #221e3a;
+    --grape: #8c78ff;
+    --grape-ink: #120e24;
+    --grape-soft: #26204a;
+
+    --mint-ink: #5ef0c0;
+    --coral-ink: #ff8f8f;
+    --lemon-ink: #ffe36b;
+
+    --marker-alpha: 38%;
+
+    --code-keyword: #a996ff;
+    --code-type: #67e8f9;
+    --code-string: #fdba74;
+    --code-number: #f0abfc;
+    --code-preproc: #c4b5fd;
+    --code-comment: #8a84a6;
+  }
+}
+
+@theme inline {
+  --font-display: 'Bricolage Grotesque Variable', ui-sans-serif, sans-serif;
+  --font-sans: 'Instrument Sans Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono Variable', ui-monospace, monospace;
+
+  --color-paper: var(--paper);
+  --color-card: var(--card);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-line: var(--line);
+  --color-wash: var(--wash);
+  --color-grape: var(--grape);
+  --color-grape-ink: var(--grape-ink);
+  --color-grape-soft: var(--grape-soft);
+  --color-mint: var(--mint);
+  --color-mint-ink: var(--mint-ink);
+  --color-coral: var(--coral);
+  --color-coral-ink: var(--coral-ink);
+  --color-lemon: var(--lemon);
+  --color-lemon-ink: var(--lemon-ink);
+
+  /* Names the shadcn primitives expect. */
+  --color-background: var(--paper);
+  --color-foreground: var(--ink);
+  --color-card-foreground: var(--ink);
+  --color-popover: var(--card);
+  --color-popover-foreground: var(--ink);
+  --color-primary: var(--grape);
+  --color-primary-foreground: var(--grape-ink);
+  --color-secondary: var(--grape-soft);
+  --color-secondary-foreground: var(--ink);
+  --color-muted: var(--wash);
+  --color-muted-foreground: var(--ink-soft);
+  --color-destructive: var(--coral-ink);
+  --color-border: var(--line);
+  --color-input: var(--line);
+  --color-ring: var(--grape);
+
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+}
+
+@layer base {
+  html {
+    color-scheme: light dark;
+    touch-action: manipulation;
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    @apply bg-paper font-sans text-ink antialiased;
+    font-feature-settings: 'ss01', 'cv11';
+  }
+  * {
+    @apply border-line;
+  }
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-grape;
+  }
+  /* Code is read literally: "<=" must not turn into "≤". */
+  .font-mono,
+  code,
+  kbd,
+  textarea.font-mono {
+    font-variant-ligatures: none;
+  }
+  ::selection {
+    background: color-mix(in oklab, var(--grape) 25%, transparent);
+  }
+}
+
+/*
+ * The marker swipe: a highlighter stroke behind a code line. It is skewed and unevenly
+ * rounded like a real felt tip and draws from left to right when it appears.
+ */
+@layer components {
+  .marker {
+    position: relative;
+    isolation: isolate;
+  }
+  .marker::before {
+    content: '';
+    position: absolute;
+    inset: 0.05em calc(-1 * var(--marker-bleed, 0.35em));
+    z-index: -1;
+    border-radius: 0.25em 0.7em 0.35em 0.8em / 0.7em 0.3em 0.8em 0.35em;
+    background: color-mix(
+      in oklab,
+      var(--marker) var(--marker-alpha),
+      transparent
+    );
+    transform: skewX(-8deg);
+    transform-origin: left center;
+    animation: marker-swipe 420ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    animation-delay: calc(var(--marker-index, 0) * 70ms);
+  }
+  .marker-pass {
+    --marker: var(--mint);
+  }
+  .marker-violation {
+    --marker: var(--coral);
+  }
+  .marker-unsure {
+    --marker: var(--lemon);
+  }
+  .marker-pick {
+    --marker: var(--grape);
+  }
+}
+
+@layer components {
+  .tok-keyword {
+    color: var(--code-keyword);
+    font-weight: 600;
+  }
+  .tok-type {
+    color: var(--code-type);
+  }
+  .tok-string {
+    color: var(--code-string);
+  }
+  .tok-number {
+    color: var(--code-number);
+  }
+  .tok-preproc {
+    color: var(--code-preproc);
+  }
+  .tok-comment {
+    color: var(--code-comment);
+    font-style: italic;
+  }
+}
+
+@keyframes marker-swipe {
+  from {
+    transform: skewX(-8deg) scaleX(0);
+  }
+  to {
+    transform: skewX(-8deg) scaleX(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .marker::before {
+    animation: none;
+  }
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}

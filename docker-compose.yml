@@ -87,7 +87,10 @@ services:
         condition: service_completed_successfully
 
   caddy:
-    image: caddy:2-alpine
+    # caddy:2-alpine with the built frontend in /srv/web
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
     restart: unless-stopped
     logging: *default-logging
     environment:

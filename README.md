@@ -2,12 +2,13 @@
 
 LeeTKOB là nền tảng hỗ trợ Trợ giảng (TA) chấm bài tập lập trình C++ tự động kết hợp kiểm tra ràng buộc ngữ nghĩa (semantic constraints) trước khi công bố điểm. Dự án tập trung vào việc ngăn ngừa các vi phạm quy chế bài nộp (ví dụ: dùng thư viện cấm, sai giải thuật bắt buộc) mà các bài kiểm tra chức năng thông thường không bắt được.
 
-Repo dùng **npm workspaces** (một `package-lock.json` ở thư mục gốc):
+Repo gồm hai phần, quản lý bằng **npm workspaces** (một `package-lock.json` ở thư mục gốc):
 
-| Thư mục    | Nội dung                                                                                      |
-| ---------- | --------------------------------------------------------------------------------------------- |
-| `backend/` | API Express, worker, checker CLI, migrations, test và dữ liệu eval (`backend/eval/`)          |
-| gốc        | `docs/`, `docker-compose.yml`, `Caddyfile`, `.github/`, `AGENTS.md`, `package.json` điều phối |
+| Thư mục     | Nội dung                                                                                      |
+| ----------- | --------------------------------------------------------------------------------------------- |
+| `backend/`  | API Express, worker, checker CLI, migrations, test và dữ liệu eval (`backend/eval/`)          |
+| `frontend/` | Giao diện web cho sinh viên và TA (Vite + React 19, JavaScript + JSDoc)                       |
+| gốc         | `docs/`, `docker-compose.yml`, `Caddyfile`, `.github/`, `AGENTS.md`, `package.json` điều phối |
 
 Mọi lệnh `npm run …` dưới đây chạy ở **thư mục gốc**.
 
@@ -26,7 +27,7 @@ cd LeeTKOB
 
 ### Bước 2: Cài đặt phụ thuộc
 
-Cài đúng các phiên bản đã khoá trong `package-lock.json` cho `backend/` (giống hệt CI):
+Cài đúng các phiên bản đã khoá trong `package-lock.json` cho cả `backend/` và `frontend/` (giống hệt CI):
 
 ```bash
 npm ci
@@ -46,13 +47,13 @@ cp .env.example .env
 
 Để đảm bảo chất lượng mã nguồn và thỏa mãn yêu cầu của Tiêu chí 3, các kiểm tra cục bộ và trên CI GitHub Actions sử dụng **cùng một bộ lệnh duy nhất**:
 
-| Mục đích kiểm tra  | Lệnh thực thi (Local & CI) | Mô tả                                                                                         |
-| ------------------ | -------------------------- | --------------------------------------------------------------------------------------------- |
-| **Lint Check**     | `npm run lint`             | ESLint của `backend/`                                                                         |
-| **Format Check**   | `npm run format:check`     | Prettier cho toàn repo                                                                        |
-| **Type Check**     | `npm run typecheck`        | `tsc --noEmit` (`checkJs` strict) của `backend/`                                              |
-| **Contract Tests** | `npm test`                 | Test `node:test` trong `backend/tests/` (contract, auth, labs, grading, sandbox, middlewares) |
-| **Chạy tất cả**    | `npm run check`            | Lệnh tổng hợp chạy toàn bộ các kiểm tra trên trước khi commit/push                            |
+| Mục đích kiểm tra  | Lệnh thực thi (Local & CI) | Mô tả                                                                                                                        |
+| ------------------ | -------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| **Lint Check**     | `npm run lint`             | ESLint của `backend/` rồi `frontend/` (mỗi phần một config)                                                                  |
+| **Format Check**   | `npm run format:check`     | Prettier cho toàn repo                                                                                                       |
+| **Type Check**     | `npm run typecheck`        | `tsc --noEmit` (`checkJs` strict) của `backend/` rồi `frontend/`                                                             |
+| **Contract Tests** | `npm test`                 | Test `node:test` trong `backend/tests/` (contract, auth, labs, grading, sandbox, middlewares) và `frontend/src/**/*.test.js` |
+| **Chạy tất cả**    | `npm run check`            | Lệnh tổng hợp chạy toàn bộ các kiểm tra trên trước khi commit/push                                                           |
 
 Tất cả các lệnh trên khi chạy trên một bản clone mới đều phải trả về trạng thái màu xanh (green/pass).
 
@@ -76,14 +77,18 @@ npm test               # toàn bộ test; dùng repository in-memory và model g
   ```
 - Không test nào gọi model thật (luật mục 4 `AGENTS.md`); lần chạy model thật là thủ công và nằm ở `docs/tasks/PA3/submission/dev-run/`.
 
-## 2a. Chạy backend khi phát triển
+## 2a. Chạy backend và frontend khi phát triển
 
 ```bash
 npm run dev            # backend API (node --watch backend/src/server.js), cổng 3000
 npm run worker         # backend worker (hàng đợi + sandbox)
+npm run dev:frontend   # frontend http://localhost:5173, proxy /api -> http://localhost:3000 (đổi bằng API_ORIGIN)
+npm run build          # build frontend ra frontend/dist
 ```
 
-- Chạy lệnh cho riêng một phần: `npm run <script> -w backend` (ví dụ `npm test -w backend`).
+- Chạy lệnh cho riêng một phần: `npm run <script> -w backend` hoặc `-w frontend` (ví dụ `npm test -w frontend`).
+- Kiến trúc frontend: `docs/architecture.md` mục 8.
+- Khi deploy, `frontend/Dockerfile` build frontend vào image Caddy. `Caddyfile` chuyển `/api/*` (bỏ tiền tố) sang API, trả file tĩnh của frontend, trả `index.html` cho request trình duyệt có `Accept: text/html`, còn lại vẫn chuyển sang API ở đường dẫn gốc như trước.
 - Mọi `docker build` chạy từ thư mục gốc (context `.`) vì workspaces dùng chung `package-lock.json`; riêng image sandbox dùng context `backend`.
 
 ## 2b. Checker command (`MODEL_OFF=1`)
@@ -108,7 +113,8 @@ Options: `--out <file>` (default: stdout), `--call-log <file>` (model calls, emp
 ## 2c. Kiến trúc & Cô lập Sandbox
 
 ```
-Client ──HTTPS──> Caddy ──> API (backend/src/server.js) ──> PostgreSQL
+Browser ──HTTPS──> Caddy ──> frontend (static, frontend/dist)
+                     └─────> API (backend/src/server.js) ──> PostgreSQL
                                                       ▲  judge_jobs (hàng đợi, FOR UPDATE SKIP LOCKED)
                        Worker (backend/src/worker.js) ─┘  verdicts, llm_call_logs
                           │  1. chạy mọi test của lab trong sandbox (biên dịch + chạy)
@@ -128,7 +134,7 @@ Client ──HTTPS──> Caddy ──> API (backend/src/server.js) ──> Post
   7. user không phải root (`--user 10001:10001`, `--cap-drop ALL`, `no-new-privileges`, rootfs `--read-only`);
   8. không mount thư mục host, không `/var/run/docker.sock` (mã nguồn đi qua stdin dạng base64);
   9. không secret: chỉ truyền các biến `SANDBOX_*`; `LLM_*`, `DATABASE_URL`, `JWT_SECRET` không vào container.
-- **Triển khai:** `docker-compose.yml` chạy `postgres`, `migrate`, `api`, `worker`, `caddy` (HTTPS tự động qua `PUBLIC_DOMAIN`). Chỉ `worker` được mount Docker socket; `api` thì không. `npm run db:seed` tạo 2 lớp và 5 tài khoản thử.
+- **Triển khai:** `docker-compose.yml` chạy `postgres`, `migrate`, `api`, `worker`, `caddy` (HTTPS tự động qua `PUBLIC_DOMAIN`, phục vụ cả frontend). Chỉ `worker` được mount Docker socket; `api` thì không. `npm run db:seed` tạo 2 lớp và 5 tài khoản thử.
 
 ## 3. Chính sách phân quyền, Secret & Model API Spending Cap
 
@@ -231,8 +237,20 @@ LeeTKOB/
 │   ├── eslint.config.js             # (Tiêu chí 3) ESLint flat config, gồm luật phân tầng
 │   ├── package.json                 # Scripts dev / worker / db:* / lint / typecheck / test
 │   └── tsconfig.json                # (Tiêu chí 3) Type check JS bằng tsc --checkJs
-├── Caddyfile                        # Reverse proxy HTTPS
-├── docker-compose.yml               # postgres, migrate, api, worker, caddy, 9router
+├── frontend/                        # npm workspace `leetkob-frontend` (Vite + React 19, JS + JSDoc)
+│   ├── src/
+│   │   ├── app/                     # router.jsx, providers/, layout/ (AppShell), pages/ (home, 404)
+│   │   ├── features/<feature>/      # auth, labs, submissions, review-queue, publish; mỗi feature chia
+│   │   │                            #   api/ pages/ components/ hooks/ context/ lib/ (chỉ tạo thư mục cần dùng)
+│   │   ├── shared/                  # api/ (client RFC 9457), ui/ (shadcn), components/, hooks/, lib/
+│   │   └── index.css                # Design tokens, marker, dark mode
+│   ├── Dockerfile                   # Build frontend vào image Caddy (build từ thư mục gốc)
+│   ├── eslint.config.js
+│   ├── package.json
+│   ├── tsconfig.json
+│   └── vite.config.js               # Dev proxy /api -> backend
+├── Caddyfile                        # Reverse proxy HTTPS: /api/* -> backend, còn lại -> frontend
+├── docker-compose.yml               # postgres, migrate, api, worker, caddy (+ frontend), 9router
 ├── .env.example                     # (Tiêu chí 2) Liệt kê mọi biến môi trường, tuyệt đối bỏ trống giá trị
 ├── .gitignore                       # Đảm bảo bỏ qua file .env, node_modules để không lọt secret vào Git
 ├── .gitleaksignore                  # Bỏ qua false positive cho công cụ quét secret gitleaks
