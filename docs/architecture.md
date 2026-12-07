@@ -1,11 +1,24 @@
 # Architecture of the LeeTKOB app
 
-One Express process. Code is grouped **by feature**, and inside a feature by **layer**. Objects are built in one place, `src/container.js`. The rules below are checked by ESLint (`eslint.config.js`), so breaking one turns `npm run check` red.
+The repository is two npm workspaces with one `package-lock.json` at the root:
+
+```
+backend/     API, worker, checker CLI, migrations, tests, eval data (sections 1-7)
+frontend/    web client for students and TAs (section 8)
+docs/        contracts, architecture, tasks
+Caddyfile, docker-compose.yml, .github/   deployment and CI, shared by both
+```
+
+Run `npm run check` from the root; it lints, formats, type-checks and tests both workspaces.
+
+**Sections 1-7 describe the backend. Paths in them are relative to `backend/`** (so `src/container.js` is `backend/src/container.js`).
+
+One Express process. Code is grouped **by feature**, and inside a feature by **layer**. Objects are built in one place, `src/container.js`. The rules below are checked by ESLint (`backend/eslint.config.js`), so breaking one turns `npm run check` red.
 
 ## 1. Layout
 
 ```
-src/
+backend/src/
   server.js          starts the process, opens the pool and listens
   config.js          reads process.env (server.js may also read it)
   container.js       builds repositories, services and controllers
@@ -27,9 +40,10 @@ src/
       service/       submission creation, idempotency and visibility
       repository/    submissions interface and stores
   shared/            problems.js, validation.js and db.js
-migrations/          SQL for node-pg-migrate
-tests/               unit, middleware, contract and PostgreSQL tests
-docs/contract/       endpoint contracts
+backend/migrations/  SQL for node-pg-migrate
+backend/tests/       unit, middleware, contract and PostgreSQL tests
+backend/eval/        lecturer dev set (verbatim) and our custom cases
+docs/contract/       endpoint contracts (repository root)
 ```
 
 Feature layers live in `src/modules/<module>/`. HTTP middleware lives in `src/middlewares/`.
@@ -100,3 +114,57 @@ Any throw -> src/middlewares/error-handler.middleware.js -> RFC 9457 problem
 - Unit tests of pure code (such as `src/modules/grading/service/hard-rules.js`, `src/config.js` and `src/modules/auth/service/passwords.js`) call the function directly.
 - `npm test` runs files one at a time (`--test-concurrency=1`) because the PostgreSQL tests share tables.
 - A test may import a `*.repository.memory.js`. `src/` may not.
+
+## 8. Frontend (`frontend/`)
+
+The `leetkob-frontend` workspace. Vite + React 19, JavaScript with JSDoc under strict `checkJs`, React Router, TanStack Query, Tailwind CSS v4. It has its own `eslint.config.js` and `tsconfig.json` (browser globals, JSX); the root `npm run check` runs them. `frontend/Dockerfile` builds it into the Caddy image.
+
+```
+frontend/src/
+  main.jsx            mounts Providers and the router
+  app/router.jsx      every route; staff routes are lazy-loaded
+  app/providers/      QueryClient and session providers
+  app/layout/         AppShell (top bar, navigation)
+  app/pages/          pages that belong to no feature (home, not found)
+  index.css           design tokens (paper, ink, grape; verdict markers mint, coral, lemon),
+                      the .marker highlighter stroke, C++ token colours, dark mode
+  shared/api/         client.js (fetch, bearer, Idempotency-Key, RFC 9457 -> ProblemError)
+                      problems.js (slug -> message shown to the user)
+  shared/ui/          shadcn primitives on Base UI, rewritten in JSDoc (button, input,
+                      textarea, label, kbd, skeleton, alert-dialog); components.json
+  shared/components/  CodeView (C++ with line marks), VerdictTag, ProblemNotice, Wordmark, Page
+  shared/lib/         cpp-highlight.js, time.js, recent.js (pure, tested)
+  shared/hooks/       useNow, useUnsavedWarning
+  features/<feature>/
+    api/              <feature>.api.js: one function per contract endpoint, query keys
+    pages/            screens the router mounts (<Name>Page.jsx)
+    components/       parts used by this feature's pages
+    hooks/            React hooks of this feature (use-<name>.js)
+    context/          React context and its provider (auth only)
+    lib/              pure helpers, with *.test.js next to them
+```
+
+A feature creates only the folders it needs. A page file holds the page and its state; a
+piece with its own markup goes to `components/`, an effect or URL/keyboard logic to `hooks/`,
+and logic with no React to `lib/` where it can be tested.
+
+| Feature        | Folders                                                                                                                                                                           |
+| -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `auth`         | `api/`, `pages/LoginPage`, `components/RequireAuth`, `context/` (SessionProvider, session-context), `lib/session`                                                                 |
+| `labs`         | `api/`, `pages/` (LabPage, CreateLabPage), `components/FormSection`                                                                                                               |
+| `submissions`  | `api/`, `pages/SubmissionStatusPage`, `components/` (SubmitForm, CodeEditor), `lib/submission-status`                                                                             |
+| `review-queue` | `api/`, `pages/ReviewQueuePage`, `components/` (QueueFilter, QueueRow, QueueStates, ReviewProgress, VerdictDetail), `hooks/` (use-queue-url, use-review-keys), `lib/review-state` |
+| `publish`      | `api/`, `components/PublishButton`                                                                                                                                                |
+
+Rules:
+
+1. **One client.** Every request goes through `createApiClient` (`useApi()` in a component). It calls `/api/...`; Vite (dev) and Caddy (prod) strip `/api` before Express.
+2. **Errors are problems.** A non-2xx answer becomes a `ProblemError` with the slug from `type`. The UI picks its message with `problemMessage()`; it never builds one from the status code alone.
+3. **Idempotency.** A mutation that needs an `Idempotency-Key` creates it once per user action with `newIdempotencyKey()` and reuses it on retry.
+4. **Session.** The token lives in `sessionStorage`. Claims are read only to choose screens; the API checks every request. A 401 on a request that carried a token signs the user out.
+5. **Realtime.** Submission status is polled (`pollInterval`) until `judged` or `failed`, since the API has no push channel and `EventSource` cannot send the bearer header.
+6. **Layers.** `shared/` never imports `features/` or `app/` (ESLint). Named exports only; `vite.config.js` and `eslint.config.js` are the tool-config exceptions.
+7. **Tests.** Pure code (`client.js`, `session.js`, `submission-status.js`, `review-state.js`, `shared/lib/*`) is tested with `node:test`, offline, with a fake `fetch`.
+8. **Colour has meaning.** Grape is the only action colour. Mint, coral and lemon mean pass, violation and unsure, and appear only on verdicts (and the lemon stroke in the wordmark). A verdict is never shown by colour alone: `VerdictTag` always has an icon and a word.
+9. **Deep links.** The review queue keeps its filter and open verdict in the URL (`?show=all&verdict=<id>`). Staff-only routes (`labs/new`, `labs/:labId/review`) are lazy-loaded.
+10. **No lab list.** The API has no `GET /labs`, so the home page lists labs the user opened recently from `localStorage` (`recent.js`) and opens others by id.

@@ -3,7 +3,7 @@
 A student submits C++ source code for a lab. The submission is stored and queued for judging in the sandbox. A retried request with the same `Idempotency-Key` returns the first result and never creates a second submission.
 
 - Contract revision: **1** (2026-11-01)
-- Tests: [`tests/contract/post-labs-submissions.test.js`](../../tests/contract/post-labs-submissions.test.js)
+- Tests: [`backend/tests/contract/post-labs-submissions.test.js`](../../backend/tests/contract/post-labs-submissions.test.js)
 
 ## 1. Who may call it
 
@@ -145,7 +145,7 @@ Nothing else changes. Errors and replays change nothing.
 ## 7. When this contract changes
 
 - **Additive changes** (a new optional request field, a new response field, a new header) bump the revision and are listed in the changelog below. Clients must ignore response fields and headers they do not know.
-- **Breaking changes** (a removed or renamed field, a stricter rule, a new error slug for an existing case, a different status) bump the revision, are announced to the team in the pull request, and change this file and `tests/contract/` in one commit **before** the code that implements them, never in the same commit.
+- **Breaking changes** (a removed or renamed field, a stricter rule, a new error slug for an existing case, a different status) bump the revision, are announced to the team in the pull request, and change this file and `backend/tests/contract/` in one commit **before** the code that implements them, never in the same commit.
 - An error `type` URL, once published, keeps its meaning forever. A retired slug is never reused for a different case.
 
 ### Changelog

@@ -4,3 +4,4 @@ docs/contract/post-labs-submissions.md:generic-api-key:22
 # False positive: dummy test string in tests/config.test.js, not a real secret.
 e4eb2272593d966d877e94e89d0142080dbdaa2c:tests/config.test.js:generic-api-key:7
 tests/config.test.js:generic-api-key:7
+backend/tests/config.test.js:generic-api-key:7

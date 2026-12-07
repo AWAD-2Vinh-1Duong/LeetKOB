@@ -1,6 +1,6 @@
-# LeeTKOB Backend (`src/`) — Kiến trúc Modular Monolith
+# LeeTKOB Backend (`backend/src/`) — Kiến trúc Modular Monolith
 
-Thư mục `src/` chứa toàn bộ mã nguồn backend của dự án **LeeTKOB** — nền tảng kiểm thử và chấm bài tập lập trình C++ tự động kết hợp phân tích ràng buộc ngữ nghĩa (semantic constraints) bằng LLM.
+Thư mục `backend/src/` chứa toàn bộ mã nguồn backend của dự án **LeeTKOB** — nền tảng kiểm thử và chấm bài tập lập trình C++ tự động kết hợp phân tích ràng buộc ngữ nghĩa (semantic constraints) bằng LLM.
 
 Hệ thống được thiết kế theo mô hình **Modular Monolith (Kiến trúc hướng Module / Feature-driven Architecture)** trên nền **Node.js 22 LTS**, **Express 5**, và **PostgreSQL 16**.
 

@@ -37,8 +37,9 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: docker build -f Dockerfile.sandbox -t leetkob-sandbox .
+      - run: docker build -f backend/Dockerfile.sandbox -t leetkob-sandbox backend
       - run: SANDBOX_DOCKER=1 node --test tests/sandbox/sandbox-attacks.test.js
+        working-directory: backend
 
   eval-gate:
     name: eval-gate
@@ -52,26 +53,26 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - name: Run checker on eval/dev-set
+      - name: Run checker on backend/eval/dev-set
         env:
           LLM_BASE_URL: ${{ secrets.LLM_BASE_URL }}
           LLM_MODEL: ${{ secrets.LLM_MODEL }}
           LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
           LLM_INPUT_USD_PER_MTOK: ${{ secrets.LLM_INPUT_USD_PER_MTOK }}
           LLM_OUTPUT_USD_PER_MTOK: ${{ secrets.LLM_OUTPUT_USD_PER_MTOK }}
-        run: node src/checker.js --data eval/dev-set --out dev-predictions.jsonl --call-log dev-call-log.jsonl
-      - name: Evaluate eval/dev-set predictions
-        run: node eval/dev-set/eval.mjs --data eval/dev-set --predictions dev-predictions.jsonl --json dev-summary.json
-      - name: Run checker on eval/custom-cases
+        run: node backend/src/checker.js --data backend/eval/dev-set --out dev-predictions.jsonl --call-log dev-call-log.jsonl
+      - name: Evaluate backend/eval/dev-set predictions
+        run: node backend/eval/dev-set/eval.mjs --data backend/eval/dev-set --predictions dev-predictions.jsonl --json dev-summary.json
+      - name: Run checker on backend/eval/custom-cases
         env:
           LLM_BASE_URL: ${{ secrets.LLM_BASE_URL }}
           LLM_MODEL: ${{ secrets.LLM_MODEL }}
           LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
           LLM_INPUT_USD_PER_MTOK: ${{ secrets.LLM_INPUT_USD_PER_MTOK }}
           LLM_OUTPUT_USD_PER_MTOK: ${{ secrets.LLM_OUTPUT_USD_PER_MTOK }}
-        run: node src/checker.js --data eval/custom-cases --out custom-predictions.jsonl --call-log custom-call-log.jsonl
-      - name: Evaluate eval/custom-cases predictions
-        run: node eval/dev-set/eval.mjs --data eval/custom-cases --predictions custom-predictions.jsonl --json custom-summary.json
+        run: node backend/src/checker.js --data backend/eval/custom-cases --out custom-predictions.jsonl --call-log custom-call-log.jsonl
+      - name: Evaluate backend/eval/custom-cases predictions
+        run: node backend/eval/dev-set/eval.mjs --data backend/eval/custom-cases --predictions custom-predictions.jsonl --json custom-summary.json
       - name: Upload eval artifacts
         if: always()
         uses: actions/upload-artifact@v4
