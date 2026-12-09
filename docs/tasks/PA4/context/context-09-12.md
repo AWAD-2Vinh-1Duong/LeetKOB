@@ -17,3 +17,5 @@
 - Bổ sung tiểu mục Red-team/công cụ và Changed/Rejected có nguồn trong entry PA4 đầu AI-LOG.md. Cập nhật bản tự đánh giá đang dùng PA4-SELF_ASSESSMENT_REPORT.md (root/submission không có SELF_ASSESSMENT_REPORT.md đã điền): tiêu chí 5 từ 0 lên 18/20, tổng 80 lên 98/100, giữ các điểm khác và nêu giới hạn kỹ thuật thay ghi chú thiếu phân cặp. T15/T16 đã [x]; thêm bằng chứng báo cáo/commit d0625c8 vào checklist.
 
 - Xác minh đợt đồng bộ: npm run format và npm run check ngoài sandbox đạt lint, format:check, typecheck, 270/270 test backend và 32/32 test frontend, không fail/skip. Lượt check trong sandbox thất bại ở test backend. Đối chiếu tự động giữ nguyên PA4 mục 1–5, 14 ca = 11 held + 3 broke, tổng 98 = 20 + 20 + 20 + 15 + 18 + 5; kiểm tra diff và trạng thái T15/T16. Chỉ commit tài liệu cục bộ, không push.
+
+- Theo yêu cầu của Dương sau khi pull dev, chuyển tag pa4 cục bộ từ 80c342a00c3bc044960d7c590775db4cc5478f42 sang commit đầu dev 0a007c9 (merge PR #50). Chỉ cập nhật tag local, chưa push. Ghi nhật ký này để ở working tree, không tạo commit mới làm thay đổi mốc dev được yêu cầu gắn tag.
