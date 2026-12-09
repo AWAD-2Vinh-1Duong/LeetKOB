@@ -19,3 +19,5 @@
 - Xác minh đợt đồng bộ: npm run format và npm run check ngoài sandbox đạt lint, format:check, typecheck, 270/270 test backend và 32/32 test frontend, không fail/skip. Lượt check trong sandbox thất bại ở test backend. Đối chiếu tự động giữ nguyên PA4 mục 1–5, 14 ca = 11 held + 3 broke, tổng 98 = 20 + 20 + 20 + 15 + 18 + 5; kiểm tra diff và trạng thái T15/T16. Chỉ commit tài liệu cục bộ, không push.
 
 - Theo yêu cầu của Dương sau khi pull dev, chuyển tag pa4 cục bộ từ 80c342a00c3bc044960d7c590775db4cc5478f42 sang commit đầu dev 0a007c9 (merge PR #50). Chỉ cập nhật tag local, chưa push. Ghi nhật ký này để ở working tree, không tạo commit mới làm thay đổi mốc dev được yêu cầu gắn tag.
+
+- Đính chính phạm vi minh chứng T16 trong báo cáo, phiếu TV và tài liệu tổng hợp: D-01 ghi TLE và thời lượng dự kiến theo mã; TV-01 phân biệt xử lý chú thích ở local với verdict trên website; TV-08 phân biệt thiếu bước kiểm tra trong checker với hành vi lúc chạm hạn mức. Giữ số ca và kết quả lịch sử.
