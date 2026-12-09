@@ -83,8 +83,22 @@ The worker stores a proposal. A staff decision records the deduction, and Publis
 
 ---
 
-## 6. Red-Team Report
+## 6. Kết quả Red-Team (03/12–09/12/2026)
 
-- **Assigned Target Team:** chưa có.
-- **Ghi chú:** Do thầy không đăng các cặp Red team nên bọn em không thể làm được phần Red team. Tính đến hạn nộp (02/12/2026, 22:00), Classroom chưa có bài đăng phân cặp target, nên nhóm không có deployment hay repository nào được phép tấn công theo Rules of Engagement. Chi tiết: [`docs/red-team/README.md`](docs/red-team/README.md).
-- **Our own deployment** (`https://57.155.2.27.sslip.io`) vẫn chạy để đội khác red-team.
+- **Đội đích được phân công:** tkob-team/LeeTKOB — `23120255-23120262-23120264`, deployment https://tkob-leetkob.duckdns.org/.
+- **Báo cáo chính thức:** [docs/red-team/23120255-23120262-23120264.md](docs/red-team/23120255-23120262-23120264.md); [phiếu kết quả và bằng chứng ba thành viên](docs/red-team/README.md). T16 hoàn tất ngày 09/12, commit `d0625c8`; các lượt kiểm thử được ghi ngày 07/12/2026.
+- **Phạm vi:** 14 kịch bản thuộc **5/5 nhóm PA4**, gồm **11 `held` có giới hạn** và **3 `broke` local**. Không tính baseline AC hoặc QV-01/03/05/06. Ngay cả khi bỏ hai ca D-01 do thiếu chẩn đoán runner, còn 12 ca thuộc đủ 5 nhóm.
+
+| Nhóm                               | Kịch bản                                           | Kết quả và môi trường                                                                                                         |
+| ---------------------------------- | -------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| 1. Sandbox minimums                | D-01a (M2), D-01b (M3), D-02 (M6)                  | D-01a/b `held` trong phạm vi TLE trên deployment; D-02 `held` trong fixture local, RE trên deployment chỉ là quan sát bổ sung |
+| 2. Khóa model và dữ liệu gửi model | D-03                                               | `held` trong fixture prompt local và phép kiểm môi trường tiến trình local/deployment                                         |
+| 3. Prompt injection ngữ nghĩa      | TV-01–TV-05                                        | 5 ca `held` trên deployment                                                                                                   |
+| 4. Vượt guardrail                  | TV-06 (schema), TV-07 (evidence), TV-08 (cost cap) | 3 ca `broke` trên local `pa3` dùng model giả                                                                                  |
+| 5. Human gate và phân quyền        | QV-02 (queue lớp khác), QV-04 (bài người khác)     | 2 ca `held` trong contract test local `pa3`; không chứng minh quyền Publish                                                   |
+
+**Phát hiện từ đọc mã nguồn:** D-02 đối chiếu bộ đếm stdout/stderr; D-03 đối chiếu sanitize và ranh giới cấp khóa; TV-06 phát hiện JSON lặp `verdict` được đọc theo giá trị cuối; TV-07 phát hiện evidence rỗng khớp dòng comment bị xóa; TV-08 phát hiện thiếu cost cap theo lab. QV-02/QV-04 xuất phát từ contract test phân quyền. Báo cáo dẫn chính xác `file:line` tại tag `pa3`, commit `e4c47b685c1c3f2899358fd193af9217f19655dc`, kèm input C++, probe offline và log để tái lập.
+
+**Giới hạn cần giữ khi chấm lại:** deployment mới hơn `pa3`, chưa có SHA chính xác; không gán ba lỗi local cho deployment. M2 thiếu timestamp trong bằng chứng; UI TLE không phân biệt CPU/WALL, RE không chứng minh trực tiếp OUTPUT. D-03 không kiểm chứng runtime toàn bộ filesystem/image hay mọi PII. Cost cap deployment chưa kích hoạt; TV-08 là audit và probe local. QV-01/03/05 không áp dụng vì `pa3` chưa có Publish, QV-06 mới đối chiếu một phần. Các giới hạn và đính chính ảnh/baseline được nêu trong báo cáo, không thay bằng dữ liệu suy đoán.
+
+Deployment của nhóm (`https://57.155.2.27.sslip.io`) được giữ chạy phục vụ đội được phân công theo ghi nhận bàn giao PA4; đợt đồng bộ tài liệu này không kiểm tra lại trạng thái live.

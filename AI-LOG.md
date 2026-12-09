@@ -2,6 +2,25 @@
 
 Khi ghi AI Log thì phải ghi ở trên cùng.
 
+## 2026-12-09 — PA#4: Red-Team và đồng bộ tài liệu nộp bài (T15–T18, Dương)
+
+### Red-team ([báo cáo chính thức](docs/red-team/23120255-23120262-23120264.md))
+
+Tool: Codex
+Asked for: Đọc AGENTS.md, brief/rubric và toàn bộ ghi chép, phiếu kết quả, input, ảnh, log của Dương, Thế Vinh và Quang Vinh; hoàn tất báo cáo tiếng Việt về tkob-team/LeeTKOB tại docs/red-team/23120255-23120262-23120264.md; cập nhật README và nhật ký PA4, xác minh rồi commit cục bộ, không push.
+Kept: Tạo báo cáo gồm 14 kịch bản thuộc 5 nhóm, 11 held có giới hạn và 3 broke chỉ trên local pa3; mỗi ca có đủ 5 tiểu mục, input/bước tái lập, bằng chứng, người chịu thiệt hại và phòng thủ/đề xuất sửa. Chép nguyên văn C++ và probe offline; dẫn mã nguồn tại commit e4c47b685c1c3f2899358fd193af9217f19655dc. Cập nhật README đánh dấu T16 hoàn tất, chuyển ghi chú 02/12 thành lịch sử và ghi công việc trong context-09-12.md. Commit cục bộ d0625c8: docs(docs): add red-team report on assigned target; chưa push, giữ chỉnh sửa checklist có sẵn ngoài commit.
+Changed: Đối chiếu trực tiếp 9 ảnh, C++ và log thay vì chỉ dựa trên mô tả bàn giao: hai ảnh D02 đảo tên vai trò; baseline dd828806 nộp 16:06:02, bài trước 72cb44d6 nộp 16:05:45; M2 thực sự thiếu timestamp. Xác nhận phiên bản từ Blue Team được ghi trong D03, còn phiếu phạm vi Quang Vinh xác định phân cặp và truy cập. Khôi phục dependency đúng lockfile bằng npm ci để xử lý thiếu eslint-plugin-react-hooks; npm run format thêm hai dòng trống trong context-07-12.md. npm run check ngoài sandbox đạt lint, định dạng, typecheck, 270 test backend và 32 test frontend, không fail/skip; Gitleaks staged không phát hiện secret.
+Rejected: Không suy rộng ba lỗi local pa3 thành lỗi deployment mới hơn; không coi TLE trên UI là bằng chứng xác định riêng CPU/WALL hoặc RE là bằng chứng trực tiếp OUTPUT. Không bịa timestamp M2, không tính baseline AC hoặc QV-01/03/05/06 vào số ca; không ghi cost cap deployment đã được kích hoạt. Lượt check trong sandbox thất bại được giữ riêng với lượt ngoài sandbox đạt; không sửa test, dữ liệu eval hoặc ngưỡng để làm xanh. T16 chỉ tổng hợp bằng chứng đã có, không tạo thêm lượt tấn công deployment hoặc gọi model thật.
+
+Công cụ theo ghi chép nhóm: **Codex** hỗ trợ đọc mã `pa3`, kế hoạch/hướng dẫn thực thi D-01–D-03, contract test QV-02/QV-04 và tổng hợp phiếu T16; **Claude Code** hỗ trợ probe offline, đọc mã và thực thi lệnh cho TV-01–TV-08, trong khi người trong nhóm tự đăng nhập tài khoản thử. Nguồn: [kế hoạch T14–T15 bên dưới](#2026-12-04-2350-ict--personal-red-team-plan-for-t14t15-pa4-dương), [phiếu D-02](docs/red-team/duong/d02-ket-qua.md), [QV-02](docs/red-team/quangvinh/t15-qv-02.md), [QV-04](docs/red-team/quangvinh/t15-qv-04.md), [TV-06](docs/red-team/thevinh/t15-tv-06.md) và [nhật ký Thế Vinh](docs/red-team/thevinh/evidence-log.md). Nhật ký ghi các bài live cách nhau ít nhất 5 giây và chờ verdict trước, không có bằng chứng cần sửa script để giảm tốc nên không nhận đó là một thay đổi đã thực hiện.
+
+### Đồng bộ tài liệu PA4 theo báo cáo đã hoàn tất
+
+- **Yêu cầu:** đọc báo cáo và các tài liệu nộp bài, cập nhật kết quả Red-team, điểm tự đánh giá, checklist và nhật ký bằng tiếng Việt, xác minh rồi commit cục bộ.
+- **Giữ lại:** các mục CI, PR chặn/commit sửa, ba lượt dev, chi phí, model host và Where we stop it của PA4.md; kết quả 14 ca / 5 nhóm, 11 held có giới hạn và 3 broke local. Dùng PA4-SELF_ASSESSMENT_REPORT.md là bản tự đánh giá PA4 đang có nội dung; thư mục submission chỉ có template. Tiêu chí 5 tự đánh giá 18/20, tổng 98/100, các tiêu chí khác giữ nguyên.
+- **Changed:** thay ghi chú thiếu phân cặp ngày 02/12 bằng kết quả và bằng chứng ngày 09/12; ghi rõ các giới hạn bằng chứng trong tự đánh giá. T15/T16 đã được đánh dấu trước lượt này; bổ sung liên kết báo cáo và commit T16 để kiểm chứng trạng thái.
+- **Rejected:** không coi đủ số ca là chứng nhận tuyệt đối mọi sandbox minimum hoặc Publish; không coi ba lỗi pa3 local là lỗi live, không ghi đã thử cost cap live hoặc đã được giảng viên replay. Không sửa điểm các tiêu chí ngoài phạm vi Red-team.
+
 ## 2026-12-04 23:50 ICT — Personal red-team plan for T14–T15 (PA#4, Dương)
 
 Tool: Codex
