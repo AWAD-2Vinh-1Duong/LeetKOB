@@ -15,3 +15,9 @@
 - Added `ACCESS.md` to `.gitignore` before any credential file is created; credential preparation remains in T18.
 - Marked T01 complete in the checklist.
 - Validation: `git check-ignore ACCESS.md` returns `ACCESS.md`; repository formatting and whitespace checks pass.
+
+## T03 — FAQ-aligned task checklist
+
+- Recorded T01 and T03 as complete in the PA5 checklist.
+- Preserved the user-provided FAQ findings and task revisions for publishing, appeals, post-publication mark corrections, and student visibility.
+- Applied Prettier to the checklist and this context entry.
