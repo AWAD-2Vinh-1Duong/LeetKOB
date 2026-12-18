@@ -12,7 +12,7 @@
 
 ## Giai đoạn 0: Khởi tạo, Bảo mật & Chốt cấu hình (18/12/2026)
 
-- [ ] **T01** — **Tạo cấu trúc thư mục PA#5 & bảo vệ `ACCESS.md`**
+- [x] **T01** — **Tạo cấu trúc thư mục PA#5 & bảo vệ `ACCESS.md`**
   - **Phụ trách:** `@Dương`
   - **Chi tiết:** Tạo `docs/tasks/PA5/{context,task,submission}/` (nếu chưa có) và `docs/postmortem/`. Thêm `ACCESS.md` vào `.gitignore` **ngay trước khi tạo file** để tránh commit nhầm tài khoản lên Git.
   - **Tiêu chí xong:** `git check-ignore ACCESS.md` trả về `ACCESS.md`; commit `chore(docs): init PA5 workspace and ignore ACCESS.md`.
