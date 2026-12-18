@@ -12,7 +12,7 @@
 
 ## Giai đoạn 0: Khởi tạo, Bảo mật & Chốt cấu hình (18/12/2026)
 
-- [ ] **T01** — **Tạo cấu trúc thư mục PA#5 & bảo vệ `ACCESS.md`**
+- [x] **T01** — **Tạo cấu trúc thư mục PA#5 & bảo vệ `ACCESS.md`**
   - **Phụ trách:** `@Dương`
   - **Chi tiết:** Tạo `docs/tasks/PA5/{context,task,submission}/` (nếu chưa có) và `docs/postmortem/`. Thêm `ACCESS.md` vào `.gitignore` **ngay trước khi tạo file** để tránh commit nhầm tài khoản lên Git.
   - **Tiêu chí xong:** `git check-ignore ACCESS.md` trả về `ACCESS.md`; commit `chore(docs): init PA5 workspace and ignore ACCESS.md`.
@@ -22,10 +22,11 @@
   - **Chi tiết:** Kiểm tra Azure Subscription của VM xem có tạo được tài khoản/Guest user (Entra ID) gắn role **Reader** tối thiểu cho Azure Monitor / Log Analytics / Application Insights để điền vào `ACCESS.md` không. _(Nếu tài khoản sinh viên bị chặn tạo Guest user, chốt sớm phương án dự phòng tự host Grafana/Prometheus/Tempo trên VM)._
   - **Tiêu chí xong:** Xác nhận rõ cách giảng viên mở dashboard & log mà không cần xin cấp quyền thủ công; ghi quyết định vào `docs/tasks/PA5/context/context-18-12.md`.
 
-- [ ] **T03** — **Rà soát Product Owners' FAQ cho Appeals**
-  - **Phụ trách:** `@Quang Vinh`
-  - **Chi tiết:** Đọc lại Product Owners' FAQ của môn học về `Publishing` và `Appeals` — **cần làm rõ với TA/Product Owner**: (1) TA có được phép mở lại và chấp nhận một appeal đã bị từ chối trước đó không? (2) Sinh viên có được khiếu nại lại nhiều lần trên cùng một verdict/lab không?
-  - **Tiêu chí xong:** Ghi lại mã FAQ đã trích dẫn (hoặc giả định tạm nếu chưa có phản hồi) vào `docs/contract/appeals.md` và `PA5.md`.
+- [x] **T03** — **Chốt quy tắc `Publishing` & `Appeals` từ Product Owners' FAQ**
+  - **Link FAQ:** https://github.com/tkob-team/LeeTKOB-FAQ/blob/main/FAQ.md
+  - **Phụ trách:** `@Dương`
+  - **Chi tiết:** Đã đối chiếu các mục chính thức liên quan tới PA#5: **FAQ-08** (ẩn kết quả trước Publish; ẩn `unsure`, mẫu 10%, đề xuất đã bác sau Publish), **FAQ-11** (điểm `max(0, 10 - tổng mức trừ)`, trừ 1 lần/ràng buộc), **FAQ-12** (Publish khi hết hạn & sạch queue, idempotent, không huỷ công bố; TA vẫn tự sửa điểm từng bài sau Publish kèm lý do), **FAQ-13** (khiếu nại từng khoản trừ trong **7 ngày**, bắt buộc lý do cả 2 chiều chấp nhận/bác), **FAQ-14** (mỗi khoản trừ chỉ khiếu nại 1 lần, không mở lại sau khi bác).
+  - **Tiêu chí xong:** Không còn TODO về FAQ Appeals.
 
 ---
 
@@ -47,28 +48,34 @@
 
 ## Giai đoạn 2: Appeals & Real-time SSE — Nhóm A (18/12 – 20/12/2026)
 
-- [ ] **T06** — **Đặc tả Contract & Migration cho Appeals**
+- [ ] **T06** — **Đặc tả Contract & Migration cho Appeals (theo FAQ-13/14)**
   - **Phụ trách:** `@Quang Vinh`
   - **Phụ thuộc:** `T03`
-  - **Chi tiết:** Viết `docs/contract/appeals.md` (chuẩn RFC 9457) và migration `backend/migrations/*_appeals.sql`. Bảng `appeals` lưu `submission_id`, `lab_id`, `student_id`, `verdict_id` (nếu có), `reason`, `status` (`open`, `rejected`, `accepted`), `decided_by`, `decided_at`, `decision_reason`, timestamps. Ràng buộc rõ:
-    - Chặn `409` nếu lab chưa `Publish`.
+  - **Chi tiết:** Viết `docs/contract/appeals.md` (chuẩn RFC 9457) và migration `backend/migrations/*_appeals.sql`. Bảng `appeals` lưu `submission_id`, `lab_id`, `student_id`, `verdict_id` (thêm ràng buộc **`UNIQUE (verdict_id)`** — mỗi khoản trừ chỉ khiếu nại 1 lần theo FAQ-14), `reason` (không rỗng), `status` (`pending`, `rejected`, `accepted`), `decided_by`, `decided_at`, `decision_reason`, timestamps. Ràng buộc rõ:
+    - Chặn `409` nếu lab chưa `Publish`, quá hạn **7 ngày** kể từ `published_at` (FAQ-13), không phải khoản trừ, hoặc đã tồn tại appeal cho `verdict_id` đó (FAQ-14).
     - Chặn `403`/`404` nếu sinh viên appeal bài của người khác.
-    - _(Cần làm rõ với TA/Product Owner theo `T03`: quy tắc mở lại appeal đã `rejected` — thiết kế state transition dễ điều chỉnh nếu TA yêu cầu khác)._
+    - Không có thao tác mở lại appeal đã `rejected` trên luồng sinh viên (FAQ-14).
   - **Tiêu chí xong:** Migration chạy sạch lên/xuống (`npm run db:migrate`); contract doc khớp schema.
 
 - [ ] **T07** — **Cài đặt Backend API cho Appeals & Contract Tests**
   - **Phụ trách:** `@Quang Vinh`
   - **Phụ thuộc:** `T06`
-  - **Chi tiết:** Tạo module `backend/src/modules/appeals/` (controller, service, repository) cho phép: sinh viên gửi/xem appeal của mình; TA phụ trách lab xem danh sách, **từ chối** (bắt buộc kèm lý do để sinh viên xem), **chấp nhận** (cập nhật lại điểm/deduction đã công bố và lưu rõ _ai duyệt, khi nào, lý do_), và hỗ trợ luồng mở lại nếu `T03` xác nhận. Viết test trong `backend/tests/appeals/` (kèm kiểm tra từ chối trước publish, sai chủ sở hữu, TA lớp khác).
+  - **Chi tiết:** Tạo module `backend/src/modules/appeals/` (controller, service, repository) cho phép: sinh viên gửi/xem appeal của mình; TA phụ trách lab xem danh sách, **chấp nhận** (gỡ khoản trừ, tính lại điểm `max(0, 10 - tổng mức trừ)` theo FAQ-11) hoặc **từ chối**, **bắt buộc nhập `decision_reason` cho cả hai chiều** (FAQ-13) và lưu rõ _ai duyệt, khi nào, lý do_. Viết test trong `backend/tests/appeals/` phủ đủ happy path và các ca từ chối (trước publish, quá hạn 7 ngày, khiếu nại lần 2, sai chủ sở hữu, TA lớp khác, thiếu lý do quyết định).
   - **Tiêu chí xong:** `npm run check` xanh; test phủ cả happy path và error cases theo RFC 9457.
 
-- [ ] **T08** — **Cài đặt Frontend UI cho Appeals**
+- [ ] **T20** — **Bổ sung API & Audit log cho TA sửa điểm sau Publish + rà soát Publish/FAQ-08**
   - **Phụ trách:** `@Quang Vinh`
   - **Phụ thuộc:** `T07`
-  - **Chi tiết:** Tạo `frontend/src/features/appeals/` (theo đúng convention `api/`, `components/`, `pages/` của `README.md`):
-    - Phía **Student**: tại trang kết quả bài nộp sau khi Publish, hiển thị nút gửi khiếu nại, trạng thái hiện tại, và lý do từ chối/chấp nhận của TA.
-    - Phía **TA**: trang/mục quản lý appeals của lab để lọc, xem bằng chứng, bấm từ chối (nhập lý do) hoặc chấp nhận (đổi điểm).
-  - **Tiêu chí xong:** Hoàn chỉnh luồng 6 bước trên UI (tạo lab → nộp → duyệt & Publish → xem điểm → khiếu nại → từ chối/chấp nhận); `npm run build` & `npm run check` xanh.
+  - **Chi tiết:** Bổ sung endpoint cho phép TA tự sửa điểm từng bài sau Publish (khi phát hiện chấm sai/bác nhầm appeal — FAQ-12/14), **bắt buộc nhập lý do**, lưu audit log (ai, lúc nào, điểm cũ → điểm mới, lý do) và trả về điểm mới + lý do cho sinh viên. Kiểm tra lại API `Publish` đảm bảo đúng FAQ-12 (hết hạn nộp, queue sạch, idempotent, không có huỷ công bố) và API sinh viên sau Publish **không lộ** `unsure`, mẫu 10% hay đề xuất TA đã bác (FAQ-08).
+  - **Tiêu chí xong:** Có test kiểm chứng sửa điểm sau Publish, idempotency của `Publish`, và test xác nhận API sinh viên không rò rỉ dữ liệu bị ẩn theo FAQ-08.
+
+- [ ] **T08** — **Cài đặt Frontend UI cho Appeals & Xem điểm sau Publish**
+  - **Phụ trách:** `@Quang Vinh`
+  - **Phụ thuộc:** `T07`, `T20`
+  - **Chi tiết:** Tạo `frontend/src/features/appeals/` (theo convention `api/`, `components/`, `pages/` của `README.md`):
+    - Phía **Student**: trang kết quả sau Publish chỉ hiển thị các khoản trừ đã xác nhận (ẩn hoàn toàn `unsure`/mẫu 10%/đề xuất đã bác — FAQ-08); form gửi khiếu nại từng khoản trừ (hiện hạn 7 ngày, vô hiệu hoá/ẩn nút gửi lại với khoản đã khiếu nại — FAQ-13/14); hiển thị trạng thái và `decision_reason` của TA.
+    - Phía **TA**: trang/tab xử lý appeals của lab (lọc, xem bằng chứng, bấm chấp nhận/từ chối — **bắt buộc ô lý do**) và nút sửa điểm tay sau Publish kèm ô lý do.
+  - **Tiêu chí xong:** Hoàn chỉnh luồng 6 bước trên UI (tạo lab → nộp → duyệt & Publish → xem điểm → khiếu nại → từ chối/chấp nhận hoặc TA sửa điểm sau Publish); `npm run build` & `npm run check` xanh.
 
 - [ ] **T09** — **Nâng cấp Real-time results từ Polling lên SSE (Server-Sent Events)**
   - **Phụ trách:** `@Quang Vinh`
@@ -152,16 +159,10 @@
   - **Phụ trách:** `@Thế Vinh` (phối hợp `@Dương`, `@Quang Vinh`)
   - **Phụ thuộc:** `T05`, `T08`, `T09`, `T12`, `T14`, `T15`
   - **Chi tiết:**
-    - `PA5.md` ở thư mục gốc: public URL & `/version`, hướng dẫn deploy & rollback, mục FAQ đã trích dẫn (`T03`), link dashboard + SLO + bằng chứng alert, lệnh chạy `load/` + link `load/RESULT.md`, link post-mortem, link video walkthrough.
+    - `PA5.md` ở thư mục gốc: public URL & `/version`, hướng dẫn deploy & rollback, mục FAQ đã trích dẫn (**FAQ-08**, **FAQ-11**, **FAQ-12**, **FAQ-13**, **FAQ-14** theo `T03`), link dashboard + SLO + bằng chứng alert, lệnh chạy `load/` + link `load/RESULT.md`, link post-mortem, link video walkthrough.
     - `AI-LOG.md`: thêm entry **PA#5** lên **trên cùng** (ghi các mục _Changed / Rejected_ thực tế + **chi phí thực của 1 lab đọc từ metrics**, không dùng số ước tính).
     - `SELF_ASSESSMENT_REPORT.md`: tự đánh giá 6 tiêu chí (100 điểm) kèm dẫn chứng cụ thể.
   - **Tiêu chí xong:** Toàn bộ số liệu nhất quán giữa `PA5.md`, `AI-LOG.md`, `load/RESULT.md` và `SELF_ASSESSMENT_REPORT.md`.
-
-- [ ] **T19** — **Chụp ảnh bằng chứng PR chạy `eval-gate` cho Branch Protection**
-  - **Phụ trách:** `@Dương`
-  - **Phụ thuộc:** PR vào `dev` hoặc `main` có chạy CI
-  - **Chi tiết:** Chụp ảnh màn hình 1 PR có hiển thị job `eval-gate` (xanh hoặc đỏ) chứng minh branch protection đang hoạt động, lưu vào `docs/tasks/PA5/submission/assets/` (ví dụ: `pr-eval-gate-evidence.png`) và dẫn link trong `PA5.md`.
-  - **Tiêu chí xong:** File ảnh nằm trong `docs/tasks/PA5/submission/assets/`, đọc rõ tên check `eval-gate` và nhánh đích của PR.
 
 - [ ] **T17** — **Gắn Tag `pa5`, Deploy chính thức & Quay Video Walkthrough (≤ 10 phút)**
   - **Phụ trách:** `@Dương`
