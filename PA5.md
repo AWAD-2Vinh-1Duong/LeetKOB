@@ -7,7 +7,7 @@
   - `23120242` — Nguyễn Văn Bình Dương
 - **Repository:** https://github.com/AWAD-2Vinh-1Duong/LeetKOB
 - **Submitted Tag:** `pa5` (commit: `<commit-sha-cua-tag-pa5>`)
-- **Due Date:** Wednesday, December 23, 2026, 22:00 
+- **Due Date:** Wednesday, December 23, 2026, 22:00
 - **Marking Window:** Thursday, December 24 – Wednesday, December 30, 2026, 22:00
 
 ---
@@ -16,9 +16,10 @@
 
 - **Public Deployment URL (HTTPS):** `https://57.155.2.27.sslip.io`
 - **Version Endpoint:** `https://57.155.2.27.sslip.io/version` (hoặc footer trên giao diện Web UI) — trả về commit SHA trùng khớp với tag `pa5`: `<commit-sha-cua-tag-pa5>`.
-- **Access Credentials:** Xem file `ACCESS.md` đi kèm trong file `.zip` nộp trên Classroom *(đã thêm vào `.gitignore`, tuyệt đối không commit lên Git)*. Bao gồm: tài khoản mọi role (Admin, TA 1, TA 2, Student 1, Student 2) và quyền **read-only** vào Observability dashboard.
+- **Access Credentials:** Xem file `ACCESS.md` đi kèm trong file `.zip` nộp trên Classroom _(đã thêm vào `.gitignore`, tuyệt đối không commit lên Git)_. Bao gồm: tài khoản mọi role (Admin, TA 1, TA 2, Student 1, Student 2) và quyền **read-only** vào Observability dashboard.
 
 ### How to Deploy
+
 - **Hạ tầng:** Azure VM chạy Docker Compose (`postgres`, `migrate`, `api`, `worker`, `caddy` + frontend build, `9router`).
 - **Nơi lưu cấu hình từng môi trường:**
   - Local dev: `.env` (sao chép từ `.env.example`).
@@ -31,6 +32,7 @@
   ```
 
 ### How to Rollback
+
 ```bash
 # 1. Chuyển về tag/commit ổn định trước đó (ví dụ pa4 hoặc tag bản trước)
 git checkout <previous-tag-or-sha>
@@ -39,7 +41,8 @@ APP_COMMIT_SHA=$(git rev-parse --short HEAD) docker compose up -d --build
 # 3. Xác minh lại phiên bản đang chạy
 curl -sS https://57.155.2.27.sslip.io/version
 ```
-*(Ghi chú thêm nếu có rollback database migration: `<lenh-migrate-down-neu-can>`.)*
+
+_(Ghi chú thêm nếu có rollback database migration: `<lenh-migrate-down-neu-can>`.)_
 
 ---
 
@@ -51,7 +54,7 @@ curl -sS https://57.155.2.27.sslip.io/version
 - **Branch Protection Settings (cả `main` và `dev` đều bắt buộc `quality` và `eval-gate`):**
   - JSON export `main`: [`docs/tasks/PA5/submission/assets/branch-protection-main.json`](docs/tasks/PA5/submission/assets/branch-protection-main.json)
   - JSON export `dev`: [`docs/tasks/PA5/submission/assets/branch-protection-dev.json`](docs/tasks/PA5/submission/assets/branch-protection-dev.json)
-  - Ảnh chụp cấu hình 2 nhánh: [`docs/tasks/PA5/submission/assets/`](docs/tasks/PA5/submission/assets/) *(điền tên file `.png` chính xác)*
+  - Ảnh chụp cấu hình 2 nhánh: [`docs/tasks/PA5/submission/assets/`](docs/tasks/PA5/submission/assets/) _(điền tên file `.png` chính xác)_
 - **Bằng chứng PR vào `dev` có chạy `eval-gate`:**
   - Pull Request: `<link-pr-vao-dev>`
   - GitHub Actions Run: `<link-actions-run>`
@@ -60,7 +63,7 @@ curl -sS https://57.155.2.27.sslip.io/version
 
 ## 3. Publishing, Appeals & Real-time Results
 
-- **Luồng 6 bước end-to-end:** Tạo lab → Nộp bài C++ (trạng thái tự cập nhật qua **SSE** không cần reload) → TA duyệt & Publish → Sinh viên xem điểm → Sinh viên gửi khiếu nại (Appeal) → TA từ chối (kèm lý do) / mở lại & chấp nhận (cập nhật điểm và lưu vết *ai duyệt, khi nào, lý do*).
+- **Luồng 6 bước end-to-end:** Tạo lab → Nộp bài C++ (trạng thái tự cập nhật qua **SSE** không cần reload) → TA duyệt & Publish → Sinh viên xem điểm → Sinh viên gửi khiếu nại (Appeal) → TA từ chối (kèm lý do) / mở lại & chấp nhận (cập nhật điểm và lưu vết _ai duyệt, khi nào, lý do_).
 - **Real-time updates:**
   - Endpoint SSE: `GET /submissions/:id/events` (qua Caddy với `flush_interval -1`).
   - Frontend: `frontend/src/features/submissions/...`
@@ -74,7 +77,7 @@ curl -sS https://57.155.2.27.sslip.io/version
 
 ## 4. Observability: Logs, Metrics, Traces, SLO & Alert
 
-- **Công cụ sử dụng:** Azure Monitor / Log Analytics / Application Insights *(thay thế bằng công cụ thực tế nếu đổi phương án dự phòng ở T02)*.
+- **Công cụ sử dụng:** Azure Monitor / Log Analytics / Application Insights _(thay thế bằng công cụ thực tế nếu đổi phương án dự phòng ở T02)_.
 - **Dashboard Link (read-only credentials trong `ACCESS.md`):** `<link-dashboard-azure-monitor>`
 - **Structured Logs & Correlation:**
   - Dùng `pino` (JSON: `level`, `time`, `service`, `id`/`submissionId`, `requestId`).
@@ -116,7 +119,7 @@ curl -sS https://57.155.2.27.sslip.io/version
 
 ## 6. Incident Post-mortem
 
-- **Báo cáo sự cố:** [`docs/postmortem/2026-12-02-9router-model-id-change.md`](docs/postmortem/2026-12-02-9router-model-id-change.md) *(đổi tên file theo đúng ngày xảy ra thực tế)*
+- **Báo cáo sự cố:** [`docs/postmortem/2026-12-02-9router-model-id-change.md`](docs/postmortem/2026-12-02-9router-model-id-change.md) _(đổi tên file theo đúng ngày xảy ra thực tế)_
 - **Tóm tắt:** Sự cố `9router 0.5.123` đổi model id (`ag/gemini-3.8-flash` → `ag/gemini-3.8-flash-tiered`) và trả HTTP `200` kèm thông báo lỗi thay vì HTTP lỗi. Đã đủ 7 mục: Summary, Impact, Timeline, Detection, Root cause, Fix và Follow-up.
 
 ---

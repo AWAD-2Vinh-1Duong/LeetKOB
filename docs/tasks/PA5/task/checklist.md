@@ -1,8 +1,8 @@
 # PA#5 — Task Checklist: Final Build, Running and Observed
 
 - **Nhóm:** AWAD-2Vinh-1Duong (`23120190` Thế Vinh · `23120202` Quang Vinh · `23120242` Bình Dương)
-- **Hạn nộp (Due date):** Thứ Tư, **23/12/2026, 22:00** *(mốc cũ 16/12 không còn áp dụng)*
-- **Cửa sổ chấm (Marking window):** Thứ Năm, **24/12 – Thứ Tư, 30/12/2026, 22:00** *(giữ deployment tag `pa5` chạy ổn định)*
+- **Hạn nộp (Due date):** Thứ Tư, **23/12/2026, 22:00** _(mốc cũ 16/12 không còn áp dụng)_
+- **Cửa sổ chấm (Marking window):** Thứ Năm, **24/12 – Thứ Tư, 30/12/2026, 22:00** _(giữ deployment tag `pa5` chạy ổn định)_
 - **Phân công 3 mảng:**
   - **Nhóm A — Sản phẩm & UX (`@Quang Vinh`):** Appeals (BE + FE + contract), Publishing polish & Real-time **SSE**
   - **Nhóm B — Hạ tầng, Triển khai & Chịu tải (`@Dương`):** Deploy tag `pa5` trên Azure VM, `/version` + rollback, Load test **`k6`** (`load/` + `load/RESULT.md`), video walkthrough
@@ -19,7 +19,7 @@
 
 - [ ] **T02** — **Xác minh quyền đọc (Read-only) trên Azure Monitor cho giảng viên**
   - **Phụ trách:** `@Thế Vinh` (phối hợp `@Dương`)
-  - **Chi tiết:** Kiểm tra Azure Subscription của VM xem có tạo được tài khoản/Guest user (Entra ID) gắn role **Reader** tối thiểu cho Azure Monitor / Log Analytics / Application Insights để điền vào `ACCESS.md` không. *(Nếu tài khoản sinh viên bị chặn tạo Guest user, chốt sớm phương án dự phòng tự host Grafana/Prometheus/Tempo trên VM).*
+  - **Chi tiết:** Kiểm tra Azure Subscription của VM xem có tạo được tài khoản/Guest user (Entra ID) gắn role **Reader** tối thiểu cho Azure Monitor / Log Analytics / Application Insights để điền vào `ACCESS.md` không. _(Nếu tài khoản sinh viên bị chặn tạo Guest user, chốt sớm phương án dự phòng tự host Grafana/Prometheus/Tempo trên VM)._
   - **Tiêu chí xong:** Xác nhận rõ cách giảng viên mở dashboard & log mà không cần xin cấp quyền thủ công; ghi quyết định vào `docs/tasks/PA5/context/context-18-12.md`.
 
 - [ ] **T03** — **Rà soát Product Owners' FAQ cho Appeals**
@@ -53,13 +53,13 @@
   - **Chi tiết:** Viết `docs/contract/appeals.md` (chuẩn RFC 9457) và migration `backend/migrations/*_appeals.sql`. Bảng `appeals` lưu `submission_id`, `lab_id`, `student_id`, `verdict_id` (nếu có), `reason`, `status` (`open`, `rejected`, `accepted`), `decided_by`, `decided_at`, `decision_reason`, timestamps. Ràng buộc rõ:
     - Chặn `409` nếu lab chưa `Publish`.
     - Chặn `403`/`404` nếu sinh viên appeal bài của người khác.
-    - *(Cần làm rõ với TA/Product Owner theo `T03`: quy tắc mở lại appeal đã `rejected` — thiết kế state transition dễ điều chỉnh nếu TA yêu cầu khác).*
+    - _(Cần làm rõ với TA/Product Owner theo `T03`: quy tắc mở lại appeal đã `rejected` — thiết kế state transition dễ điều chỉnh nếu TA yêu cầu khác)._
   - **Tiêu chí xong:** Migration chạy sạch lên/xuống (`npm run db:migrate`); contract doc khớp schema.
 
 - [ ] **T07** — **Cài đặt Backend API cho Appeals & Contract Tests**
   - **Phụ trách:** `@Quang Vinh`
   - **Phụ thuộc:** `T06`
-  - **Chi tiết:** Tạo module `backend/src/modules/appeals/` (controller, service, repository) cho phép: sinh viên gửi/xem appeal của mình; TA phụ trách lab xem danh sách, **từ chối** (bắt buộc kèm lý do để sinh viên xem), **chấp nhận** (cập nhật lại điểm/deduction đã công bố và lưu rõ *ai duyệt, khi nào, lý do*), và hỗ trợ luồng mở lại nếu `T03` xác nhận. Viết test trong `backend/tests/appeals/` (kèm kiểm tra từ chối trước publish, sai chủ sở hữu, TA lớp khác).
+  - **Chi tiết:** Tạo module `backend/src/modules/appeals/` (controller, service, repository) cho phép: sinh viên gửi/xem appeal của mình; TA phụ trách lab xem danh sách, **từ chối** (bắt buộc kèm lý do để sinh viên xem), **chấp nhận** (cập nhật lại điểm/deduction đã công bố và lưu rõ _ai duyệt, khi nào, lý do_), và hỗ trợ luồng mở lại nếu `T03` xác nhận. Viết test trong `backend/tests/appeals/` (kèm kiểm tra từ chối trước publish, sai chủ sở hữu, TA lớp khác).
   - **Tiêu chí xong:** `npm run check` xanh; test phủ cả happy path và error cases theo RFC 9457.
 
 - [ ] **T08** — **Cài đặt Frontend UI cho Appeals**
@@ -107,7 +107,7 @@
     - Judge time (p50/p95).
     - Model calls: count, latency, errors, timeouts.
     - Tỷ lệ `unsure` & tổng chi phí model so với cap.
-    - Định nghĩa ít nhất **1 SLO** rõ ràng (vd: *95% bài nộp có kết quả chấm trong ≤ 60 giây*).
+    - Định nghĩa ít nhất **1 SLO** rõ ràng (vd: _95% bài nộp có kết quả chấm trong ≤ 60 giây_).
     - Tạo **1 Alert rule** gắn với SLO đó và **chủ động kích hoạt ít nhất 1 lần** (lúc load test hoặc hạ ngưỡng tạm), chụp màn hình lịch sử alert khớp thời điểm trong log.
   - **Tiêu chí xong:** Có link dashboard (read-only vào `ACCESS.md`), định nghĩa SLO, và bằng chứng alert đã firing ít nhất 1 lần.
 
@@ -139,13 +139,13 @@
   - **Phụ trách:** `@Thế Vinh`
   - **Phụ thuộc:** `T12`
   - **Chi tiết:** Tạo file `docs/postmortem/2026-12-02-9router-model-id-change.md` (ghi đúng ngày xảy ra sự cố) đủ **7 mục bắt buộc**:
-    1. *Summary*
-    2. *Impact*
-    3. *Timeline* (kèm múi giờ `+07:00`, mỗi dòng dẫn bằng chứng log/commit/ảnh thật)
-    4. *Detection* (liên hệ với việc health check cũ chỉ check HTTP `200`, và cách cải thiện bằng alert/nội dung ở PA#5)
-    5. *Root cause* (cơ chế kỹ thuật của `9router 0.5.123` đổi `ag/gemini-3.8-flash` → `ag/gemini-3.8-flash-tiered` và trả HTTP `200` kèm thông báo lỗi)
-    6. *Fix* (link commit/PR sửa model id & bằng chứng kiểm chứng)
-    7. *Follow-up* (mỗi mục có người phụ trách + trạng thái; tối thiểu **1 mục đã xong** và **1 mục cải thiện khả năng phát hiện**).
+    1. _Summary_
+    2. _Impact_
+    3. _Timeline_ (kèm múi giờ `+07:00`, mỗi dòng dẫn bằng chứng log/commit/ảnh thật)
+    4. _Detection_ (liên hệ với việc health check cũ chỉ check HTTP `200`, và cách cải thiện bằng alert/nội dung ở PA#5)
+    5. _Root cause_ (cơ chế kỹ thuật của `9router 0.5.123` đổi `ag/gemini-3.8-flash` → `ag/gemini-3.8-flash-tiered` và trả HTTP `200` kèm thông báo lỗi)
+    6. _Fix_ (link commit/PR sửa model id & bằng chứng kiểm chứng)
+    7. _Follow-up_ (mỗi mục có người phụ trách + trạng thái; tối thiểu **1 mục đã xong** và **1 mục cải thiện khả năng phát hiện**).
   - **Tiêu chí xong:** Đủ 7 mục, không đổ lỗi chung chung, mọi dẫn chứng khớp timestamp.
 
 - [ ] **T16** — **Cập nhật `PA5.md`, `AI-LOG.md` và `SELF_ASSESSMENT_REPORT.md`**
@@ -153,10 +153,10 @@
   - **Phụ thuộc:** `T05`, `T08`, `T09`, `T12`, `T14`, `T15`
   - **Chi tiết:**
     - `PA5.md` ở thư mục gốc: public URL & `/version`, hướng dẫn deploy & rollback, mục FAQ đã trích dẫn (`T03`), link dashboard + SLO + bằng chứng alert, lệnh chạy `load/` + link `load/RESULT.md`, link post-mortem, link video walkthrough.
-    - `AI-LOG.md`: thêm entry **PA#5** lên **trên cùng** (ghi các mục *Changed / Rejected* thực tế + **chi phí thực của 1 lab đọc từ metrics**, không dùng số ước tính).
+    - `AI-LOG.md`: thêm entry **PA#5** lên **trên cùng** (ghi các mục _Changed / Rejected_ thực tế + **chi phí thực của 1 lab đọc từ metrics**, không dùng số ước tính).
     - `SELF_ASSESSMENT_REPORT.md`: tự đánh giá 6 tiêu chí (100 điểm) kèm dẫn chứng cụ thể.
   - **Tiêu chí xong:** Toàn bộ số liệu nhất quán giữa `PA5.md`, `AI-LOG.md`, `load/RESULT.md` và `SELF_ASSESSMENT_REPORT.md`.
-  
+
 - [ ] **T19** — **Chụp ảnh bằng chứng PR chạy `eval-gate` cho Branch Protection**
   - **Phụ trách:** `@Dương`
   - **Phụ thuộc:** PR vào `dev` hoặc `main` có chạy CI
