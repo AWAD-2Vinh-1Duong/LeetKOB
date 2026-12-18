@@ -156,6 +156,12 @@
     - `AI-LOG.md`: thêm entry **PA#5** lên **trên cùng** (ghi các mục *Changed / Rejected* thực tế + **chi phí thực của 1 lab đọc từ metrics**, không dùng số ước tính).
     - `SELF_ASSESSMENT_REPORT.md`: tự đánh giá 6 tiêu chí (100 điểm) kèm dẫn chứng cụ thể.
   - **Tiêu chí xong:** Toàn bộ số liệu nhất quán giữa `PA5.md`, `AI-LOG.md`, `load/RESULT.md` và `SELF_ASSESSMENT_REPORT.md`.
+  
+- [ ] **T19** — **Chụp ảnh bằng chứng PR chạy `eval-gate` cho Branch Protection**
+  - **Phụ trách:** `@Dương`
+  - **Phụ thuộc:** PR vào `dev` hoặc `main` có chạy CI
+  - **Chi tiết:** Chụp ảnh màn hình 1 PR có hiển thị job `eval-gate` (xanh hoặc đỏ) chứng minh branch protection đang hoạt động, lưu vào `docs/tasks/PA5/submission/assets/` (ví dụ: `pr-eval-gate-evidence.png`) và dẫn link trong `PA5.md`.
+  - **Tiêu chí xong:** File ảnh nằm trong `docs/tasks/PA5/submission/assets/`, đọc rõ tên check `eval-gate` và nhánh đích của PR.
 
 - [ ] **T17** — **Gắn Tag `pa5`, Deploy chính thức & Quay Video Walkthrough (≤ 10 phút)**
   - **Phụ trách:** `@Dương`
