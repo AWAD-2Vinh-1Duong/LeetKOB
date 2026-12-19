@@ -353,7 +353,8 @@ export class PostgresJudgeJobsRepository {
       [
         randomUUID(),
         submissionId,
-        'gemini',
+        // Every call goes through 9router; call.model names the routed model (e.g. ocg/...).
+        '9router',
         call.requestId,
         call.model,
         call.prompt,
