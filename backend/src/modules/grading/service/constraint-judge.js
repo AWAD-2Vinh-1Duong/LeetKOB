@@ -2,7 +2,7 @@ import { z } from 'zod';
 import { stripComments, redactIdentity } from './sanitize.js';
 
 /**
- * The model behind the judge. T13 wires Gemini in; tests pass a fake.
+ * The model behind the judge. The worker wires the 9router model in; tests pass a fake.
  * @typedef {{
  *   text: string,
  *   requestId?: string,

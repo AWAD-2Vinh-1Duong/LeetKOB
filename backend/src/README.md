@@ -94,7 +94,7 @@ src/
 │   │
 │   └── grading/                    # Module Chấm bài & Phân tích Ràng buộc C++
 │       └── service/
-│           ├── constraint-judge.js # Adapter LLM (Gemini), Zod schema parser & fallback unsure
+│           ├── constraint-judge.js # Adapter LLM (qua 9router), Zod schema parser & fallback unsure
 │           ├── cpp-tokens.js       # Phân tích từ vựng C++ (tokenizer)
 │           ├── hard-rules.js       # Phân tách ràng buộc cứng (AST/Token) và ràng buộc ngữ nghĩa (LLM)
 │           └── sanitize.js         # Xóa comment C++ chống prompt injection & ẩn danh hóa thông tin sinh viên
