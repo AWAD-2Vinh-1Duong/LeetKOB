@@ -14,8 +14,8 @@
 
 ## 1. Public Deployment, Versioning & Rollback
 
-- **Public Deployment URL (HTTPS):** `https://57.155.2.27.sslip.io`
-- **Version Endpoint:** `https://57.155.2.27.sslip.io/version` (hoặc footer trên giao diện Web UI) — trả về commit SHA trùng khớp với tag `pa5`: `<commit-sha-cua-tag-pa5>`.
+- **Public Deployment URL (HTTPS):** `https://172.198.70.170.sslip.io`
+- **Version Endpoint:** `https://172.198.70.170.sslip.io/version` (hoặc footer trên giao diện Web UI) — trả về commit SHA trùng khớp với tag `pa5`: `<commit-sha-cua-tag-pa5>`.
 - **Access Credentials:** Xem file `ACCESS.md` đi kèm trong file `.zip` nộp trên Classroom _(đã thêm vào `.gitignore`, tuyệt đối không commit lên Git)_. Bao gồm: tài khoản mọi role (Admin, TA 1, TA 2, Student 1, Student 2) và quyền **read-only** vào Observability dashboard.
 
 ### How to Deploy
@@ -39,7 +39,7 @@ git checkout <previous-tag-or-sha>
 # 2. Build và khởi động lại dịch vụ
 APP_COMMIT_SHA=$(git rev-parse --short HEAD) docker compose up -d --build
 # 3. Xác minh lại phiên bản đang chạy
-curl -sS https://57.155.2.27.sslip.io/version
+curl -sS https://172.198.70.170.sslip.io/version
 ```
 
 _(Ghi chú thêm nếu có rollback database migration: `<lenh-migrate-down-neu-can>`.)_
@@ -49,15 +49,15 @@ _(Ghi chú thêm nếu có rollback database migration: `<lenh-migrate-down-neu-
 ## 2. CI Trigger & Branch Protection Evidence (Khắc phục từ PA#4)
 
 - **CI Workflow (`pull_request.branches: [main, dev]`):**
-  - Commit thêm `dev` vào trigger CI: `<link-commit-sua-ci.yml>`
-  - Dòng trigger tại tag `pa5`: `https://github.com/AWAD-2Vinh-1Duong/LeetKOB/blob/pa5/.github/workflows/ci.yml`
+  - Commit thêm `dev` vào trigger CI: [`48b2ab1`](https://github.com/AWAD-2Vinh-1Duong/LeetKOB/commit/48b2ab1)
+  - Dòng trigger tại tag `pa5`: `https://github.com/AWAD-2Vinh-1Duong/LeetKOB/blob/pa5/.github/workflows/ci.yml` _(chờ T17 gắn tag)_
 - **Branch Protection Settings (cả `main` và `dev` đều bắt buộc `quality` và `eval-gate`):**
   - JSON export `main`: [`docs/tasks/PA5/submission/assets/branch-protection-main.json`](docs/tasks/PA5/submission/assets/branch-protection-main.json)
   - JSON export `dev`: [`docs/tasks/PA5/submission/assets/branch-protection-dev.json`](docs/tasks/PA5/submission/assets/branch-protection-dev.json)
-  - Ảnh chụp cấu hình 2 nhánh: [`docs/tasks/PA5/submission/assets/`](docs/tasks/PA5/submission/assets/) _(điền tên file `.png` chính xác)_
+  - Ảnh chụp cấu hình 2 nhánh: [`docs/tasks/PA5/submission/assets/two-branch-protection-rules.png`](docs/tasks/PA5/submission/assets/two-branch-protection-rules.png)
 - **Bằng chứng PR vào `dev` có chạy `eval-gate`:**
-  - Pull Request: `<link-pr-vao-dev>`
-  - GitHub Actions Run: `<link-actions-run>`
+  - Pull Request: [`#55`](https://github.com/AWAD-2Vinh-1Duong/LeetKOB/pull/55) (merge `fix/llm-model-deepseek-go` vào `dev`)
+  - GitHub Actions Run: [`50514297223`](https://github.com/AWAD-2Vinh-1Duong/LeetKOB/actions/runs/50514297223) — `quality`, `sandbox`, `eval-gate` đều xanh
 
 ---
 
@@ -71,19 +71,24 @@ _(Ghi chú thêm nếu có rollback database migration: `<lenh-migrate-down-neu-
   - Contract: `docs/contract/appeals.md` (chặn `409` khi chưa Publish, chặn `403`/`404` khi khiếu nại bài sinh viên khác).
   - Backend: `backend/src/modules/appeals/` · Frontend: `frontend/src/features/appeals/`.
 - **Product Owners' FAQ đã dựa vào:**
-  - `<FAQ-XX>`: `<tóm tắt ngắn quy tắc liên quan đến Publishing/Appeals đã áp dụng — hoặc ghi rõ giả định nếu chờ xác nhận từ TA/PO>`.
+  - **FAQ-08**: ẩn kết quả trước Publish; ẩn `unsure`, mẫu 10% pass và đề xuất TA đã bác sau Publish; sinh viên chỉ thấy khoản trừ đã xác nhận.
+  - **FAQ-11**: điểm `max(0, 10 - tổng mức trừ)`, mỗi ràng buộc chỉ trừ một lần.
+  - **FAQ-12**: Publish khi hết hạn nộp và queue sạch, idempotent, không huỷ công bố; TA vẫn tự sửa điểm từng bài sau Publish kèm lý do.
+  - **FAQ-13**: khiếu nại từng khoản trừ trong 7 ngày kể từ `published_at`, bắt buộc lý do cho cả chấp nhận và từ chối.
+  - **FAQ-14**: mỗi khoản trừ chỉ khiếu nại một lần (`UNIQUE (verdict_id)`), không mở lại sau khi bị bác trên luồng sinh viên.
 
 ---
 
 ## 4. Observability: Logs, Metrics, Traces, SLO & Alert
 
-- **Công cụ sử dụng:** Azure Monitor / Log Analytics / Application Insights _(thay thế bằng công cụ thực tế nếu đổi phương án dự phòng ở T02)_.
-- **Dashboard Link (read-only credentials trong `ACCESS.md`):** `<link-dashboard-azure-monitor>`
+- **Công cụ sử dụng:** observability tự dựng trong app (phương án C chốt ở T02 sau khi Azure Monitor không cấp được quyền read-only cho guest ngoài tenant VNU-HCMUS — xem `docs/tasks/PA5/context/context-22-12.md`): PostgreSQL `obs_logs` / `obs_spans` / `obs_alerts` + trang `/observability`.
+- **Dashboard Link (read-only credentials trong `ACCESS.md`):** `https://172.198.70.170.sslip.io/observability` — đăng nhập bằng tài khoản role `observer` (`observer@leettkob.dev`, mật khẩu trong `ACCESS.md`); contract [`docs/contract/observability.md`](docs/contract/observability.md).
 - **Structured Logs & Correlation:**
-  - Dùng `pino` (JSON: `level`, `time`, `service`, `id`/`submissionId`, `requestId`).
-  - Truyền `request_id` và `traceparent` qua bảng `judge_jobs` từ API sang `worker.js`.
-  - Xác nhận **không** log API key, `JWT_SECRET`, hoặc thông tin định danh sinh viên (tên/MSSV) trong prompt log.
-- **Distributed Tracing:** Span xuyên suốt từ HTTP request → queue `judge_jobs` → worker → sandbox → hard rules → model calls (ghi tên model, `input_tokens`, `output_tokens`, `cost_usd`, timeout/error) → save verdict.
+  - Mỗi dòng log (`obs_logs` + `pino` JSON) có `level`, `time`, `service` (`api`/`worker`), `event`, `message`, `submissionId`, `requestId`, `traceId`, `fields`.
+  - `request-context` sinh `x-request-id` + `traceparent` W3C; API lưu `request_id` và `traceparent` vào bảng `judge_jobs`; `worker.js` đọc ra, tạo child logger và ghi span/log cho từng bước.
+  - Guardrail: recorder bỏ field `apiKey`/`secret`/`password`/`authorization`/`prompt`/`source`/`email`/`studentName`/`mssv`, che email trong chuỗi, cắt 300 ký tự; test trong `backend/tests/observability/` xác nhận không lọt API key, `JWT_SECRET`, tên/MSSV, email, source hay prompt vào log/trace.
+- **Distributed Tracing:** Một trace id xuyên suốt các span: `http.request` (api) → `queue.enqueue` (api) → `judge.total` (worker, cùng trace vì `traceparent` nằm trong `judge_jobs`) → `queue.claim`, `judge.sandbox`, `judge.hard-rules`, `model.call` (attributes: `model`, `outcome`, `inputTokens`, `outputTokens`, `costUsd`, `latencyMs`, `labId`), `judge.save` (verdicts/unsure). Xem tại `/observability?submissionId=<id>`.
+- **Lưu ý vận hành:** cần chạy migration mới (`1796300000000_observability.sql`) và seed lại để có tài khoản `observer`; `worker` đánh giá alert mỗi job (throttle 5s, cooldown 60s).
 - **Các chỉ số trên Dashboard:**
   - Request rate & error rate (`4xx`/`5xx`)
   - Queue depth & tuổi job cũ nhất (`oldest queued job age`)
@@ -91,10 +96,10 @@ _(Ghi chú thêm nếu có rollback database migration: `<lenh-migrate-down-neu-
   - Model calls: count, latency, errors, timeouts
   - Tỷ lệ `unsure` & chi phí model so với cap
 - **SLO Definition:**
-  - `<Ví dụ: 95% bài nộp hợp lệ có kết quả chấm cuối cùng trong vòng ≤ 60 giây kể từ lúc nhận HTTP 202.>`
+  - **SLO `judge-within-60s`**: 95% bài nộp nhận kết quả chấm cuối cùng trong vòng **≤ 60 giây** kể từ lúc nhận HTTP 202 (đo bằng span `judge.total`: từ lúc enqueue đến lúc lưu verdict; ngưỡng đổi được bằng `OBS_SLO_THRESHOLD_SECONDS`).
 - **Alert Rule & Bằng chứng đã kích hoạt:**
-  - Ngưỡng Alert: `<dieu-kien-alert>`
-  - Lần kích hoạt thực tế: `<thoi-diem-YYYY-MM-DD HH:MM +07:00>` — khớp với log: `<link-anh-hoac-log-alert-firing>`.
+  - Ngưỡng Alert: rule **`judge-slo-breach`** — firing khi `max(p95 judge time 15 phút gần nhất, tuổi job queued cũ nhất) > 60 giây` (cooldown 60 giây; ghi 1 dòng `obs_alerts` + 1 log `error` event `alert.fired` cùng timestamp, hiển thị trong mục Alert của `/observability`).
+  - Lần kích hoạt thực tế: **chờ T14 (load test 80 bài của Dương)** — điền thời điểm `YYYY-MM-DD HH:MM +07:00` và ảnh/log `alert.fired` khớp thời điểm sau khi chạy load test; chưa bịa số.
 
 ---
 
@@ -104,7 +109,7 @@ _(Ghi chú thêm nếu có rollback database migration: `<lenh-migrate-down-neu-
 - **Lệnh build & chạy lại cho giảng viên (timeout ≤ 15 phút):**
   ```bash
   docker build -t leetkob-load load/
-  docker run --rm -e BASE_URL=https://57.155.2.27.sslip.io -e LAB_ID=<lab-id> leetkob-load
+  docker run --rm -e BASE_URL=https://172.198.70.170.sslip.io -e LAB_ID=<lab-id> leetkob-load
   ```
 - **Báo cáo kết quả chi tiết:** [`load/RESULT.md`](load/RESULT.md)
 - **Tóm tắt nhanh (đối chiếu từ `load/RESULT.md`):**
@@ -119,12 +124,12 @@ _(Ghi chú thêm nếu có rollback database migration: `<lenh-migrate-down-neu-
 
 ## 6. Incident Post-mortem
 
-- **Báo cáo sự cố:** [`docs/postmortem/2026-12-02-9router-model-id-change.md`](docs/postmortem/2026-12-02-9router-model-id-change.md) _(đổi tên file theo đúng ngày xảy ra thực tế)_
-- **Tóm tắt:** Sự cố `9router 0.5.123` đổi model id (`ag/gemini-3.8-flash` → `ag/gemini-3.8-flash-tiered`) và trả HTTP `200` kèm thông báo lỗi thay vì HTTP lỗi. Đã đủ 7 mục: Summary, Impact, Timeline, Detection, Root cause, Fix và Follow-up.
+- **Báo cáo sự cố:** [`docs/postmortem/2026-12-02-9router-model-id-change.md`](docs/postmortem/2026-12-02-9router-model-id-change.md)
+- **Tóm tắt:** 9router 0.5.123 đổi model id Gemini 3.8 Flash (`ag/gemini-3.8-flash` → `ag/gemini-3.8-flash-tiered`) nhưng id cũ vẫn hiện trong danh sách; mọi call dùng id cũ bị Google trả 404 trong ~23 phút, guardrail chuyển thành `unsure` (không sai điểm). Fix `e093984` + dev-run `336db2a`; đủ 7 mục kèm timeline có bằng chứng, follow-up đã xong và kế hoạch cải thiện phát hiện.
 
 ---
 
 ## 7. Walkthrough Video (≤ 10 phút)
 
 - **Link video (quay 1 mạch không cắt sau khi gắn tag `pa5`):** `<link-video-unlisted-hoac-drive>`
-- **Nội dung:** Thực hiện đủ 6 bước end-to-end trên public HTTPS URL `https://57.155.2.27.sslip.io` (tạo lab → nộp bài & thấy SSE tự cập nhật → TA duyệt & Publish → xem điểm → gửi appeal → từ chối/chấp nhận).
+- **Nội dung:** Thực hiện đủ 6 bước end-to-end trên public HTTPS URL `https://172.198.70.170.sslip.io` (tạo lab → nộp bài & thấy SSE tự cập nhật → TA duyệt & Publish → xem điểm → gửi appeal → từ chối/chấp nhận).
