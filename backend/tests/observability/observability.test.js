@@ -419,6 +419,14 @@ describe('observability API contract', () => {
       403,
       'forbidden-role',
     );
+    assertProblem(
+      await request(fx.app)
+        .post('/labs')
+        .set('Authorization', `Bearer ${observer}`)
+        .send({}),
+      403,
+      'staff-only',
+    );
   });
 
   test('a caller x-request-id longer than 255 chars is clamped instead of breaking enqueue', async () => {
