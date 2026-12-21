@@ -30,7 +30,9 @@ export function LoginPage() {
 
   if (session) {
     /** @type {string} */
-    const from = location.state?.from ?? '/';
+    const from =
+      location.state?.from ??
+      (session.role === 'observer' ? '/observability' : '/');
     return <Navigate to={from} replace />;
   }
 

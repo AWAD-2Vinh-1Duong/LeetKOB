@@ -11,6 +11,7 @@ const MESSAGES = {
     'This submission does not exist or you cannot open it.',
   'class-not-found': 'This class does not exist or you do not teach it.',
   'staff-only': 'Only teaching staff can do this.',
+  'observer-only': 'Only read-only observers and admins can see this.',
   'forbidden-role': 'Only students can submit.',
   'lab-closed': 'The deadline has passed. Submissions are closed.',
   'payload-too-large': 'The code is too large (limit 64 KiB).',

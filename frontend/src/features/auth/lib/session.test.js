@@ -35,6 +35,15 @@ describe('sessionFromToken', () => {
     });
   });
 
+  it('accepts the read-only observer role', () => {
+    const token = jwt({
+      sub: 'observer-1',
+      role: 'observer',
+      exp: 2_000_000_000,
+    });
+    assert.equal(sessionFromToken(token)?.role, 'observer');
+  });
+
   it('rejects an unknown role, a missing claim and a non-JWT', () => {
     assert.equal(
       sessionFromToken(jwt({ sub: 'u', role: 'root', exp: 1 })),

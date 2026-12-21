@@ -2,7 +2,7 @@
 // The client reads `sub`, `role` and `exp` from it only to pick screens; the server still
 // checks every request, so a forged claim only shows a page the API then refuses.
 
-/** @typedef {'admin' | 'ta' | 'student'} Role */
+/** @typedef {'admin' | 'ta' | 'student' | 'observer'} Role */
 
 /**
  * @typedef {object} Session
@@ -12,7 +12,7 @@
  * @property {number} expiresAt epoch milliseconds
  */
 
-const ROLES = new Set(['admin', 'ta', 'student']);
+const ROLES = new Set(['admin', 'ta', 'student', 'observer']);
 export const SESSION_KEY = 'leetkob.session';
 
 /**

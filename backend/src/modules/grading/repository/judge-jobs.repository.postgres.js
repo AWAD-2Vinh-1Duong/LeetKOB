@@ -71,6 +71,8 @@ function mapJobRow(row) {
     lockedBy: row.lockedBy ? String(row.lockedBy) : null,
     createdAt: new Date(row.createdAt).toISOString(),
     updatedAt: new Date(row.updatedAt).toISOString(),
+    requestId: row.requestId ? String(row.requestId) : null,
+    traceparent: row.traceparent ? String(row.traceparent) : null,
   };
 }
 
@@ -84,22 +86,30 @@ export class PostgresJudgeJobsRepository {
    * Idempotently enqueues a job for a submission if one does not already exist.
    * @param {string} submissionId
    * @param {Date} [now]
+   * @param {{ requestId?: string | null, traceparent?: string | null }} [context]
    * @returns {Promise<{ job: JudgeJob, created: boolean }>}
    */
-  async enqueue(submissionId, now = new Date()) {
+  async enqueue(submissionId, now = new Date(), context = {}) {
     const id = randomUUID();
     const iso = now.toISOString();
     const inserted = await this.pool.query(
-      `INSERT INTO judge_jobs (id, submission_id, status, created_at, updated_at)
-       SELECT $1::varchar, $2::varchar, 'queued', $3::timestamptz, $3::timestamptz
+      `INSERT INTO judge_jobs (id, submission_id, status, created_at, updated_at, request_id, traceparent)
+       SELECT $1::varchar, $2::varchar, 'queued', $3::timestamptz, $3::timestamptz, $4::varchar, $5::varchar
        WHERE NOT EXISTS (
          SELECT 1 FROM judge_jobs WHERE submission_id = $2::varchar
        )
        RETURNING id, submission_id AS "submissionId", status, attempts,
                  max_attempts AS "maxAttempts", locked_at AS "lockedAt",
                  locked_by AS "lockedBy", created_at AS "createdAt",
-                 updated_at AS "updatedAt"`,
-      [id, submissionId, iso],
+                 updated_at AS "updatedAt", request_id AS "requestId",
+                 traceparent`,
+      [
+        id,
+        submissionId,
+        iso,
+        context.requestId ?? null,
+        context.traceparent ?? null,
+      ],
     );
 
     if (inserted.rows.length > 0) {
@@ -110,7 +120,8 @@ export class PostgresJudgeJobsRepository {
       `SELECT id, submission_id AS "submissionId", status, attempts,
               max_attempts AS "maxAttempts", locked_at AS "lockedAt",
               locked_by AS "lockedBy", created_at AS "createdAt",
-              updated_at AS "updatedAt"
+              updated_at AS "updatedAt", request_id AS "requestId",
+              traceparent
        FROM judge_jobs
        WHERE submission_id = $1
        ORDER BY created_at ASC
@@ -163,7 +174,8 @@ export class PostgresJudgeJobsRepository {
          RETURNING id, submission_id AS "submissionId", status, attempts,
                    max_attempts AS "maxAttempts", locked_at AS "lockedAt",
                    locked_by AS "lockedBy", created_at AS "createdAt",
-                   updated_at AS "updatedAt"`,
+                   updated_at AS "updatedAt", request_id AS "requestId",
+                   traceparent`,
         [id, iso, workerId],
       );
 
@@ -182,6 +194,28 @@ export class PostgresJudgeJobsRepository {
     } finally {
       client.release();
     }
+  }
+
+  /**
+   * @param {Date} [now]
+   * @returns {Promise<{ depth: number, oldestAgeSeconds: number }>}
+   */
+  async queueStats(now = new Date()) {
+    const res = await this.pool.query(
+      `SELECT COUNT(*)::int AS depth,
+              COALESCE(
+                EXTRACT(EPOCH FROM ($1::timestamptz - MIN(created_at))),
+                0
+              )::float AS "oldestAgeSeconds"
+       FROM judge_jobs
+       WHERE status = 'queued' AND attempts < max_attempts`,
+      [now.toISOString()],
+    );
+    const row = res.rows[0];
+    return {
+      depth: Number(row.depth),
+      oldestAgeSeconds: Math.max(0, Number(row.oldestAgeSeconds)),
+    };
   }
 
   /**
@@ -311,7 +345,8 @@ export class PostgresJudgeJobsRepository {
          RETURNING id, submission_id AS "submissionId", status, attempts,
                    max_attempts AS "maxAttempts", locked_at AS "lockedAt",
                    locked_by AS "lockedBy", created_at AS "createdAt",
-                   updated_at AS "updatedAt"`,
+                   updated_at AS "updatedAt", request_id AS "requestId",
+                   traceparent`,
         [jobId, iso],
       );
 
@@ -423,7 +458,8 @@ export class PostgresJudgeJobsRepository {
       `SELECT id, submission_id AS "submissionId", status, attempts,
               max_attempts AS "maxAttempts", locked_at AS "lockedAt",
               locked_by AS "lockedBy", created_at AS "createdAt",
-              updated_at AS "updatedAt"
+              updated_at AS "updatedAt", request_id AS "requestId",
+              traceparent
        FROM judge_jobs
        WHERE submission_id = $1
        ORDER BY created_at ASC`,

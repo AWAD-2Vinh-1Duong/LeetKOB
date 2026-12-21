@@ -17,10 +17,10 @@
   - **Chi tiết:** Tạo `docs/tasks/PA5/{context,task,submission}/` (nếu chưa có) và `docs/postmortem/`. Thêm `ACCESS.md` vào `.gitignore` **ngay trước khi tạo file** để tránh commit nhầm tài khoản lên Git.
   - **Tiêu chí xong:** `git check-ignore ACCESS.md` trả về `ACCESS.md`; commit `chore(docs): init PA5 workspace and ignore ACCESS.md`.
 
-- [ ] **T02** — **Xác minh quyền đọc (Read-only) trên Azure Monitor cho giảng viên**
+- [x] **T02** — **Xác minh quyền đọc (Read-only) trên Azure Monitor cho giảng viên**
   - **Phụ trách:** `@Thế Vinh` (phối hợp `@Dương`)
   - **Chi tiết:** Kiểm tra Azure Subscription của VM xem có tạo được tài khoản/Guest user (Entra ID) gắn role **Reader** tối thiểu cho Azure Monitor / Log Analytics / Application Insights để điền vào `ACCESS.md` không. _(Nếu tài khoản sinh viên bị chặn tạo Guest user, chốt sớm phương án dự phòng tự host Grafana/Prometheus/Tempo trên VM)._
-  - **Tiêu chí xong:** Xác nhận rõ cách giảng viên mở dashboard & log mà không cần xin cấp quyền thủ công; ghi quyết định vào `docs/tasks/PA5/context/context-18-12.md`.
+  - **Kết quả 22/12:** Azure tạo được Application Insights nhưng tenant VNU-HCMUS chặn mời guest (`Insufficient privileges`), không cấp được read-only → chốt phương án C (in-app observability + role `observer`); ghi trong `context-22-12.md`.
 
 - [x] **T03** — **Chốt quy tắc `Publishing` & `Appeals` từ Product Owners' FAQ**
   - **Link FAQ:** https://github.com/tkob-team/LeeTKOB-FAQ/blob/main/FAQ.md
@@ -90,7 +90,7 @@
 
 ## Giai đoạn 3: Observability (Azure Monitor), SLO & Alert — Nhóm C (18/12 – 21/12/2026)
 
-- [ ] **T10** — **Structured logging (`pino`) & truyền Correlation ID / Trace context xuyên queue**
+- [x] **T10** — **Structured logging (`pino`) & truyền Correlation ID / Trace context xuyên queue**
   - **Phụ trách:** `@Thế Vinh`
   - **Phụ thuộc:** `T01`
   - **Chi tiết:** Hiện `backend/src/middlewares/request-context.middleware.js` mới tạo `x-request-id` phía API, chưa truyền sang `worker.js`.
@@ -99,13 +99,13 @@
     - **Cấm tuyệt đối** log API key, `JWT_SECRET`, hoặc tên/MSSV sinh viên (tránh bị trần 4/20 điểm).
   - **Tiêu chí xong:** Tra 1 `submissionId` thấy đủ log từ HTTP API → queue → worker/sandbox → hard rules → model call → lưu verdict; test xác nhận không lọt PII/key trong log.
 
-- [ ] **T11** — **Distributed Tracing (OpenTelemetry) & Azure Application Insights**
+- [x] **T11** — **Distributed Tracing (OpenTelemetry) & Azure Application Insights** _(triển khai bằng span in-app theo T02: `obs_spans` + W3C `traceparent` qua `judge_jobs`)_
   - **Phụ trách:** `@Thế Vinh`
   - **Phụ thuộc:** `T10`, `T02`
   - **Chi tiết:** Tích hợp OpenTelemetry / Application Insights SDK cho cả `api` và `worker`. Bọc span xuyên suốt: HTTP request → enqueue `judge_jobs` → worker dequeue → sandbox run → hard rules → từng lần gọi LLM (gắn attribute: tên model, `input_tokens`, `output_tokens`, `cost_usd`, timeout/error) → save verdict. Xuất telemetry về Azure Monitor (hoặc backend đã chốt ở `T02`).
   - **Tiêu chí xong:** Xem được 1 trace liền mạch (không đứt đoạn ở hàng đợi DB) của một bài nộp C++ có gọi LLM.
 
-- [ ] **T12** — **Dashboard Metrics, định nghĩa SLO & kích hoạt Alert thực tế**
+- [ ] **T12** — **Dashboard Metrics, định nghĩa SLO & kích hoạt Alert thực tế** _(code xong 22/12: dashboard `/observability`, SLO `judge-within-60s`, alert `judge-slo-breach`; còn chờ T14 load test để kích hoạt thật + chụp bằng chứng)_
   - **Phụ trách:** `@Thế Vinh`
   - **Phụ thuộc:** `T11`
   - **Chi tiết:** Dựng Dashboard (Azure Monitor Workbook/Dashboard) hiển thị đủ chỉ số:
@@ -142,7 +142,7 @@
 
 ## Giai đoạn 5: Post-mortem, Tài liệu & Nộp Bài (21/12 – 23/12/2026 trước 22:00)
 
-- [ ] **T15** — **Viết Incident Post-mortem (`9router 0.5.123` đổi model id)**
+- [x] **T15** — **Viết Incident Post-mortem (`9router 0.5.123` đổi model id)**
   - **Phụ trách:** `@Thế Vinh`
   - **Phụ thuộc:** `T12`
   - **Chi tiết:** Tạo file `docs/postmortem/2026-12-02-9router-model-id-change.md` (ghi đúng ngày xảy ra sự cố) đủ **7 mục bắt buộc**:
@@ -155,7 +155,7 @@
     7. _Follow-up_ (mỗi mục có người phụ trách + trạng thái; tối thiểu **1 mục đã xong** và **1 mục cải thiện khả năng phát hiện**).
   - **Tiêu chí xong:** Đủ 7 mục, không đổ lỗi chung chung, mọi dẫn chứng khớp timestamp.
 
-- [ ] **T16** — **Cập nhật `PA5.md`, `AI-LOG.md` và `SELF_ASSESSMENT_REPORT.md`**
+- [ ] **T16** — **Cập nhật `PA5.md`, `AI-LOG.md` và `SELF_ASSESSMENT_REPORT.md`** _(đã điền phần observability/postmortem/FAQ/CI 22/12; chờ T04/T05/T08/T09/T13/T14/T17 để chốt)_
   - **Phụ trách:** `@Thế Vinh` (phối hợp `@Dương`, `@Quang Vinh`)
   - **Phụ thuộc:** `T05`, `T08`, `T09`, `T12`, `T14`, `T15`
   - **Chi tiết:**

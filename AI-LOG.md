@@ -2,6 +2,14 @@
 
 Khi ghi AI Log thì phải ghi ở trên cùng.
 
+## 2026-12-22 — PA#5: In-app observability (T02, T10–T12) và post-mortem (Thế Vinh)
+
+Tool: OpenCode
+Asked for: Chốt phương án observability sau khi Azure Monitor không cấp được quyền read-only, rồi làm hết phần T10–T12 (log correlation, trace xuyên queue, dashboard/SLO/alert, role `observer` read-only) và T15 post-mortem; dừng ở chỗ bị chặn bởi task của thành viên khác.
+Kept: Chọn phương án C (rubric cho phép "pages you built"): contract `docs/contract/observability.md`, migration `1796300000000_observability.sql` (role `observer`, `judge_jobs.request_id`/`traceparent`, `obs_logs`/`obs_spans`/`obs_alerts`), `ObservabilityService` + repo memory/Postgres, middleware ghi log/span mỗi HTTP request, W3C `traceparent` từ API qua `judge_jobs` sang worker, span `http.request` → `queue.enqueue` → `judge.total` → `queue.claim`/`judge.sandbox`/`judge.hard-rules`/`model.call` (model, outcome, tokens, cost) → `judge.save`, guardrail chống lộ secret/PII/prompt/source (`log-redaction.js` + test), SLO `judge-within-60s` (95% ≤ 60s, `OBS_SLO_THRESHOLD_SECONDS`) và alert `judge-slo-breach` ghi `obs_alerts` + log `alert.fired` cùng timestamp, trang `/observability` lazy cho `observer`/`admin`, seed `observer@leettkob.dev`, post-mortem 7 mục `docs/postmortem/2026-12-02-9router-model-id-change.md`, cập nhật `PA5.md` (URL thật `172.198.70.170.sslip.io`, FAQ, CI PR #55/run 50514297223). `npm run check` xanh: 283 test backend + 37 frontend; backend với PostgreSQL 16 tạm đạt 311/311. Không tự deploy/seed/load test production (Tier 3 + chờ T13/T14 của Dương); chi phí thực 1 lab và bằng chứng alert firing thật chờ metrics sau T14; build frontend lỗi trong đường dẫn chứa `#` (lỗi có sẵn của Vite/PostCSS) nhưng đã build thành công khi copy sang `/tmp/opencode/leetkob-build-check` (`ObservabilityPage` chunk 17.41 kB). Rà soát lại: validate `OBS_SLO_THRESHOLD_SECONDS` trong `loadConfig`, cắt `x-request-id` >255 ký tự, `getTrace` chọn trace mới nhất; migration up/down/up và 315 test PostgreSQL pass.
+Changed:
+Rejected:
+
 ## 2026-12-19 — PA#5: 9router trên VPS mới và đổi model sang DeepSeek V4.1 Flash (Thế Vinh)
 
 Tool: Claude Code

@@ -2,7 +2,7 @@
  * Reads the settings the server needs from the environment, once, at start-up.
  * Everything else receives its settings through the container, never from `process.env`.
  * @param {Record<string, string | undefined>} env
- * @returns {{ jwtSecret: string, databaseUrl: string, port: number, logLevel: string }}
+ * @returns {{ jwtSecret: string, databaseUrl: string, port: number, logLevel: string, obsSloThresholdSeconds: number }}
  */
 export function loadConfig(env) {
   const jwtSecret = env.JWT_SECRET;
@@ -17,5 +17,17 @@ export function loadConfig(env) {
   if (!Number.isInteger(port) || port < 1 || port > 65_535) {
     throw new Error('PORT must be an integer between 1 and 65535.');
   }
-  return { jwtSecret, databaseUrl, port, logLevel: env.LOG_LEVEL || 'info' };
+  const rawSlo = env.OBS_SLO_THRESHOLD_SECONDS;
+  const obsSloThresholdSeconds =
+    rawSlo === undefined || rawSlo === '' ? 60 : Number(rawSlo);
+  if (!Number.isFinite(obsSloThresholdSeconds) || obsSloThresholdSeconds <= 0) {
+    throw new Error('OBS_SLO_THRESHOLD_SECONDS must be a positive number.');
+  }
+  return {
+    jwtSecret,
+    databaseUrl,
+    port,
+    logLevel: env.LOG_LEVEL || 'info',
+    obsSloThresholdSeconds,
+  };
 }

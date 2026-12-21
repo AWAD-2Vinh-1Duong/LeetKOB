@@ -44,9 +44,10 @@ export class InMemoryJudgeJobsRepository {
   /**
    * @param {string} submissionId
    * @param {Date} [now]
+   * @param {{ requestId?: string | null, traceparent?: string | null }} [context]
    * @returns {Promise<{ job: JudgeJob, created: boolean }>}
    */
-  async enqueue(submissionId, now = new Date()) {
+  async enqueue(submissionId, now = new Date(), context = {}) {
     for (const existing of this.jobs.values()) {
       if (existing.submissionId === submissionId) {
         return { job: existing, created: false };
@@ -64,6 +65,8 @@ export class InMemoryJudgeJobsRepository {
       lockedBy: null,
       createdAt: iso,
       updatedAt: iso,
+      requestId: context.requestId ?? null,
+      traceparent: context.traceparent ?? null,
     };
     this.jobs.set(job.id, job);
     return { job, created: true };
@@ -95,6 +98,28 @@ export class InMemoryJudgeJobsRepository {
       if (sub) sub.status = 'running';
     }
     return { ...next };
+  }
+
+  /**
+   * @param {Date} [now]
+   * @returns {Promise<{ depth: number, oldestAgeSeconds: number }>}
+   */
+  async queueStats(now = new Date()) {
+    const waiting = [...this.jobs.values()].filter(
+      (j) => j.status === 'queued' && j.attempts < j.maxAttempts,
+    );
+    if (waiting.length === 0) return { depth: 0, oldestAgeSeconds: 0 };
+    const oldest = waiting.reduce(
+      (min, j) => (j.createdAt < min ? j.createdAt : min),
+      waiting[0].createdAt,
+    );
+    return {
+      depth: waiting.length,
+      oldestAgeSeconds: Math.max(
+        0,
+        (now.getTime() - new Date(oldest).getTime()) / 1000,
+      ),
+    };
   }
 
   /**

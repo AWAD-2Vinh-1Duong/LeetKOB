@@ -47,6 +47,29 @@ describe('loadConfig', () => {
     assert.throws(() => loadConfig({ ...env, PORT: 'abc' }), /PORT/);
   });
 
+  test('OBS_SLO_THRESHOLD_SECONDS defaults to 60 and accepts a positive number', () => {
+    assert.equal(loadConfig(env).obsSloThresholdSeconds, 60);
+    assert.equal(
+      loadConfig({ ...env, OBS_SLO_THRESHOLD_SECONDS: '30' })
+        .obsSloThresholdSeconds,
+      30,
+    );
+    assert.equal(
+      loadConfig({ ...env, OBS_SLO_THRESHOLD_SECONDS: '' })
+        .obsSloThresholdSeconds,
+      60,
+    );
+  });
+
+  test('OBS_SLO_THRESHOLD_SECONDS rejects non-positive and non-numeric values', () => {
+    for (const bad of ['abc', '0', '-5', 'Infinity']) {
+      assert.throws(
+        () => loadConfig({ ...env, OBS_SLO_THRESHOLD_SECONDS: bad }),
+        /OBS_SLO_THRESHOLD_SECONDS/,
+      );
+    }
+  });
+
   test('the error never contains the secret value', () => {
     try {
       loadConfig({ ...env, JWT_SECRET: 'short-secret-value' });

@@ -43,6 +43,19 @@ export const router = createBrowserRouter([
               },
             ],
           },
+          {
+            element: <RequireAuth roles={['observer', 'admin']} />,
+            children: [
+              {
+                path: 'observability',
+                lazy: async () => ({
+                  Component: (
+                    await import('@/features/observability/pages/ObservabilityPage.jsx')
+                  ).ObservabilityPage,
+                }),
+              },
+            ],
+          },
           { path: '*', element: <NotFoundPage /> },
         ],
       },

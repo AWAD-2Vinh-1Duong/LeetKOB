@@ -47,10 +47,18 @@ export const SEED_USERS = [
     enrollClassId: 'class-a',
     scope: 'Class A',
   },
+  {
+    id: 'observer-1',
+    email: 'observer@leettkob.dev',
+    password: 'ObserverTest#2026',
+    role: 'observer',
+    scope: 'Read-only observability',
+  },
 ];
 
 /**
- * Idempotently seeds Class A, Class B, and the 5 synthetic PA#3 test accounts.
+ * Idempotently seeds Class A, Class B, the 5 synthetic PA#3 test accounts and the
+ * read-only observer account used for PA#5 observability access.
  * @param {import('pg').Pool} pool
  */
 export async function seedPa3(pool) {
