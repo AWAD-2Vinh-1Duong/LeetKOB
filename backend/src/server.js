@@ -6,7 +6,14 @@ import { createPool } from './shared/db.js';
 const config = loadConfig(process.env);
 const logger = pino({ level: config.logLevel });
 const pool = createPool(config.databaseUrl);
-const app = createApp({ jwtSecret: config.jwtSecret, pool, logger });
+const costCap = Number(process.env.LLM_COST_CAP_PER_LAB_USD);
+const app = createApp({
+  jwtSecret: config.jwtSecret,
+  pool,
+  logger,
+  sloThresholdSeconds: Number(process.env.OBS_SLO_THRESHOLD_SECONDS || 60),
+  costCapPerLabUsd: costCap > 0 ? costCap : null,
+});
 
 const server = app.listen(config.port, () => {
   logger.info({ port: config.port }, 'LeeTKOB is listening');

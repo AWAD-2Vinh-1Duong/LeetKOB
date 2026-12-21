@@ -47,7 +47,7 @@ const decisionSchema = z
 /**
  * Staff see the whole lab; a student does not see the expected outputs.
  * @param {import('../repository/labs.repository.js').Lab} lab
- * @param {'admin' | 'ta' | 'student'} role
+ * @param {'admin' | 'ta' | 'student' | 'observer'} role
  */
 function labView(lab, role) {
   const view = {

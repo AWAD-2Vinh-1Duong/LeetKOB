@@ -1,5 +1,6 @@
 import { createHash, randomUUID } from 'node:crypto';
 import { ProblemError } from '../../../shared/problems.js';
+import { traceIdFromTraceparent } from '../../../shared/trace.js';
 
 /** @typedef {import('../repository/submissions.repository.js').Submission} Submission */
 
@@ -9,6 +10,7 @@ export class SubmissionService {
    *   labRepository: import('../../labs/repository/labs.repository.js').LabRepository,
    *   submissionRepository: import('../repository/submissions.repository.js').SubmissionRepository,
    *   judgeJobsRepository?: import('../../grading/repository/judge-jobs.repository.js').JudgeJobsRepository,
+   *   observability?: import('../../observability/service/observability.service.js').ObservabilityService | null,
    *   now: () => Date,
    * }} deps
    */
@@ -16,19 +18,41 @@ export class SubmissionService {
     labRepository,
     submissionRepository,
     judgeJobsRepository,
+    observability = null,
     now,
   }) {
     this.labRepository = labRepository;
     this.submissionRepository = submissionRepository;
     this.judgeJobsRepository = judgeJobsRepository;
+    this.observability = observability;
     this.now = now;
   }
 
   /**
-   * @param {{ studentId: string, labId: string, idempotencyKey: string, language: 'cpp', source: string }} input
+   * @param {{
+   *   studentId: string,
+   *   labId: string,
+   *   idempotencyKey: string,
+   *   language: 'cpp',
+   *   source: string,
+   *   requestId?: string | null,
+   *   traceparent?: string | null,
+   *   traceId?: string | null,
+   *   parentSpanId?: string | null,
+   * }} input
    * @returns {Promise<{ submission: Submission, replayed: boolean }>}
    */
-  async submit({ studentId, labId, idempotencyKey, language, source }) {
+  async submit({
+    studentId,
+    labId,
+    idempotencyKey,
+    language,
+    source,
+    requestId = null,
+    traceparent = null,
+    traceId = null,
+    parentSpanId = null,
+  }) {
     const lab = await this.labRepository.findForStudent(labId, studentId);
     if (!lab)
       throw new ProblemError(
@@ -69,7 +93,40 @@ export class SubmissionService {
       });
     if (!created) return this.#replay(submission, fingerprint);
     if (this.judgeJobsRepository) {
-      await this.judgeJobsRepository.enqueue(submission.id, now);
+      const enqueueStarted = this.now();
+      await this.judgeJobsRepository.enqueue(submission.id, now, {
+        requestId,
+        traceparent,
+      });
+      const enqueueEnded = this.now();
+      const resolvedTraceId = traceId ?? traceIdFromTraceparent(traceparent);
+      if (this.observability && resolvedTraceId) {
+        await this.observability.recordSpan({
+          traceId: resolvedTraceId,
+          parentSpanId,
+          name: 'queue.enqueue',
+          service: 'api',
+          submissionId: submission.id,
+          requestId,
+          startedAt: enqueueStarted.toISOString(),
+          endedAt: enqueueEnded.toISOString(),
+          durationMs: Math.max(
+            0,
+            enqueueEnded.getTime() - enqueueStarted.getTime(),
+          ),
+          attributes: { labId },
+        });
+        await this.observability.recordLog({
+          level: 'info',
+          service: 'api',
+          event: 'submission.queued',
+          message: 'Submission accepted and queued for judging',
+          submissionId: submission.id,
+          requestId,
+          traceId: resolvedTraceId,
+          fields: { labId },
+        });
+      }
     }
     return { submission, replayed: false };
   }

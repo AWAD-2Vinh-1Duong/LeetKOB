@@ -26,15 +26,21 @@ export class SubmissionsController {
     const idempotencyKey = res.locals.idempotencyKey;
 
     const body = parseBody(bodySchema, req.body);
+    const meta = /** @type {any} */ (req);
 
     const { submission, replayed } = await this.submissionService.submit({
       studentId: user.id,
       labId: req.params.labId,
       idempotencyKey,
       ...body,
+      requestId: meta.id ?? null,
+      traceparent: meta.traceparent ?? null,
+      traceId: meta.traceId ?? null,
+      parentSpanId: meta.spanId ?? null,
     });
 
     const { id, labId, studentId, language, status, createdAt } = submission;
+    res.locals.submissionId = id;
     res.status(202).location(`/submissions/${id}`);
     if (replayed) res.set('Idempotent-Replayed', 'true');
     res.json({ id, labId, studentId, language, status, createdAt });

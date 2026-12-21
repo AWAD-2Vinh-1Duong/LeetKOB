@@ -5,7 +5,7 @@ export const TOKEN_TTL_SECONDS = 3600;
 
 /**
  * HS256 bearer token with `sub`, `role` and `exp`.
- * @param {{ sub: string, role: 'admin' | 'ta' | 'student' }} claims
+ * @param {{ sub: string, role: 'admin' | 'ta' | 'student' | 'observer' }} claims
  * @param {{ secret: string, now: Date }} opts
  * @returns {Promise<string>}
  */
@@ -18,9 +18,9 @@ export function signToken({ sub, role }, { secret, now }) {
     .sign(new TextEncoder().encode(secret));
 }
 
-const ROLES = new Set(['admin', 'ta', 'student']);
+const ROLES = new Set(['admin', 'ta', 'student', 'observer']);
 
-/** @typedef {{ id: string, role: 'admin' | 'ta' | 'student' }} AuthUser */
+/** @typedef {{ id: string, role: 'admin' | 'ta' | 'student' | 'observer' }} AuthUser */
 
 /**
  * Verifies a bearer token and returns the caller.

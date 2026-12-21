@@ -3,7 +3,9 @@ import { createContainer } from './container.js';
 import { createAuthRouter } from './modules/auth/controller/auth.routes.js';
 import { createLabsRouter } from './modules/labs/controller/labs.routes.js';
 import { createSubmissionsRouter } from './modules/submissions/controller/submissions.routes.js';
+import { createObservabilityRouter } from './modules/observability/controller/observability.routes.js';
 import { createRequestContext } from './middlewares/request-context.middleware.js';
+import { createRequestLogging } from './middlewares/request-logging.middleware.js';
 import { createErrorHandler } from './middlewares/error-handler.middleware.js';
 
 /**
@@ -12,11 +14,13 @@ import { createErrorHandler } from './middlewares/error-handler.middleware.js';
  * @param {Parameters<typeof createContainer>[0]} deps
  */
 export function createApp(deps) {
-  const { logger, requireAuth, controllers } = createContainer(deps);
+  const { logger, requireAuth, controllers, observability } =
+    createContainer(deps);
 
   const app = express();
   app.disable('x-powered-by');
-  app.use(createRequestContext({ logger }));
+  app.use(createRequestContext({ logger, now: deps.now }));
+  app.use(createRequestLogging({ observability, now: deps.now }));
 
   if (controllers.auth) {
     app.use('/auth', createAuthRouter({ controller: controllers.auth }));
@@ -28,6 +32,13 @@ export function createApp(deps) {
   app.use(
     createSubmissionsRouter({
       controller: controllers.submissions,
+      requireAuth,
+    }),
+  );
+  app.use(
+    '/observability',
+    createObservabilityRouter({
+      controller: controllers.observability,
       requireAuth,
     }),
   );

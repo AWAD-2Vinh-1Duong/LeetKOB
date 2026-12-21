@@ -10,7 +10,7 @@
  *   tests?: Array<{ input: string, expectedOutput: string }>,
  *   constraints?: LabConstraint[],
  * }} Lab
- * @typedef {{ id: string, role: 'admin' | 'ta' | 'student' }} Viewer
+ * @typedef {{ id: string, role: 'admin' | 'ta' | 'student' | 'observer' }} Viewer
  * @typedef {{
  *   findForStudent(labId: string, studentId: string): Promise<Lab | undefined>,
  *   findForUser(labId: string, viewer: Viewer): Promise<Lab | undefined>,

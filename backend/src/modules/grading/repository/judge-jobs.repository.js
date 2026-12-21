@@ -14,6 +14,8 @@
  *   lockedBy: string | null,
  *   createdAt: string,
  *   updatedAt: string,
+ *   requestId: string | null,
+ *   traceparent: string | null,
  * }} JudgeJob
  * @typedef {{
  *   constraintId: string,
@@ -62,7 +64,8 @@
  *   student: { id: string, email?: string },
  * }} JobSubmissionContext
  * @typedef {{
- *   enqueue(submissionId: string, now?: Date): Promise<{ job: JudgeJob, created: boolean }>,
+ *   enqueue(submissionId: string, now?: Date, context?: { requestId?: string | null, traceparent?: string | null }): Promise<{ job: JudgeJob, created: boolean }>,
+ *   queueStats(now?: Date): Promise<{ depth: number, oldestAgeSeconds: number }>,
  *   claimNext(workerId: string, now?: Date): Promise<JudgeJob | null>,
  *   getSubmissionContext(submissionId: string): Promise<JobSubmissionContext | null>,
  *   completeJob(jobId: string, submissionId: string, verdicts: VerdictInput[], now?: Date): Promise<void>,

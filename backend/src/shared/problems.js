@@ -14,6 +14,10 @@ export const PROBLEMS = /** @type {const} */ ({
   'invalid-credentials': { status: 401, title: 'Email or password is wrong' },
   'forbidden-role': { status: 403, title: 'Only students may submit' },
   'staff-only': { status: 403, title: 'Only staff may do this' },
+  'observer-only': {
+    status: 403,
+    title: 'Only observers may read observability',
+  },
   'lab-not-found': { status: 404, title: 'Lab not found' },
   'class-not-found': { status: 404, title: 'Class not found' },
   'submission-not-found': { status: 404, title: 'Submission not found' },

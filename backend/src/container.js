@@ -11,6 +11,10 @@ import { SubmissionService } from './modules/submissions/service/submissions.ser
 import { PostgresSubmissionRepository } from './modules/submissions/repository/submissions.repository.postgres.js';
 import { PostgresJudgeJobsRepository } from './modules/grading/repository/judge-jobs.repository.postgres.js';
 import { JudgeWorkerService } from './modules/grading/service/judge-worker.service.js';
+import { ObservabilityController } from './modules/observability/controller/observability.controller.js';
+import { ObservabilityService } from './modules/observability/service/observability.service.js';
+import { PostgresObservabilityRepository } from './modules/observability/repository/observability.repository.postgres.js';
+import { InMemoryObservabilityRepository } from './modules/observability/repository/observability.repository.memory.js';
 
 /**
  * The composition root: the only file that decides which implementation backs
@@ -29,6 +33,9 @@ import { JudgeWorkerService } from './modules/grading/service/judge-worker.servi
  *   submissionRepository?: import('./modules/submissions/repository/submissions.repository.js').SubmissionRepository,
  *   userRepository?: import('./modules/auth/repository/users.repository.js').UserRepository,
  *   judgeJobsRepository?: import('./modules/grading/repository/judge-jobs.repository.js').JudgeJobsRepository,
+ *   observabilityRepository?: import('./modules/observability/repository/observability.repository.js').ObservabilityRepository,
+ *   sloThresholdSeconds?: number,
+ *   costCapPerLabUsd?: number | null,
  * }} deps
  */
 export function createContainer({
@@ -40,6 +47,11 @@ export function createContainer({
   submissionRepository = pool && new PostgresSubmissionRepository({ pool }),
   userRepository = pool && new PostgresUserRepository({ pool }),
   judgeJobsRepository = pool && new PostgresJudgeJobsRepository({ pool }),
+  observabilityRepository = pool
+    ? new PostgresObservabilityRepository({ pool })
+    : new InMemoryObservabilityRepository(),
+  sloThresholdSeconds = 60,
+  costCapPerLabUsd = null,
 }) {
   if (!labRepository || !submissionRepository) {
     throw new Error(
@@ -47,8 +59,18 @@ export function createContainer({
     );
   }
 
+  const observability = new ObservabilityService({
+    repository: observabilityRepository,
+    judgeJobsRepository,
+    logger,
+    now,
+    sloThresholdSeconds,
+    costCapPerLabUsd,
+  });
+
   return {
     logger,
+    observability,
     requireAuth: createRequireAuth({ secret: jwtSecret, now }),
     controllers: {
       // Without a user repository there is no login route (some tests build the app without one).
@@ -69,8 +91,12 @@ export function createContainer({
           labRepository,
           submissionRepository,
           judgeJobsRepository,
+          observability,
           now,
         }),
+      }),
+      observability: new ObservabilityController({
+        observabilityService: observability,
       }),
     },
   };
@@ -89,6 +115,8 @@ export function createContainer({
  *   costCapUsd?: number | null,
  *   logger?: import('pino').Logger,
  *   now?: () => Date,
+ *   observabilityRepository?: import('./modules/observability/repository/observability.repository.js').ObservabilityRepository,
+ *   sloThresholdSeconds?: number,
  * }} deps
  */
 export function createWorkerContainer({
@@ -102,10 +130,22 @@ export function createWorkerContainer({
   costCapUsd = null,
   logger = pino({ level: process.env.LOG_LEVEL || 'silent' }),
   now = () => new Date(),
+  observabilityRepository = pool
+    ? new PostgresObservabilityRepository({ pool })
+    : new InMemoryObservabilityRepository(),
+  sloThresholdSeconds = 60,
 }) {
   if (!judgeJobsRepository) {
     throw new Error('judgeJobsRepository or pool must be provided');
   }
+  const observability = new ObservabilityService({
+    repository: observabilityRepository,
+    judgeJobsRepository,
+    logger,
+    now,
+    sloThresholdSeconds,
+    costCapPerLabUsd: costCapUsd,
+  });
   const worker = new JudgeWorkerService({
     judgeJobsRepository,
     judge,
@@ -116,6 +156,7 @@ export function createWorkerContainer({
     costCapUsd,
     logger,
     now,
+    observability,
   });
-  return { worker, judgeJobsRepository, logger };
+  return { worker, judgeJobsRepository, logger, observability };
 }
