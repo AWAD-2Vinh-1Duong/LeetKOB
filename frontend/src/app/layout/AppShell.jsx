@@ -6,7 +6,12 @@ import { isStaff } from '@/features/auth/lib/session.js';
 import { Wordmark } from '@/shared/components/Wordmark.jsx';
 import { Button } from '@/shared/ui/button.jsx';
 
-const ROLE_LABEL = { admin: 'Admin', ta: 'TA', student: 'Student' };
+const ROLE_LABEL = {
+  admin: 'Admin',
+  ta: 'TA',
+  student: 'Student',
+  observer: 'Observer',
+};
 
 /** @param {{ isActive: boolean }} state */
 const navClass = ({ isActive }) =>
@@ -44,6 +49,12 @@ export function AppShell() {
                 New lab
               </NavLink>
             )}
+            {session &&
+              (session.role === 'observer' || session.role === 'admin') && (
+                <NavLink to="/observability" className={navClass}>
+                  Observability
+                </NavLink>
+              )}
           </nav>
         </div>
         {session && (
