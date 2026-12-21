@@ -1,6 +1,6 @@
 /**
  * The real model behind ConstraintJudge: any OpenAI-compatible chat endpoint. The team points
- * it at 9router (`LLM_BASE_URL`), which routes to Gemini. The key only travels in the
+ * it at 9router (`LLM_BASE_URL`), which routes to the model named by `LLM_MODEL`. The key only travels in the
  * Authorization header; it is never put in a URL, an error message or a call record.
  * @typedef {{ inputUsdPerMTok?: number, outputUsdPerMTok?: number }} Prices
  */

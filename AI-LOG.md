@@ -2,6 +2,14 @@
 
 Khi ghi AI Log thì phải ghi ở trên cùng.
 
+## 2026-12-19 — PA#5: 9router trên VPS mới và đổi model sang DeepSeek V4.1 Flash (Thế Vinh)
+
+Tool: Claude Code
+Asked for: Sửa lỗi `API key required for remote API access` của 9router trên VPS mới (172.198.70.170), rồi khi Gemini bị 403 thì chọn một model OpenCode Go và cấu hình lại, cập nhật tài liệu cho khớp.
+Kept: Chẩn đoán chỉ đọc qua SSH: service `9router` của compose chạy trên volume mới, backup 02/12 trong `~/.9router` chưa được nạp; người dùng tự khôi phục backup vào `leetkob_9router-data`, `/v1/models` trả 200. Mọi model `ag/` bị Google trả 403 trên VPS, trên laptop, với 9router 0.5.123 và 0.6.3 chạy tạm (đã xoá), nên lỗi nằm ở tài khoản Google. Thử 5 model `ocg/` với một câu hỏi JSON; chọn `ocg/deepseek-v4.1-flash` (200, JSON đúng, ~3,5 s). Cập nhật `AGENTS.md`, `.env.example`, `README.md` (model, spending cap, chi phí một lab với giá Zen 0,12/0,48 USD mỗi 1M token); `recordLlmCall` ghi `provider = '9router'` thay cho `'gemini'` cố định. `npm run check` xanh: 270 test backend và 32 test frontend.
+Changed:
+Rejected:
+
 ## 2026-12-09 — PA#4: Red-Team và đồng bộ tài liệu nộp bài (T15–T18, Dương)
 
 ### Red-team ([báo cáo chính thức](docs/red-team/23120255-23120262-23120264.md))

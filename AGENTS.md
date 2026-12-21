@@ -13,7 +13,7 @@ Read this before touching the LeeTKOB grading harness. Tool-specific files (`CLA
 - `zod` validation, JWT with `jose`, passwords hashed with `scrypt` from `node:crypto`.
 - Tests: `node:test` + `supertest`. Lint/format: ESLint 10 flat config + Prettier 3.
 - PostgreSQL 16 via `pg` and plain SQL, migrations with `node-pg-migrate`; job queue in a table claimed with `FOR UPDATE SKIP LOCKED`; `pino` logging with request IDs.
-- Sandbox: own Docker runner meeting section 4. LLM: `ConstraintJudge` adapter, Gemini 3.8 Flash (`ag/gemini-3.8-flash-tiered`; 9router 0.5.123 renamed `ag/gemini-3.8-flash`, which now answers 404) through a 9router OpenAI-compatible endpoint (`LLM_BASE_URL`), model set by `LLM_MODEL`.
+- Sandbox: own Docker runner meeting section 4. LLM: `ConstraintJudge` adapter, DeepSeek V4.1 Flash (`ocg/deepseek-v4.1-flash`, the OpenCode Go provider in 9router; the Google account behind `ag/` Gemini 3.8 Flash answers 403 since 2026-12-19) through a 9router OpenAI-compatible endpoint (`LLM_BASE_URL`), model set by `LLM_MODEL`.
 
 ## 2. Commands
 
