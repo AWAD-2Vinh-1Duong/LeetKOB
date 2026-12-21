@@ -538,6 +538,39 @@ describe('SLO alert and log redaction', () => {
     );
   });
 
+  test('the worker fires the SLO alert from judge p95 alone when queue is empty', async () => {
+    const fx = buildFixture({ sloThresholdSeconds: 3 });
+    const student = await token('s1', 'student', fx.now());
+    const observer = await token('observer-1', 'observer', fx.now());
+    const res = await request(fx.app)
+      .post('/labs/lab-obs/submissions')
+      .set('Authorization', `Bearer ${student}`)
+      .set('Idempotency-Key', 'p95-alert-1')
+      .send({ language: 'cpp', source: SOURCE });
+    assert.equal(res.status, 202);
+    fx.nowRef.value = new Date(fx.now().getTime() + 500);
+    assert.equal((await fx.worker.runOnce())?.outcome, 'completed');
+
+    const overviewRes = await request(fx.app)
+      .get('/observability/overview')
+      .set('Authorization', `Bearer ${observer}`);
+    assert.equal(overviewRes.status, 200);
+    const overview = overviewRes.body;
+    assert.equal(overview.queue.depth, 0);
+    assert.equal(overview.queue.oldestAgeSeconds, 0);
+    assert.equal(overview.alert.breached, true);
+    assert.equal(overview.alert.history.length, 1);
+    assert.equal(overview.alert.history[0].threshold, 3);
+    assert.equal(overview.alert.history[0].value, 3.7);
+    assert.equal(overview.alert.lastFiredAt, overview.alert.history[0].firedAt);
+    const alertLogs = fx.observabilityRepository.logs.filter(
+      (log) => log.event === 'alert.fired',
+    );
+    assert.equal(alertLogs.length, 1);
+    assert.equal(alertLogs[0].time, overview.alert.history[0].firedAt);
+    assert.equal(alertLogs[0].fields.p95Seconds, 3.7);
+  });
+
   test('getTrace picks the latest trace when a submission has spans from two attempts', async () => {
     const repository = new InMemoryObservabilityRepository();
     const service = new ObservabilityService({ repository, now: () => NOW });
