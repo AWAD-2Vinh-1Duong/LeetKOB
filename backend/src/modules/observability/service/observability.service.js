@@ -194,7 +194,8 @@ export class ObservabilityService {
         spans: [],
       };
     }
-    const traceId = all[0].traceId;
+    // A pre-migration retry can have more than one trace; show the latest attempt.
+    const traceId = all[all.length - 1].traceId;
     const spans = all
       .filter((span) => span.traceId === traceId)
       .sort(

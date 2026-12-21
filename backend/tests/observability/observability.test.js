@@ -421,6 +421,34 @@ describe('observability API contract', () => {
     );
   });
 
+  test('a caller x-request-id longer than 255 chars is clamped instead of breaking enqueue', async () => {
+    const fx = buildFixture();
+    const student = await token('s1', 'student', fx.now());
+    const observer = await token('observer-1', 'observer', fx.now());
+    const longId = 'r'.repeat(300);
+    const res = await request(fx.app)
+      .post('/labs/lab-obs/submissions')
+      .set('Authorization', `Bearer ${student}`)
+      .set('Idempotency-Key', 'long-req-id-1')
+      .set('x-request-id', longId)
+      .send({ language: 'cpp', source: SOURCE });
+    assert.equal(res.status, 202);
+    assert.equal(res.headers['x-request-id'].length, 255);
+    const jobs = await fx.judgeJobsRepository.findJobsBySubmission(res.body.id);
+    assert.equal(jobs[0].requestId?.length, 255);
+    const logs = await request(fx.app)
+      .get('/observability/logs')
+      .query({ requestId: 'r'.repeat(255) })
+      .set('Authorization', `Bearer ${observer}`);
+    assert.equal(logs.status, 200);
+    assert.ok(logs.body.items.length >= 1);
+    assert.ok(
+      logs.body.items.every(
+        (/** @type {any} */ item) => item.requestId === 'r'.repeat(255),
+      ),
+    );
+  });
+
   test('invalid query values return 400 validation-error', async () => {
     const fx = buildFixture();
     const observer = await token('observer-1', 'observer', fx.now());
@@ -508,6 +536,40 @@ describe('SLO alert and log redaction', () => {
         (/** @type {any} */ item) => item.event === 'alert.fired',
       ),
     );
+  });
+
+  test('getTrace picks the latest trace when a submission has spans from two attempts', async () => {
+    const repository = new InMemoryObservabilityRepository();
+    const service = new ObservabilityService({ repository, now: () => NOW });
+    await service.recordSpan({
+      id: 'old-span',
+      traceId: 'a'.repeat(32),
+      name: 'http.request',
+      service: 'api',
+      submissionId: 'sub',
+      startedAt: '2026-12-22T09:00:00.000Z',
+      endedAt: '2026-12-22T09:00:00.100Z',
+      durationMs: 100,
+      attributes: {},
+    });
+    await service.recordSpan({
+      id: 'new-span',
+      traceId: 'b'.repeat(32),
+      name: 'http.request',
+      service: 'api',
+      submissionId: 'sub',
+      startedAt: '2026-12-22T10:00:00.000Z',
+      endedAt: '2026-12-22T10:00:00.200Z',
+      durationMs: 200,
+      attributes: {},
+    });
+    const trace = await service.getTrace('sub');
+    assert.equal(trace.traceId, 'b'.repeat(32));
+    assert.deepEqual(
+      trace.spans.map((span) => span.id),
+      ['new-span'],
+    );
+    assert.equal(trace.durationMs, 200);
   });
 
   test('recordLog drops forbidden fields and redacts email-shaped values before storage', async () => {

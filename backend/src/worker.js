@@ -42,7 +42,7 @@ const { worker } = createWorkerContainer({
   logger,
   pollIntervalMs,
   costCapUsd: costCap > 0 ? costCap : null,
-  sloThresholdSeconds: Number(process.env.OBS_SLO_THRESHOLD_SECONDS || 60),
+  sloThresholdSeconds: config.obsSloThresholdSeconds,
 });
 
 worker.start();

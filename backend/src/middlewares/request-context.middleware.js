@@ -11,7 +11,8 @@ import { createRequestTrace } from '../shared/trace.js';
 export function createRequestContext({ logger, now = () => new Date() }) {
   return (req, res, next) => {
     const rawId = req.headers['x-request-id'] || randomUUID();
-    const reqId = Array.isArray(rawId) ? rawId[0] : rawId;
+    // request_id columns are VARCHAR(255); clamp caller-supplied ids before storing/echoing.
+    const reqId = String(Array.isArray(rawId) ? rawId[0] : rawId).slice(0, 255);
     const rawTraceparent = req.headers.traceparent;
     const trace = createRequestTrace(
       Array.isArray(rawTraceparent) ? rawTraceparent[0] : rawTraceparent,

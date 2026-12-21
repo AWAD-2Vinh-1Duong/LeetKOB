@@ -11,7 +11,7 @@ const app = createApp({
   jwtSecret: config.jwtSecret,
   pool,
   logger,
-  sloThresholdSeconds: Number(process.env.OBS_SLO_THRESHOLD_SECONDS || 60),
+  sloThresholdSeconds: config.obsSloThresholdSeconds,
   costCapPerLabUsd: costCap > 0 ? costCap : null,
 });
 

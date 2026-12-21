@@ -118,3 +118,16 @@ appeals/`, `GET /submissions/:id/events`) — Quang Vinh.
   viết; chi phí 1 lab thực chờ đo sau T14).
 - Checklist: tick T02, T10, T11, T15; T12 ghi chú code xong chờ T14 để alert firing;
   T16 để mở.
+
+## Rà soát lại code (22/12)
+
+- `OBS_SLO_THRESHOLD_SECONDS` được đưa vào `loadConfig`, mặc định 60, chặn giá trị
+  không phải số dương (tránh NaN làm alert không bao giờ firing) + test trong
+  `backend/tests/config.test.js`; `.env.example` để trống theo convention.
+- `x-request-id` dài hơn 255 ký tự được cắt còn 255 ở `request-context` để không làm
+  lỗi `INSERT judge_jobs.request_id` (trước đó có thể 500 và kẹt submission) + test.
+- `getTrace` chọn trace mới nhất khi submission có nhiều trace (retry trước migration)
+  - test; contract ghi rõ `startedAt: null` cho trace rỗng.
+- Ghi nhận giới hạn: cooldown alert kiểm tra `lastAlertByRule` rồi mới insert, nếu chạy
+  nhiều worker replica có thể firing trùng trong cùng thời điểm (hiện deployment 1
+  worker); chưa xử lý.

@@ -121,8 +121,9 @@ Span names crossing the queue:
 - `judge.save` (worker): verdicts persisted, with `attributes`: `verdicts`, `unsure`,
   `passed`, `violations`.
 
-When the submission has no spans the response is `200` with `traceId: null`, empty `spans`
-and `durationMs: 0`.
+When the submission has no spans the response is `200` with `traceId: null`,
+`startedAt: null`, empty `spans` and `durationMs: 0`. If a submission has spans from
+more than one trace (a pre-migration retry), the latest trace is returned.
 
 ## Dashboard, SLO and alert
 
