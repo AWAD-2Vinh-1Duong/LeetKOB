@@ -30,6 +30,10 @@ services:
       context: .
       dockerfile: backend/Dockerfile.app
       target: api
+      args:
+        APP_COMMIT_SHA: ${APP_COMMIT_SHA:-dev}
+        APP_VERSION: ${APP_VERSION:-}
+        APP_TAG: ${APP_TAG:-}
     restart: 'no'
     logging: *default-logging
     env_file:
@@ -48,6 +52,10 @@ services:
       context: .
       dockerfile: backend/Dockerfile.app
       target: api
+      args:
+        APP_COMMIT_SHA: ${APP_COMMIT_SHA:-dev}
+        APP_VERSION: ${APP_VERSION:-}
+        APP_TAG: ${APP_TAG:-}
     restart: unless-stopped
     logging: *default-logging
     env_file:
@@ -55,6 +63,9 @@ services:
         required: false
     environment:
       NODE_ENV: production
+      APP_COMMIT_SHA: ${APP_COMMIT_SHA:-dev}
+      APP_VERSION: ${APP_VERSION:-}
+      APP_TAG: ${APP_TAG:-}
       PORT: 3000
       DATABASE_URL: postgresql://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgres}@postgres:5432/${POSTGRES_DB:-leetkob}
     ports:
@@ -70,6 +81,10 @@ services:
       context: .
       dockerfile: backend/Dockerfile.app
       target: worker
+      args:
+        APP_COMMIT_SHA: ${APP_COMMIT_SHA:-dev}
+        APP_VERSION: ${APP_VERSION:-}
+        APP_TAG: ${APP_TAG:-}
     restart: unless-stopped
     logging: *default-logging
     env_file:
@@ -77,6 +92,9 @@ services:
         required: false
     environment:
       NODE_ENV: production
+      APP_COMMIT_SHA: ${APP_COMMIT_SHA:-dev}
+      APP_VERSION: ${APP_VERSION:-}
+      APP_TAG: ${APP_TAG:-}
       DATABASE_URL: postgresql://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgres}@postgres:5432/${POSTGRES_DB:-leetkob}
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
@@ -91,6 +109,10 @@ services:
     build:
       context: .
       dockerfile: frontend/Dockerfile
+      args:
+        APP_COMMIT_SHA: ${APP_COMMIT_SHA:-dev}
+        APP_VERSION: ${APP_VERSION:-}
+        APP_TAG: ${APP_TAG:-}
     restart: unless-stopped
     logging: *default-logging
     environment:

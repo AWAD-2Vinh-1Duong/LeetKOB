@@ -9,6 +9,10 @@ COPY backend/package.json backend/
 COPY frontend/package.json frontend/
 RUN npm ci --ignore-scripts -w frontend
 COPY frontend/ frontend/
+ARG APP_COMMIT_SHA=dev
+ARG APP_VERSION
+ARG APP_TAG
+ENV VITE_APP_COMMIT_SHA=${APP_COMMIT_SHA}
 RUN npm run build -w frontend
 
 FROM caddy:2-alpine

@@ -1,8 +1,23 @@
+import { readFileSync } from 'node:fs';
+
+const packageVersion = /** @type {{ version?: string }} */ (
+  JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'))
+).version;
+
+/** @param {Record<string, string | undefined>} env */
+export function loadVersion(env) {
+  return {
+    commit: env.APP_COMMIT_SHA?.trim() || 'dev',
+    version: env.APP_VERSION?.trim() || packageVersion || '0.0.0',
+    tag: env.APP_TAG?.trim() || '',
+  };
+}
+
 /**
  * Reads the settings the server needs from the environment, once, at start-up.
  * Everything else receives its settings through the container, never from `process.env`.
  * @param {Record<string, string | undefined>} env
- * @returns {{ jwtSecret: string, databaseUrl: string, port: number, logLevel: string, obsSloThresholdSeconds: number }}
+ * @returns {{ jwtSecret: string, databaseUrl: string, port: number, logLevel: string, obsSloThresholdSeconds: number, versionInfo: { commit: string, version: string, tag: string } }}
  */
 export function loadConfig(env) {
   const jwtSecret = env.JWT_SECRET;
@@ -24,6 +39,7 @@ export function loadConfig(env) {
     throw new Error('OBS_SLO_THRESHOLD_SECONDS must be a positive number.');
   }
   return {
+    versionInfo: loadVersion(env),
     jwtSecret,
     databaseUrl,
     port,
