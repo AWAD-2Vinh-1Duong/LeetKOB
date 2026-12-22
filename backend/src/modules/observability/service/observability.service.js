@@ -194,8 +194,12 @@ export class ObservabilityService {
         spans: [],
       };
     }
-    // A pre-migration retry can have more than one trace; show the latest attempt.
-    const traceId = all[all.length - 1].traceId;
+    // A pre-migration retry can have more than one judging trace; show the latest. Later
+    // requests about the submission (an appeal, a correction) have traces of their own.
+    const judging = all.filter((span) => span.service === 'worker');
+    const traceId = /** @type {typeof all[number]} */ (
+      judging.at(-1) ?? all.at(-1)
+    ).traceId;
     const spans = all
       .filter((span) => span.traceId === traceId)
       .sort(

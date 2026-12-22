@@ -1,11 +1,14 @@
-import { useMutation } from '@tanstack/react-query';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Send } from 'lucide-react';
 import { useRef, useState } from 'react';
+import { Link } from 'react-router';
 import { useApi } from '@/features/auth/context/session-context.js';
+import { resultsQueryKey } from '@/features/appeals/api/appeals.api.js';
 import { publishSummary } from '@/features/review-queue/lib/review-state.js';
 import { newIdempotencyKey } from '@/shared/api/client.js';
 import { ProblemNotice } from '@/shared/components/Notice.jsx';
-import { formatDateTime } from '@/shared/lib/time.js';
+import { useNow } from '@/shared/hooks/use-now.js';
+import { describeDeadline, formatDateTime } from '@/shared/lib/time.js';
 import {
   AlertDialog,
   AlertDialogClose,
@@ -21,12 +24,15 @@ import { publishLab } from '../api/publish.api.js';
  * verdict is decided, then shows the totals and asks once more.
  * @param {{
  *   labId: string,
+ *   publishedAt?: string,
+ *   deadline?: string,
  *   items: import('@/features/review-queue/api/review-queue.api.js').ReviewItem[],
  *   ready: boolean,
  * }} props
  */
-export function PublishButton({ labId, items, ready }) {
+export function PublishButton({ labId, items, ready, publishedAt, deadline }) {
   const api = useApi();
+  const queryClient = useQueryClient();
   const [open, setOpen] = useState(false);
   const key = useRef(/** @type {string | null} */ (null));
   const mutation = useMutation({
@@ -37,30 +43,42 @@ export function PublishButton({ labId, items, ready }) {
     onSuccess: () => {
       key.current = null;
       setOpen(false);
+      queryClient.invalidateQueries({ queryKey: resultsQueryKey(labId) });
     },
   });
   const summary = publishSummary(items);
+  const now = useNow();
+  const doneAt = publishedAt ?? mutation.data?.publishedAt;
+
+  if (doneAt) {
+    return (
+      <p role="status" className="text-sm">
+        <span className="font-semibold">Published</span>{' '}
+        <span className="text-ink-soft">{formatDateTime(doneAt)}</span>
+        {' · '}
+        <Link
+          to={`/labs/${encodeURIComponent(labId)}/results`}
+          className="font-semibold text-grape hover:underline"
+        >
+          Marks and appeals
+        </Link>
+      </p>
+    );
+  }
+  const closes = deadline ? describeDeadline(deadline, now) : null;
+  const waiting = closes?.open
+    ? `${closes.text}. Publish after that`
+    : ready
+      ? null
+      : 'Decide every verdict to publish';
 
   return (
     <div className="flex items-center gap-3">
-      {mutation.isSuccess ? (
-        <p role="status" className="text-sm">
-          <span className="font-semibold">Published</span>{' '}
-          <span className="text-ink-soft">
-            {formatDateTime(mutation.data.publishedAt)}
-          </span>
-        </p>
-      ) : (
-        !ready && (
-          <p className="hidden text-sm text-ink-soft sm:block">
-            Decide every verdict to publish
-          </p>
-        )
-      )}
+      {waiting && <p className="text-sm text-ink-soft">{waiting}</p>}
       <AlertDialog open={open} onOpenChange={setOpen}>
-        <Button disabled={!ready} onClick={() => setOpen(true)}>
+        <Button disabled={waiting !== null} onClick={() => setOpen(true)}>
           <Send aria-hidden="true" />
-          {mutation.isSuccess ? 'Publish again' : 'Publish marks'}
+          Publish marks
         </Button>
         <AlertDialogContent>
           <AlertDialogTitle>Publish marks for this lab?</AlertDialogTitle>
@@ -74,8 +92,9 @@ export function PublishButton({ labId, items, ready }) {
               <Stat label="marks deducted" value={summary.deduction} />
             </dl>
             <p>
-              Students see their deductions as soon as you publish. Changing a
-              mark after that means a new publication.
+              Students see their marks as soon as you publish. You cannot undo
+              it; after that, a mark changes through an appeal or a correction
+              with a reason.
             </p>
           </AlertDialogDescription>
           {mutation.isError && <ProblemNotice error={mutation.error} />}

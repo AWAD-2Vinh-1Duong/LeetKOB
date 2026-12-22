@@ -30,6 +30,17 @@ export function createSubmissionsRouter({ controller, requireAuth }) {
     requireIdempotencyKey,
     controller.create,
   );
+  router.get(
+    '/labs/:labId/submissions/mine',
+    requireAuth,
+    requireRole({
+      roles: ['student'],
+      slug: 'student-only',
+      detail: (role) => `Role "${role}" has no submissions.`,
+    }),
+    controller.listMine,
+  );
   router.get('/submissions/:id', requireAuth, controller.get);
+  router.get('/submissions/:id/events', requireAuth, controller.events);
   return router;
 }

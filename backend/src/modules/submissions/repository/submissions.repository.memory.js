@@ -26,6 +26,22 @@ export class InMemorySubmissionRepository {
   }
 
   /**
+   * @param {string} labId
+   * @param {string} [studentId]
+   * @returns {Promise<Submission[]>}
+   */
+  async listByLab(labId, studentId) {
+    return [...this.byKey.values()]
+      .filter(
+        (s) => s.labId === labId && (!studentId || s.studentId === studentId),
+      )
+      .sort(
+        (a, b) =>
+          a.createdAt.localeCompare(b.createdAt) || a.id.localeCompare(b.id),
+      );
+  }
+
+  /**
    * Inserts unless the idempotency scope is taken; returns whichever row holds it.
    * @param {Submission} submission
    * @returns {Promise<{ submission: Submission, created: boolean }>}

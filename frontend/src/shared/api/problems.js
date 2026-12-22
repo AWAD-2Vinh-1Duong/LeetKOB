@@ -17,6 +17,18 @@ const MESSAGES = {
   'payload-too-large': 'The code is too large (limit 64 KiB).',
   'review-pending':
     'Some verdicts still need a decision. Review them before publishing.',
+  'judging-pending':
+    'Some submissions are still being judged. Try again in a moment.',
+  'lab-published':
+    'This lab is published. Correct the mark or decide an appeal instead.',
+  'lab-not-published': 'Appeals open once your TA publishes the marks.',
+  'appeal-window-closed': 'The 7 days to appeal have passed.',
+  'not-a-deduction': 'Only a deduction on this submission can be appealed.',
+  'appeal-exists': 'You already appealed this deduction. It can be done once.',
+  'appeal-decided': 'Someone already decided this appeal. Reload to see it.',
+  'appeal-not-found': 'This appeal does not exist in this lab.',
+  'mark-unchanged': 'The mark already has this value.',
+  'student-only': 'Only students can do this.',
   'evidence-not-in-source': 'An evidence line is blank or outside the code.',
   'invalid-cursor': 'The list changed. Reload it to continue.',
 };

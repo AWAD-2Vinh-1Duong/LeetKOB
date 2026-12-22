@@ -78,7 +78,10 @@ export class LabsController {
 
   /** @type {import('express').RequestHandler<{labId:string}>} */
   requirePublishAccess = async (req, res, next) => {
-    await this.labService.getReviewable(res.locals.user, req.params.labId);
+    res.locals.lab = await this.labService.getReviewable(
+      res.locals.user,
+      req.params.labId,
+    );
     next();
   };
 
@@ -86,7 +89,7 @@ export class LabsController {
   publish = async (req, res) => {
     const labId = req.params.labId;
     const { publishedAt, replayed } = await this.labService.publish(
-      labId,
+      res.locals.lab,
       res.locals.idempotencyKey,
     );
     if (replayed) res.set('Idempotent-Replayed', 'true');

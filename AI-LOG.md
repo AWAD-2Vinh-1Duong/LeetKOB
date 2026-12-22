@@ -2,6 +2,14 @@
 
 Khi ghi AI Log thì phải ghi ở trên cùng.
 
+## 2026-12-22 — PA#5: Appeals, sửa điểm sau Publish và SSE (T06–T09, T20, Quang Vinh)
+
+Tool: Claude Code
+Asked for: Đọc dự án, giải thích phần việc PA5 của Quang Vinh, giải thích và làm lần lượt từng task.
+Kept: Contract `docs/contract/appeals.md`, migration `1796400000000_appeals.sql`, module `backend/src/modules/appeals/`, SSE `GET /submissions/:id/events` (trigger `NOTIFY` + `LISTEN`), giao diện `frontend/src/features/appeals/` và hook `use-live-submission`. Publish kiểm tra hạn nộp và bài đang chấm, mỗi lab một lần. Bài không Accepted được 0 điểm. Sửa lỗi trace đứt ở `judge_jobs` trên PostgreSQL và lỗi `getTrace` chọn nhầm trace. Bộ test `backend/tests/appeals/` chạy trên cả in-memory và PostgreSQL. Đi đủ 6 bước bằng Chrome qua Caddy HTTPS ở local, sandbox Docker thật, model tắt. Chi tiết ở `docs/tasks/PA5/context/context-22-12.md`.
+Changed:
+Rejected:
+
 ## 2026-12-22 — PA#5: In-app observability (T02, T10–T12) và post-mortem (Thế Vinh)
 
 Tool: OpenCode

@@ -1,6 +1,11 @@
 // One HTTP client for every feature. It adds the bearer token and the Idempotency-Key,
 // and turns every non-2xx answer into a ProblemError (RFC 9457, docs/contract/).
 
+import { readEvents } from './event-stream.js';
+
+/** The server pings every 15 s, so a stream silent for this long is dead. */
+const STREAM_IDLE_MS = 45_000;
+
 const PROBLEM_TYPE_PREFIX = 'https://leettkob.dev/problems/';
 
 /**
@@ -71,6 +76,9 @@ async function readProblem(response) {
 /**
  * @typedef {object} ApiClient
  * @property {<T>(method: string, path: string, options?: RequestOptions) => Promise<T>} request
+ * @property {(path: string, options: { signal: AbortSignal, onEvent: (event: import('./event-stream.js').ServerEvent) => void }) => Promise<void>} stream
+ *   reads server-sent events until the server ends the stream, and rejects when nothing
+ *   arrives for 45 s; `EventSource` cannot send the bearer token
  */
 
 /**
@@ -79,6 +87,7 @@ async function readProblem(response) {
  * @param {() => string | null} deps.getToken
  * @param {() => void} [deps.onUnauthenticated] called on any 401 sent with a token
  * @param {typeof fetch} [deps.fetchImpl]
+ * @param {number} [deps.streamIdleMs]
  * @returns {ApiClient}
  */
 export function createApiClient({
@@ -86,8 +95,57 @@ export function createApiClient({
   getToken,
   onUnauthenticated,
   fetchImpl = (...args) => fetch(...args),
+  streamIdleMs = STREAM_IDLE_MS,
 }) {
+  /**
+   * @param {string} url
+   * @param {RequestInit & { headers: Record<string, string> }} init
+   * @returns {Promise<Response>} a 2xx response
+   */
+  async function send(url, init) {
+    const token = getToken();
+    if (token) init.headers.Authorization = `Bearer ${token}`;
+    let response;
+    try {
+      response = await fetchImpl(`${baseUrl}${url}`, init);
+    } catch (err) {
+      if (err instanceof Error && err.name === 'AbortError') throw err;
+      throw new ProblemError({
+        type: 'about:blank',
+        title: 'Network error',
+        status: 0,
+        detail: 'The server could not be reached.',
+      });
+    }
+    if (!response.ok) {
+      const problem = await readProblem(response);
+      if (response.status === 401 && token) onUnauthenticated?.();
+      throw new ProblemError(problem);
+    }
+    return response;
+  }
+
   return {
+    async stream(path, { signal, onEvent }) {
+      const idle = new AbortController();
+      /** @type {ReturnType<typeof setTimeout> | undefined} */
+      let timer;
+      const alive = () => {
+        clearTimeout(timer);
+        timer = setTimeout(() => idle.abort(), streamIdleMs);
+      };
+      alive();
+      try {
+        const response = await send(path, {
+          headers: { Accept: 'text/event-stream' },
+          signal: AbortSignal.any([signal, idle.signal]),
+        });
+        if (response.body) await readEvents(response.body, onEvent, alive);
+      } finally {
+        clearTimeout(timer);
+      }
+    },
+
     async request(method, path, options = {}) {
       const params = new URLSearchParams();
       for (const [key, value] of Object.entries(options.query ?? {})) {
@@ -97,8 +155,6 @@ export function createApiClient({
 
       /** @type {Record<string, string>} */
       const headers = { Accept: 'application/json, application/problem+json' };
-      const token = getToken();
-      if (token) headers.Authorization = `Bearer ${token}`;
       if (options.idempotencyKey) {
         headers['Idempotency-Key'] = options.idempotencyKey;
       }
@@ -106,32 +162,13 @@ export function createApiClient({
         headers['Content-Type'] = 'application/json';
       }
 
-      let response;
-      try {
-        response = await fetchImpl(`${baseUrl}${path}${qs}`, {
-          method,
-          headers,
-          body:
-            options.body === undefined
-              ? undefined
-              : JSON.stringify(options.body),
-          signal: options.signal,
-        });
-      } catch (err) {
-        if (err instanceof Error && err.name === 'AbortError') throw err;
-        throw new ProblemError({
-          type: 'about:blank',
-          title: 'Network error',
-          status: 0,
-          detail: 'The server could not be reached.',
-        });
-      }
-
-      if (!response.ok) {
-        const problem = await readProblem(response);
-        if (response.status === 401 && token) onUnauthenticated?.();
-        throw new ProblemError(problem);
-      }
+      const response = await send(`${path}${qs}`, {
+        method,
+        headers,
+        body:
+          options.body === undefined ? undefined : JSON.stringify(options.body),
+        signal: options.signal,
+      });
       if (response.status === 204) return /** @type {any} */ (undefined);
       return response.json();
     },

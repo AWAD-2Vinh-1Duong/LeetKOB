@@ -1,4 +1,5 @@
 import { createHash, randomUUID } from 'node:crypto';
+import { JOB_LEASE_MS } from './judge-jobs.repository.js';
 
 /** @typedef {import('./judge-jobs.repository.js').JudgeJob} JudgeJob */
 /** @typedef {import('./judge-jobs.repository.js').VerdictInput} VerdictInput */
@@ -72,15 +73,33 @@ export class InMemoryJudgeJobsRepository {
     return { job, created: true };
   }
 
+  /** @param {string} jobId @param {string} workerId @param {Date} [now] */
+  async renewJob(jobId, workerId, now = new Date()) {
+    const job = this.jobs.get(jobId);
+    if (job?.status === 'running' && job.lockedBy === workerId)
+      job.lockedAt = now.toISOString();
+  }
+
   /**
-   * Claims the oldest queued job that has remaining attempts.
+   * Claims the oldest job that is queued, or whose worker died, with attempts left.
    * @param {string} workerId
    * @param {Date} [now]
    * @returns {Promise<JudgeJob | null>}
    */
   async claimNext(workerId, now = new Date()) {
+    const staleBefore = new Date(now.getTime() - JOB_LEASE_MS).toISOString();
+    /** @param {JudgeJob} j */
+    const stale = (j) =>
+      j.status === 'running' && j.lockedAt !== null && j.lockedAt < staleBefore;
+    for (const j of this.jobs.values()) {
+      if (stale(j) && j.attempts >= j.maxAttempts)
+        await this.failJob(j.id, j.submissionId, now);
+    }
     const candidates = [...this.jobs.values()]
-      .filter((j) => j.status === 'queued' && j.attempts < j.maxAttempts)
+      .filter(
+        (j) =>
+          (j.status === 'queued' || stale(j)) && j.attempts < j.maxAttempts,
+      )
       .sort((a, b) => a.createdAt.localeCompare(b.createdAt));
 
     const next = candidates[0];
@@ -160,9 +179,18 @@ export class InMemoryJudgeJobsRepository {
    * @param {string} submissionId
    * @param {VerdictInput[]} verdicts
    * @param {Date} [now]
+   * @param {boolean | null} [accepted]
    */
-  async completeJob(jobId, submissionId, verdicts, now = new Date()) {
+  async completeJob(
+    jobId,
+    submissionId,
+    verdicts,
+    now = new Date(),
+    accepted = null,
+  ) {
     const iso = now.toISOString();
+    const job = this.jobs.get(jobId);
+    if (!job || job.status === 'completed' || job.status === 'failed') return;
     for (const v of verdicts) {
       const id = deterministicVerdictId(submissionId, v.constraintId);
       if (!this.verdicts.has(id)) {
@@ -182,17 +210,17 @@ export class InMemoryJudgeJobsRepository {
       }
     }
 
-    const job = this.jobs.get(jobId);
-    if (job) {
-      job.status = 'completed';
-      job.lockedAt = null;
-      job.lockedBy = null;
-      job.updatedAt = iso;
-    }
+    job.status = 'completed';
+    job.lockedAt = null;
+    job.lockedBy = null;
+    job.updatedAt = iso;
 
     if (this.submissionRepository) {
       const sub = await this.submissionRepository.findById(submissionId);
-      if (sub) sub.status = 'judged';
+      if (sub) {
+        sub.status = 'judged';
+        sub.accepted = accepted;
+      }
     }
   }
 
@@ -205,7 +233,7 @@ export class InMemoryJudgeJobsRepository {
    */
   async failJob(jobId, submissionId, now = new Date()) {
     const job = this.jobs.get(jobId);
-    if (!job) return null;
+    if (job?.status !== 'running') return null;
     const iso = now.toISOString();
     const retryable = job.attempts < job.maxAttempts;
     job.status = retryable ? 'queued' : 'failed';
@@ -309,27 +337,30 @@ export class InMemoryJudgeJobsRepository {
     return rows.find((r) => r.id === verdictId) ?? null;
   }
 
-  /** @type {Map<string,{publishedAt:string,deductions:Record<string,number>}>} */
+  /** @type {Map<string, string>} publishedAt, keyed by lab id */
   publications = new Map();
 
   /** @type {import('./judge-jobs.repository.js').JudgeJobsRepository['publish']} */
-  publish = async (labId, key, now, snapshot) => {
-    const scope = JSON.stringify([labId, key]);
+  publish = async (labId, _key, now, snapshot) => {
     const rows = await this.findReviewQueue(labId);
-    const previous = this.publications.get(scope);
-    if (previous) return { publishedAt: previous.publishedAt, replayed: true };
+    const submissions =
+      (await this.submissionRepository?.listByLab(labId)) ?? [];
+    const previous = this.publications.get(labId);
+    if (previous) return { publishedAt: previous, replayed: true };
+    snapshot(
+      rows,
+      submissions.filter((s) => !['judged', 'failed'].includes(s.status))
+        .length,
+    );
     const publishedAt = now.toISOString();
-    this.publications.set(scope, { publishedAt, deductions: snapshot(rows) });
+    this.publications.set(labId, publishedAt);
     return { publishedAt, replayed: false };
   };
 
-  /** @type {import('./judge-jobs.repository.js').JudgeJobsRepository['publishedDeduction']} */
-  publishedDeduction = async (labId, id) => {
-    for (const [scope, pub] of [...this.publications].reverse()) {
-      if (JSON.parse(scope)[0] === labId && Object.hasOwn(pub.deductions, id))
-        return pub.deductions[id];
-    }
-  };
+  /** @param {string} labId */
+  async findPublishedAt(labId) {
+    return this.publications.get(labId);
+  }
 
   /**
    * @param {string} verdictId
@@ -337,11 +368,14 @@ export class InMemoryJudgeJobsRepository {
    */
   async saveDecision(verdictId, decision) {
     const v = this.verdicts.get(verdictId);
-    if (!v) return;
+    const sub =
+      v && (await this.submissionRepository?.findById(v.submissionId));
+    if (!v || (sub && this.publications.has(sub.labId))) return false;
     this.decisions.set(verdictId, decision);
     v.deduction = decision.deduction;
     v.isReviewed = true;
     v.reviewedBy = decision.reviewedBy;
     v.reviewedAt = decision.reviewedAt;
+    return true;
   }
 }

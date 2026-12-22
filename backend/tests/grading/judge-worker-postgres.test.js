@@ -5,6 +5,7 @@ import request from 'supertest';
 import { SignJWT } from 'jose';
 import { createApp } from '../../src/app.js';
 import { createWorkerContainer } from '../../src/container.js';
+import { JOB_LEASE_MS } from '../../src/modules/grading/repository/judge-jobs.repository.js';
 import { createPool } from '../../src/shared/db.js';
 
 const SECRET = 'test-secret-not-a-real-one-0123456789';
@@ -198,6 +199,51 @@ describe(
       const verdictsAfterReplay =
         await judgeJobsRepository.findVerdictsBySubmission(submissionId);
       assert.equal(verdictsAfterReplay.length, 2);
+    });
+
+    test('a job whose worker died is judged again, then fails, so it cannot block publishing', async () => {
+      const { judgeJobsRepository: repo } = createWorkerContainer({ pool });
+      await request(app)
+        .post('/labs/lab-sort/submissions')
+        .set(
+          'Authorization',
+          `Bearer ${await token({ sub: 's1', role: 'student' })}`,
+        )
+        .set('Idempotency-Key', 'lease')
+        .send({ language: 'cpp', source: 'int main() {}' });
+      const status = async (/** @type {string} */ sid) =>
+        (
+          await pool.query('SELECT status FROM submissions WHERE id = $1', [
+            sid,
+          ])
+        ).rows[0].status;
+      /** @param {number} ms */
+      const at = (ms) => new Date(NOW.getTime() + ms);
+      const first = await repo.claimNext('dead', NOW);
+      assert.ok(first);
+      const { id, submissionId } = first;
+      // Alive: it renews, so nobody else gets the job.
+      await repo.renewJob(id, 'dead', at(JOB_LEASE_MS));
+      assert.equal(await repo.claimNext('w2', at(JOB_LEASE_MS + 1000)), null);
+      // Dead: the lease runs out.
+      let t = 2 * JOB_LEASE_MS + 1000;
+      const second = await repo.claimNext('w2', at(t));
+      assert.equal(second?.id, id);
+      assert.equal(second?.attempts, 2);
+      // A renewal from the first worker does not keep the job of the second.
+      await repo.renewJob(id, 'dead', at(10 * JOB_LEASE_MS));
+      t += JOB_LEASE_MS + 1000;
+      assert.equal((await repo.claimNext('w3', at(t)))?.attempts, 3);
+      t += JOB_LEASE_MS + 1000;
+      assert.equal(await repo.claimNext('w4', at(t)), null);
+      assert.equal(
+        (await repo.findJobsBySubmission(submissionId))[0].status,
+        'failed',
+      );
+      assert.equal(await status(submissionId), 'failed');
+      // The slow worker comes back after all: its result is ignored.
+      await repo.completeJob(id, submissionId, [], at(t), true);
+      assert.equal(await status(submissionId), 'failed');
     });
 
     test('FOR UPDATE SKIP LOCKED: two concurrent workers claiming 1 queued job only grant it to one', async () => {

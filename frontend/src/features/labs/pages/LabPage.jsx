@@ -5,11 +5,12 @@ import { useEffect } from 'react';
 import { Link, useParams } from 'react-router';
 import { useApi, useSession } from '@/features/auth/context/session-context.js';
 import { isStaff } from '@/features/auth/lib/session.js';
+import { getMySubmissions } from '@/features/submissions/api/submissions.api.js';
 import { SubmitForm } from '@/features/submissions/components/SubmitForm.jsx';
 import { ProblemNotice } from '@/shared/components/Notice.jsx';
 import { Page } from '@/shared/components/Page.jsx';
 import { useNow } from '@/shared/hooks/use-now.js';
-import { recentSubmissions, rememberLab } from '@/shared/lib/recent.js';
+import { rememberLab } from '@/shared/lib/recent.js';
 import {
   describeDeadline,
   formatDateTime,
@@ -29,6 +30,13 @@ export function LabPage() {
     queryFn: () => getLab(api, labId),
   });
 
+  const staff = session ? isStaff(session.role) : false;
+  const mine = useQuery({
+    queryKey: [...labQueryKey(labId), 'mine'],
+    queryFn: () => getMySubmissions(api, labId),
+    enabled: session?.role === 'student',
+  });
+
   const userId = session?.userId;
   const loaded = lab.data;
   useEffect(() => {
@@ -44,7 +52,8 @@ export function LabPage() {
       </Page>
     );
   }
-  if (lab.isError) {
+  // A failed refresh keeps the page: the student may be typing in the form below.
+  if (lab.isLoadingError) {
     return (
       <Page>
         <ProblemNotice error={lab.error} />
@@ -53,11 +62,8 @@ export function LabPage() {
   }
 
   const data = lab.data;
-  const staff = session ? isStaff(session.role) : false;
   const deadline = describeDeadline(data.deadline, now);
-  const submissions = userId
-    ? recentSubmissions(localStorage, userId, labId)
-    : [];
+  const submissions = mine.data?.items ?? [];
 
   return (
     <Page>
@@ -150,6 +156,12 @@ export function LabPage() {
                 Open review queue
                 <ArrowRight aria-hidden="true" />
               </Link>
+              <Link
+                to={`/labs/${encodeURIComponent(labId)}/results`}
+                className={buttonVariants({ variant: 'outline' })}
+              >
+                Marks and appeals
+              </Link>
             </section>
           ) : (
             submissions.length > 0 && (
@@ -172,7 +184,8 @@ export function LabPage() {
                       >
                         <span className="font-mono">{s.id.slice(0, 8)}</span>
                         <span className="text-ink-soft">
-                          {formatSpan(now - s.at)} ago
+                          {formatSpan(now - new Date(s.createdAt).getTime())}{' '}
+                          ago
                         </span>
                       </Link>
                     </li>

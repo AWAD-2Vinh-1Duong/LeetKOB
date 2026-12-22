@@ -34,6 +34,14 @@ export const router = createBrowserRouter([
                 }),
               },
               {
+                path: 'labs/:labId/results',
+                lazy: async () => ({
+                  Component: (
+                    await import('@/features/appeals/pages/LabResultsPage.jsx')
+                  ).LabResultsPage,
+                }),
+              },
+              {
                 path: 'labs/:labId/review',
                 lazy: async () => ({
                   Component: (

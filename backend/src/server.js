@@ -23,5 +23,7 @@ for (const signal of ['SIGINT', 'SIGTERM']) {
   process.once(signal, () => {
     logger.info({ signal }, 'Shutting down');
     server.close(() => pool.end().finally(() => process.exit(0)));
+    // Event streams never end by themselves; their clients connect again after a restart.
+    setTimeout(() => server.closeAllConnections(), 3000).unref();
   });
 }

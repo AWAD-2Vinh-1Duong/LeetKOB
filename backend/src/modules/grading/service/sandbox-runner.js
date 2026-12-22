@@ -132,6 +132,8 @@ export function buildDockerRunArgs({ containerName, image, limits }) {
  *   limits?: Partial<SandboxLimits>,
  * }} req
  * @returns {Promise<SandboxResult>}
+ * @throws {Error} when Docker itself failed, so the program never ran: the job must be
+ *   retried, not counted as a failed test
  */
 export async function runInSandbox({
   source,
@@ -155,6 +157,8 @@ export async function runInSandbox({
 
   const srcB64 = Buffer.from(source, 'utf8').toString('base64');
   const inB64 = Buffer.from(input, 'utf8').toString('base64');
+  // Docker may be gone before it reads; `close` or `error` below reports that.
+  child.stdin.on('error', () => {});
   child.stdin.write(`${srcB64}\n${inB64}\n`);
   child.stdin.end();
 
@@ -204,11 +208,17 @@ export async function runInSandbox({
   wallTimer.unref?.();
 
   /** @type {number | null} */
-  const exitCode = await new Promise((resolve) => {
-    child.on('close', (code) => resolve(code));
-    child.on('error', () => resolve(1));
-  });
-  clearTimeout(wallTimer);
+  let exitCode;
+  try {
+    exitCode = await new Promise((resolve, reject) => {
+      child.on('close', (code) => resolve(code));
+      child.on('error', (err) =>
+        reject(new Error('Sandbox unavailable', { cause: err })),
+      );
+    });
+  } finally {
+    clearTimeout(wallTimer);
+  }
 
   // Ensure no orphan container remains on any termination path.
   if (rmPromise) {
@@ -218,6 +228,12 @@ export async function runInSandbox({
   const stdout = Buffer.concat(outChunks).toString('utf8');
   const stderr = Buffer.concat(errChunks).toString('utf8');
   const durationMs = Date.now() - started;
+
+  // `docker run` exits 125 for its own errors (no daemon, no image). A program can exit
+  // 125 too, so look for Docker's message as well.
+  if (!killedReason && exitCode === 125 && /^docker: /m.test(stderr)) {
+    throw new Error(`Sandbox unavailable: ${stderr.trim().slice(0, 500)}`);
+  }
 
   /** @type {SandboxOutcome} */
   let outcome = 'ok';

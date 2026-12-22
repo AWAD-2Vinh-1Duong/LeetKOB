@@ -11,6 +11,8 @@ import { createPool } from '../../src/shared/db.js';
 
 const SECRET = 'test-secret-not-a-real-one-0123456789';
 const NOW = new Date('2026-11-27T10:00:00.000Z');
+/** The app's clock. */
+let clock = NOW;
 const hasDb = Boolean(process.env.DATABASE_URL);
 const SOURCE =
   '#include <algorithm>\nint main() {\n  std::sort(a, a + 3);\n}\n';
@@ -37,7 +39,8 @@ describe('review queue (PostgreSQL)', { skip: !hasDb }, () => {
   });
 
   beforeEach(async () => {
-    app = createApp({ jwtSecret: SECRET, pool, now: () => NOW });
+    app = createApp({ jwtSecret: SECRET, pool, now: () => clock });
+    clock = NOW;
     await pool.query(
       'TRUNCATE TABLE llm_call_logs, verdicts, judge_jobs, submissions, class_enrollments, class_staff, labs, classes, users CASCADE;',
     );
@@ -52,7 +55,7 @@ describe('review queue (PostgreSQL)', { skip: !hasDb }, () => {
     `);
     await pool.query(
       `INSERT INTO labs (id, class_id, title, statement, tests, constraints, deadline)
-       VALUES ('lab-a', 'class-a', 'Merge sort', 'Sort it.', '[]'::jsonb, $1::jsonb, '2026-12-31T00:00:00Z')`,
+       VALUES ('lab-a', 'class-a', 'Merge sort', 'Sort it.', '[]'::jsonb, $1::jsonb, '2026-11-28T00:00:00Z')`,
       [
         JSON.stringify([
           { id: 'c1', text: 'Do not call std::sort.', deduction: 3 },
@@ -161,6 +164,7 @@ describe('review queue (PostgreSQL)', { skip: !hasDb }, () => {
     ]);
     assert.equal(JSON.stringify(seen.body).includes('deduction'), false);
 
+    clock = new Date('2026-11-28T00:00:01.000Z');
     const publish = () =>
       request(app)
         .post('/labs/lab-a/publish')

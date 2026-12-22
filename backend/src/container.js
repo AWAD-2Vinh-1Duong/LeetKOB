@@ -11,6 +11,12 @@ import { SubmissionService } from './modules/submissions/service/submissions.ser
 import { PostgresSubmissionRepository } from './modules/submissions/repository/submissions.repository.postgres.js';
 import { PostgresJudgeJobsRepository } from './modules/grading/repository/judge-jobs.repository.postgres.js';
 import { JudgeWorkerService } from './modules/grading/service/judge-worker.service.js';
+import { PostgresSubmissionEventsRepository } from './modules/submissions/repository/submission-events.repository.postgres.js';
+import { InMemorySubmissionEventsRepository } from './modules/submissions/repository/submission-events.repository.memory.js';
+import { AppealsController } from './modules/appeals/controller/appeals.controller.js';
+import { AppealService } from './modules/appeals/service/appeals.service.js';
+import { PostgresAppealsRepository } from './modules/appeals/repository/appeals.repository.postgres.js';
+import { InMemoryAppealsRepository } from './modules/appeals/repository/appeals.repository.memory.js';
 import { ObservabilityController } from './modules/observability/controller/observability.controller.js';
 import { ObservabilityService } from './modules/observability/service/observability.service.js';
 import { PostgresObservabilityRepository } from './modules/observability/repository/observability.repository.postgres.js';
@@ -34,6 +40,7 @@ import { InMemoryObservabilityRepository } from './modules/observability/reposit
  *   userRepository?: import('./modules/auth/repository/users.repository.js').UserRepository,
  *   judgeJobsRepository?: import('./modules/grading/repository/judge-jobs.repository.js').JudgeJobsRepository,
  *   observabilityRepository?: import('./modules/observability/repository/observability.repository.js').ObservabilityRepository,
+ *   submissionEvents?: import('./modules/submissions/repository/submission-events.repository.js').SubmissionEventsRepository,
  *   sloThresholdSeconds?: number,
  *   costCapPerLabUsd?: number | null,
  * }} deps
@@ -50,6 +57,9 @@ export function createContainer({
   observabilityRepository = pool
     ? new PostgresObservabilityRepository({ pool })
     : new InMemoryObservabilityRepository(),
+  submissionEvents = pool
+    ? new PostgresSubmissionEventsRepository({ pool })
+    : new InMemorySubmissionEventsRepository(),
   sloThresholdSeconds = 60,
   costCapPerLabUsd = null,
 }) {
@@ -66,6 +76,19 @@ export function createContainer({
     now,
     sloThresholdSeconds,
     costCapPerLabUsd,
+  });
+
+  const appealService = new AppealService({
+    appealsRepository: pool
+      ? new PostgresAppealsRepository({ pool })
+      : new InMemoryAppealsRepository({
+          labRepository,
+          submissionRepository,
+          judgeJobsRepository,
+        }),
+    submissionRepository,
+    labRepository,
+    now,
   });
 
   return {
@@ -91,10 +114,13 @@ export function createContainer({
           labRepository,
           submissionRepository,
           judgeJobsRepository,
+          submissionEvents,
+          appealService,
           observability,
           now,
         }),
       }),
+      appeals: new AppealsController({ appealService }),
       observability: new ObservabilityController({
         observabilityService: observability,
       }),

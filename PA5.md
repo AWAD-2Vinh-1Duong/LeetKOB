@@ -63,14 +63,18 @@ _(Ghi chú thêm nếu có rollback database migration: `<lenh-migrate-down-neu-
 
 ## 3. Publishing, Appeals & Real-time Results
 
-- **Luồng 6 bước end-to-end:** Tạo lab → Nộp bài C++ (trạng thái tự cập nhật qua **SSE** không cần reload) → TA duyệt & Publish → Sinh viên xem điểm → Sinh viên gửi khiếu nại (Appeal) → TA từ chối (kèm lý do) / mở lại & chấp nhận (cập nhật điểm và lưu vết _ai duyệt, khi nào, lý do_).
+- **Luồng 6 bước end-to-end:** Tạo lab → Nộp bài C++ (trạng thái tự cập nhật qua **SSE** không cần reload) → TA duyệt & Publish → Sinh viên xem điểm → Sinh viên gửi khiếu nại (Appeal) → TA từ chối hoặc chấp nhận kèm lý do (lưu _ai duyệt, khi nào, lý do_). Khiếu nại đã quyết định **không mở lại** (FAQ-14); nếu bác nhầm, TA sửa điểm kèm lý do ở trang **Marks and appeals**.
+- **Lưu ý khi tạo lab để chấm thử:** chỉ Publish được **sau khi hết hạn nộp** (FAQ-12), nên hãy đặt deadline cách hiện tại vài phút. Publish sớm nhận `409 lab-still-open`.
 - **Real-time updates:**
-  - Endpoint SSE: `GET /submissions/:id/events` (qua Caddy với `flush_interval -1`).
-  - Frontend: `frontend/src/features/submissions/...`
+  - Endpoint SSE: `GET /submissions/:id/events` (qua Caddy với `flush_interval -1`), contract [`labs-and-submission-status.md`](docs/contract/labs-and-submission-status.md) mục 4.
+  - Frontend: `frontend/src/features/submissions/hooks/use-live-submission.js`.
 - **Appeals Contract & Implementation:**
-  - Contract: `docs/contract/appeals.md` (chặn `409` khi chưa Publish, chặn `403`/`404` khi khiếu nại bài sinh viên khác).
-  - Backend: `backend/src/modules/appeals/` · Frontend: `frontend/src/features/appeals/`.
+  - Contract: [`docs/contract/appeals.md`](docs/contract/appeals.md). Khiếu nại trước Publish → `409 lab-not-published`; khiếu nại bài của sinh viên khác → `404 submission-not-found`; khiếu nại lần hai → `409 appeal-exists`; quá 7 ngày → `409 appeal-window-closed`.
+  - Backend: `backend/src/modules/appeals/` · Frontend: `frontend/src/features/appeals/` · Test: `backend/tests/appeals/`.
+  - Sửa điểm sau Publish: `POST /labs/:labId/results/:submissionId/corrections`, mọi thay đổi điểm ghi vào bảng `mark_changes`.
 - **Product Owners' FAQ đã dựa vào:**
+  - **FAQ-02**: bài nộp cuối cùng trước hạn là bài được tính điểm.
+  - **FAQ-04**: bài không Accepted được 0 điểm; TA có thể sửa điểm kèm lý do.
   - **FAQ-08**: ẩn kết quả trước Publish; ẩn `unsure`, mẫu 10% pass và đề xuất TA đã bác sau Publish; sinh viên chỉ thấy khoản trừ đã xác nhận.
   - **FAQ-11**: điểm `max(0, 10 - tổng mức trừ)`, mỗi ràng buộc chỉ trừ một lần.
   - **FAQ-12**: Publish khi hết hạn nộp và queue sạch, idempotent, không huỷ công bố; TA vẫn tự sửa điểm từng bài sau Publish kèm lý do.

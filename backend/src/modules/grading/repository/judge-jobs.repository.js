@@ -67,8 +67,9 @@
  *   enqueue(submissionId: string, now?: Date, context?: { requestId?: string | null, traceparent?: string | null }): Promise<{ job: JudgeJob, created: boolean }>,
  *   queueStats(now?: Date): Promise<{ depth: number, oldestAgeSeconds: number }>,
  *   claimNext(workerId: string, now?: Date): Promise<JudgeJob | null>,
+ *   renewJob(jobId: string, workerId: string, now?: Date): Promise<void>,
  *   getSubmissionContext(submissionId: string): Promise<JobSubmissionContext | null>,
- *   completeJob(jobId: string, submissionId: string, verdicts: VerdictInput[], now?: Date): Promise<void>,
+ *   completeJob(jobId: string, submissionId: string, verdicts: VerdictInput[], now?: Date, accepted?: boolean | null): Promise<void>,
  *   failJob(jobId: string, submissionId: string, now?: Date): Promise<JudgeJob | null>,
  *   recordLlmCall(submissionId: string, call: import('../service/constraint-judge.js').CallRecord): Promise<void>,
  *   labLlmCostUsd(labId: string): Promise<number>,
@@ -76,10 +77,18 @@
  *   findJobsBySubmission(submissionId: string): Promise<JudgeJob[]>,
  *   findReviewQueue(labId: string): Promise<ReviewRow[]>,
  *   findReviewRow(labId: string, verdictId: string): Promise<ReviewRow | null>,
- *   publish(labId:string,key:string,now:Date,snapshot:(rows:ReviewRow[])=>Record<string,number>):Promise<{publishedAt:string,replayed:boolean}>,
- *   publishedDeduction(labId:string,submissionId:string):Promise<number|undefined>,
- *   saveDecision(verdictId: string, decision: Decision): Promise<void>,
+ *   publish(labId:string,key:string,now:Date,snapshot:(rows:ReviewRow[],unjudged:number)=>Record<string,number>):Promise<{publishedAt:string,replayed:boolean}>,
+ *   findPublishedAt(labId: string): Promise<string | undefined>,
+ *   saveDecision(verdictId: string, decision: Decision): Promise<boolean>,
  * }} JudgeJobsRepository
+ *
+ * `publish` stores one publication per lab: once there is one, it returns that one.
+ * `saveDecision` returns false, and stores nothing, once the lab is published.
  */
 
-export {};
+/**
+ * How long a `running` job may go without `renewJob` before another worker may take it:
+ * its worker was killed. The worker renews several times within it. `completeJob` and
+ * `failJob` ignore a finished job, so a slow worker that comes back changes nothing.
+ */
+export const JOB_LEASE_MS = 2 * 60 * 1000;

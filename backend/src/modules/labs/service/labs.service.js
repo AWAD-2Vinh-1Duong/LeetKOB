@@ -1,5 +1,6 @@
 import { createHash, randomUUID } from 'node:crypto';
 import { assertStaff } from '../../auth/service/roles.js';
+import { paginate } from '../../../shared/pagination.js';
 import { ProblemError } from '../../../shared/problems.js';
 
 /** @typedef {import('../repository/labs.repository.js').Lab} Lab */
@@ -99,52 +100,62 @@ export class LabService {
     const rows =
       (await this.judgeJobsRepository?.findReviewQueue(lab.id)) ?? [];
     const queue = selectReviewRows(lab.id, rows);
-    const first =
-      cursor === undefined
-        ? 0
-        : queue.findIndex((row) => row.id === cursor) + 1;
-    if (cursor !== undefined && first === 0) {
-      throw new ProblemError(
-        'invalid-cursor',
-        'Restart at the first page of the review queue.',
-      );
-    }
-    const page = queue.slice(first, first + 50);
+    const { items, nextCursor } = paginate(queue, cursor, (row) => row.id);
     return {
-      items: page.map((row) => toItem(lab, row)),
-      ...(first + page.length < queue.length
-        ? { nextCursor: page.at(-1)?.id }
-        : {}),
+      items: items.map((row) => toItem(lab, row)),
+      ...(nextCursor ? { nextCursor } : {}),
     };
   }
 
-  /** @param {string} labId @param {string} key */
-  async publish(labId, key) {
+  /**
+   * Publishes the lab once (FAQ-12). A lab that is already published is returned as it is.
+   * @param {Lab} lab a lab from `getReviewable`
+   * @param {string} key
+   */
+  async publish(lab, key) {
     if (!this.judgeJobsRepository)
       throw new Error('Publication repository is unavailable');
-    return this.judgeJobsRepository.publish(labId, key, this.now(), (rows) => {
-      if (selectReviewRows(labId, rows).some((row) => !row.decision)) {
-        throw new ProblemError(
-          'review-pending',
-          'Review all selected verdicts before publishing.',
-        );
-      }
-      /** @type {Record<string,number>} */
-      const deductions = Object.create(null);
-      for (const row of rows) {
-        deductions[row.submissionId] =
-          (deductions[row.submissionId] ?? 0) +
-          Math.round((row.decision?.deduction ?? 0) * 100);
-      }
-      for (const id of Object.keys(deductions)) deductions[id] /= 100;
-      return deductions;
-    });
+    const now = this.now();
+    return this.judgeJobsRepository.publish(
+      lab.id,
+      key,
+      now,
+      (rows, unjudged) => {
+        if (now < lab.deadline) {
+          throw new ProblemError(
+            'lab-still-open',
+            `Students can submit until ${lab.deadline.toISOString()}. Publish after that.`,
+          );
+        }
+        if (unjudged > 0) {
+          throw new ProblemError(
+            'judging-pending',
+            `${unjudged} submission(s) are still being judged.`,
+          );
+        }
+        if (selectReviewRows(lab.id, rows).some((row) => !row.decision)) {
+          throw new ProblemError(
+            'review-pending',
+            'Review all selected verdicts before publishing.',
+          );
+        }
+        /** @type {Record<string,number>} */
+        const deductions = Object.create(null);
+        for (const row of rows) {
+          deductions[row.submissionId] =
+            (deductions[row.submissionId] ?? 0) +
+            Math.round((row.decision?.deduction ?? 0) * 100);
+        }
+        for (const id of Object.keys(deductions)) deductions[id] /= 100;
+        return deductions;
+      },
+    );
   }
 
   /**
    * Records a TA decision. Only a decision carries a deduction, always the constraint's own.
-   * shortcut: a new decision replaces the old one with no history; FAQ-10 asks for a log of
-   * who changed what, which needs its own table (PA#4).
+   * shortcut: before publishing, a new decision replaces the old one with no history; FAQ-10
+   * asks for a log of who changed what, which needs its own table.
    * @param {Viewer} user
    * @param {Lab} lab a lab from `getReviewable`
    * @param {string} verdictId
@@ -184,7 +195,12 @@ export class LabService {
       reviewedBy: user.id,
       reviewedAt: this.now().toISOString(),
     };
-    await this.judgeJobsRepository.saveDecision(row.id, decision);
+    if (!(await this.judgeJobsRepository.saveDecision(row.id, decision))) {
+      throw new ProblemError(
+        'lab-published',
+        'This lab is published. Correct the mark or decide an appeal instead.',
+      );
+    }
     return toItem(lab, { ...row, decision });
   }
 }

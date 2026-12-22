@@ -48,7 +48,7 @@
 
 ## Giai đoạn 2: Appeals & Real-time SSE — Nhóm A (18/12 – 20/12/2026)
 
-- [ ] **T06** — **Đặc tả Contract & Migration cho Appeals (theo FAQ-13/14)**
+- [x] **T06** — **Đặc tả Contract & Migration cho Appeals (theo FAQ-13/14)**
   - **Phụ trách:** `@Quang Vinh`
   - **Phụ thuộc:** `T03`
   - **Chi tiết:** Viết `docs/contract/appeals.md` (chuẩn RFC 9457) và migration `backend/migrations/*_appeals.sql`. Bảng `appeals` lưu `submission_id`, `lab_id`, `student_id`, `verdict_id` (thêm ràng buộc **`UNIQUE (verdict_id)`** — mỗi khoản trừ chỉ khiếu nại 1 lần theo FAQ-14), `reason` (không rỗng), `status` (`pending`, `rejected`, `accepted`), `decided_by`, `decided_at`, `decision_reason`, timestamps. Ràng buộc rõ:
@@ -57,19 +57,19 @@
     - Không có thao tác mở lại appeal đã `rejected` trên luồng sinh viên (FAQ-14).
   - **Tiêu chí xong:** Migration chạy sạch lên/xuống (`npm run db:migrate`); contract doc khớp schema.
 
-- [ ] **T07** — **Cài đặt Backend API cho Appeals & Contract Tests**
+- [x] **T07** — **Cài đặt Backend API cho Appeals & Contract Tests**
   - **Phụ trách:** `@Quang Vinh`
   - **Phụ thuộc:** `T06`
   - **Chi tiết:** Tạo module `backend/src/modules/appeals/` (controller, service, repository) cho phép: sinh viên gửi/xem appeal của mình; TA phụ trách lab xem danh sách, **chấp nhận** (gỡ khoản trừ, tính lại điểm `max(0, 10 - tổng mức trừ)` theo FAQ-11) hoặc **từ chối**, **bắt buộc nhập `decision_reason` cho cả hai chiều** (FAQ-13) và lưu rõ _ai duyệt, khi nào, lý do_. Viết test trong `backend/tests/appeals/` phủ đủ happy path và các ca từ chối (trước publish, quá hạn 7 ngày, khiếu nại lần 2, sai chủ sở hữu, TA lớp khác, thiếu lý do quyết định).
   - **Tiêu chí xong:** `npm run check` xanh; test phủ cả happy path và error cases theo RFC 9457.
 
-- [ ] **T20** — **Bổ sung API & Audit log cho TA sửa điểm sau Publish + rà soát Publish/FAQ-08**
+- [x] **T20** — **Bổ sung API & Audit log cho TA sửa điểm sau Publish + rà soát Publish/FAQ-08**
   - **Phụ trách:** `@Quang Vinh`
   - **Phụ thuộc:** `T07`
   - **Chi tiết:** Bổ sung endpoint cho phép TA tự sửa điểm từng bài sau Publish (khi phát hiện chấm sai/bác nhầm appeal — FAQ-12/14), **bắt buộc nhập lý do**, lưu audit log (ai, lúc nào, điểm cũ → điểm mới, lý do) và trả về điểm mới + lý do cho sinh viên. Kiểm tra lại API `Publish` đảm bảo đúng FAQ-12 (hết hạn nộp, queue sạch, idempotent, không có huỷ công bố) và API sinh viên sau Publish **không lộ** `unsure`, mẫu 10% hay đề xuất TA đã bác (FAQ-08).
   - **Tiêu chí xong:** Có test kiểm chứng sửa điểm sau Publish, idempotency của `Publish`, và test xác nhận API sinh viên không rò rỉ dữ liệu bị ẩn theo FAQ-08.
 
-- [ ] **T08** — **Cài đặt Frontend UI cho Appeals & Xem điểm sau Publish**
+- [x] **T08** — **Cài đặt Frontend UI cho Appeals & Xem điểm sau Publish**
   - **Phụ trách:** `@Quang Vinh`
   - **Phụ thuộc:** `T07`, `T20`
   - **Chi tiết:** Tạo `frontend/src/features/appeals/` (theo convention `api/`, `components/`, `pages/` của `README.md`):
@@ -77,7 +77,7 @@
     - Phía **TA**: trang/tab xử lý appeals của lab (lọc, xem bằng chứng, bấm chấp nhận/từ chối — **bắt buộc ô lý do**) và nút sửa điểm tay sau Publish kèm ô lý do.
   - **Tiêu chí xong:** Hoàn chỉnh luồng 6 bước trên UI (tạo lab → nộp → duyệt & Publish → xem điểm → khiếu nại → từ chối/chấp nhận hoặc TA sửa điểm sau Publish); `npm run build` & `npm run check` xanh.
 
-- [ ] **T09** — **Nâng cấp Real-time results từ Polling lên SSE (Server-Sent Events)**
+- [x] **T09** — **Nâng cấp Real-time results từ Polling lên SSE (Server-Sent Events)**
   - **Phụ trách:** `@Quang Vinh`
   - **Phụ thuộc:** `T04`
   - **Chi tiết:** Hiện tại `SubmissionStatusPage.jsx` đang polling 1.5s và dừng ngay khi đạt `judged`/`failed` (nên không tự cập nhật khi TA Publish sau đó).

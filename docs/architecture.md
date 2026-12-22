@@ -152,9 +152,10 @@ and logic with no React to `lib/` where it can be tested.
 | -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `auth`         | `api/`, `pages/LoginPage`, `components/RequireAuth`, `context/` (SessionProvider, session-context), `lib/session`                                                                 |
 | `labs`         | `api/`, `pages/` (LabPage, CreateLabPage), `components/FormSection`                                                                                                               |
-| `submissions`  | `api/`, `pages/SubmissionStatusPage`, `components/` (SubmitForm, CodeEditor), `lib/submission-status`                                                                             |
+| `submissions`  | `api/`, `pages/SubmissionStatusPage`, `components/` (SubmitForm, CodeEditor), `hooks/use-live-submission`, `lib/submission-status`                                                |
 | `review-queue` | `api/`, `pages/ReviewQueuePage`, `components/` (QueueFilter, QueueRow, QueueStates, ReviewProgress, VerdictDetail), `hooks/` (use-queue-url, use-review-keys), `lib/review-state` |
 | `publish`      | `api/`, `components/PublishButton`                                                                                                                                                |
+| `appeals`      | `api/`, `pages/LabResultsPage`, `components/` (ResultPanel, AppealCard, MarkRow, MarkHistory, ReasonForm, Evidence, AppealTag), `hooks/` (use-results, use-lab-mutation)          |
 
 Rules:
 
@@ -162,9 +163,9 @@ Rules:
 2. **Errors are problems.** A non-2xx answer becomes a `ProblemError` with the slug from `type`. The UI picks its message with `problemMessage()`; it never builds one from the status code alone.
 3. **Idempotency.** A mutation that needs an `Idempotency-Key` creates it once per user action with `newIdempotencyKey()` and reuses it on retry.
 4. **Session.** The token lives in `sessionStorage`. Claims are read only to choose screens; the API checks every request. A 401 on a request that carried a token signs the user out.
-5. **Realtime.** Submission status is polled (`pollInterval`) until `judged` or `failed`, since the API has no push channel and `EventSource` cannot send the bearer header.
+5. **Realtime.** `useLiveSubmission` reads `GET /submissions/{id}/events` with `api.stream` (`fetch`, since `EventSource` cannot send the bearer header) and writes each event to the query cache. While the stream is down it reconnects with a growing delay and polls (`pollInterval`). On the server, database triggers `NOTIFY` a change, one shared connection `LISTEN`s (`submission-events.repository.postgres.js`), and the controller reads the submission again through the normal access rules before sending it.
 6. **Layers.** `shared/` never imports `features/` or `app/` (ESLint). Named exports only; `vite.config.js` and `eslint.config.js` are the tool-config exceptions.
 7. **Tests.** Pure code (`client.js`, `session.js`, `submission-status.js`, `review-state.js`, `shared/lib/*`) is tested with `node:test`, offline, with a fake `fetch`.
 8. **Colour has meaning.** Grape is the only action colour. Mint, coral and lemon mean pass, violation and unsure, and appear only on verdicts (and the lemon stroke in the wordmark). A verdict is never shown by colour alone: `VerdictTag` always has an icon and a word.
-9. **Deep links.** The review queue keeps its filter and open verdict in the URL (`?show=all&verdict=<id>`). Staff-only routes (`labs/new`, `labs/:labId/review`) are lazy-loaded.
+9. **Deep links.** The review queue keeps its filter and open verdict in the URL (`?show=all&verdict=<id>`). Staff-only routes (`labs/new`, `labs/:labId/review`, `labs/:labId/results`) are lazy-loaded.
 10. **No lab list.** The API has no `GET /labs`, so the home page lists labs the user opened recently from `localStorage` (`recent.js`) and opens others by id.

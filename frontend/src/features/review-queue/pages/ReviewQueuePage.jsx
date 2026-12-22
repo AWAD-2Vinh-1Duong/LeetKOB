@@ -9,6 +9,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router';
 import { useApi } from '@/features/auth/context/session-context.js';
 import { getLab, labQueryKey } from '@/features/labs/api/labs.api.js';
+import { useResults } from '@/features/appeals/hooks/use-results.js';
 import { PublishButton } from '@/features/publish/components/PublishButton.jsx';
 import { ProblemNotice } from '@/shared/components/Notice.jsx';
 import { Kbd } from '@/shared/ui/kbd.jsx';
@@ -55,6 +56,9 @@ export function ReviewQueuePage() {
     initialPageParam: /** @type {string | undefined} */ (undefined),
     getNextPageParam: (page) => page.nextCursor,
   });
+
+  // 409 lab-not-published until the lab is published.
+  const results = useResults(labId);
 
   // Publishing needs every verdict decided, so the screen loads the whole queue.
   const { hasNextPage, isFetchingNextPage, fetchNextPage } = queue;
@@ -142,7 +146,9 @@ export function ReviewQueuePage() {
           <PublishButton
             labId={labId}
             items={items}
-            ready={allLoaded && counts.all > 0 && counts.todo === 0}
+            ready={allLoaded && counts.todo === 0}
+            deadline={lab.data?.deadline}
+            publishedAt={results.data?.pages[0].items[0]?.publishedAt}
           />
         </div>
       </header>

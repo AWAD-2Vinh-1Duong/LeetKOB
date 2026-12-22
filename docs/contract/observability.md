@@ -123,7 +123,8 @@ Span names crossing the queue:
 
 When the submission has no spans the response is `200` with `traceId: null`,
 `startedAt: null`, empty `spans` and `durationMs: 0`. If a submission has spans from
-more than one trace (a pre-migration retry), the latest trace is returned.
+more than one judging trace (a pre-migration retry), the latest is returned. Later requests
+about the submission, such as an appeal, have their own traces and are found in the logs.
 
 ## Dashboard, SLO and alert
 

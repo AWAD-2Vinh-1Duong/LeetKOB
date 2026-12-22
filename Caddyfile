@@ -1,4 +1,13 @@
 {$PUBLIC_DOMAIN:localhost} {
+	# Server-sent events: send every write at once, never buffer the response.
+	@events path /api/submissions/*/events
+	handle @events {
+		uri strip_prefix /api
+		reverse_proxy api:3000 {
+			flush_interval -1
+		}
+	}
+
 	# The frontend calls the API under /api; the prefix is stripped before Express.
 	handle_path /api/* {
 		reverse_proxy api:3000

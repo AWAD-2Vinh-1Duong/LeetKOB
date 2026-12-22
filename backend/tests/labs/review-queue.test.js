@@ -14,7 +14,11 @@ import { InMemoryJudgeJobsRepository } from '../../src/modules/grading/repositor
 const SECRET = 'test-secret-not-a-real-one-0123456789';
 const PROBLEM_BASE = 'https://leettkob.dev/problems/';
 const NOW = new Date('2026-11-27T10:00:00.000Z');
-const DEADLINE = new Date('2026-12-31T00:00:00.000Z');
+const DEADLINE = new Date('2026-11-28T00:00:00.000Z');
+const AFTER_DEADLINE = new Date('2026-11-28T00:00:01.000Z');
+
+/** The app's clock. */
+let clock = NOW;
 
 const SOURCE = [
   '#include <algorithm>',
@@ -56,6 +60,7 @@ let judgeJobsRepository;
 let submissionRepository;
 
 beforeEach(() => {
+  clock = NOW;
   const labRepository = new InMemoryLabRepository({
     labs: [
       {
@@ -93,7 +98,7 @@ beforeEach(() => {
   });
   app = createApp({
     jwtSecret: SECRET,
-    now: () => NOW,
+    now: () => clock,
     labRepository,
     submissionRepository,
     judgeJobsRepository,
@@ -481,12 +486,12 @@ describe('the human gate: a student never sees a verdict or a deduction', () => 
 });
 
 describe('POST /labs/:labId/publish', () => {
-  /** @param {string} [user] @param {string} [role] */
-  async function publish(user = 'ta-a', role = 'ta') {
+  /** @param {string} [user] @param {string} [role] @param {string} [key] */
+  async function publish(user = 'ta-a', role = 'ta', key = 'pub-1') {
     return request(app)
       .post('/labs/lab-a/publish')
       .set('Authorization', `Bearer ${await token(user, role)}`)
-      .set('Idempotency-Key', 'pub-1');
+      .set('Idempotency-Key', key);
   }
 
   test('requires authentication, class access, staff and an idempotency key', async () => {
@@ -506,6 +511,23 @@ describe('POST /labs/:labId/publish', () => {
     );
   });
 
+  test('is refused while students can still submit, even with nothing to review', async () => {
+    assertProblem(await publish(), 409, 'lab-still-open');
+    clock = AFTER_DEADLINE;
+    assert.equal((await publish()).status, 200);
+  });
+
+  test('is refused while a submission is still in the queue', async () => {
+    const res = await request(app)
+      .post('/labs/lab-a/submissions')
+      .set('Authorization', `Bearer ${await token('s-a', 'student')}`)
+      .set('Idempotency-Key', 'unjudged')
+      .send({ language: 'cpp', source: SOURCE });
+    assert.equal(res.status, 202);
+    clock = AFTER_DEADLINE;
+    assertProblem(await publish(), 409, 'judging-pending');
+  });
+
   test('checks pending reviews beyond page one', async () => {
     await submitAndJudge(
       'lab-a',
@@ -523,11 +545,13 @@ describe('POST /labs/:labId/publish', () => {
         200,
       );
     }
+    clock = AFTER_DEADLINE;
     assertProblem(await publish(), 409, 'review-pending');
   });
 
   test('publishes only reviewed deductions, and replays the frozen result', async () => {
     const { submissionId, items } = await judgedLab();
+    clock = AFTER_DEADLINE;
     assertProblem(await publish(), 409, 'review-pending');
     for (const row of items) {
       assert.equal(
@@ -548,7 +572,7 @@ describe('POST /labs/:labId/publish', () => {
       assert.equal(res.status, 200);
       assert.deepEqual(res.body, {
         labId: 'lab-a',
-        publishedAt: NOW.toISOString(),
+        publishedAt: AFTER_DEADLINE.toISOString(),
       });
     }
     assert.equal(
@@ -556,12 +580,19 @@ describe('POST /labs/:labId/publish', () => {
         .length,
       1,
     );
-    assert.equal(
-      (await decide('lab-a', items[0].id, { verdict: 'pass' })).status,
-      200,
+    assertProblem(
+      await decide('lab-a', items[0].id, { verdict: 'pass' }),
+      409,
+      'lab-published',
     );
-    const replay = await publish();
-    assert.equal(replay.headers['idempotent-replayed'], 'true');
+    // A new key later on changes nothing either: a lab is published once (FAQ-12).
+    clock = new Date('2026-12-01T00:00:00.000Z');
+    for (const key of ['pub-1', 'pub-2']) {
+      const replay = await publish('ta-a', 'ta', key);
+      assert.equal(replay.status, 200);
+      assert.equal(replay.headers['idempotent-replayed'], 'true');
+      assert.equal(replay.body.publishedAt, AFTER_DEADLINE.toISOString());
+    }
     const visible = await request(app)
       .get(`/submissions/${submissionId}`)
       .set('Authorization', `Bearer ${await token('s-a', 'student')}`);
