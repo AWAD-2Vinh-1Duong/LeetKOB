@@ -20,6 +20,7 @@ export function createApp(deps) {
 
   const app = express();
   app.disable('x-powered-by');
+  app.locals.observability = observability;
   app.use(createRequestContext({ logger, now: deps.now }));
   app.use(createRequestLogging({ observability, now: deps.now }));
 

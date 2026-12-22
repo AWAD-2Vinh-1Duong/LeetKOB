@@ -120,7 +120,7 @@ export class InMemoryObservabilityRepository {
     const sinceIso = since.toISOString();
     return [...this.spans.values()]
       .filter((span) => span.name === 'judge.total' && span.endedAt >= sinceIso)
-      .map((span) => span.durationMs);
+      .map((span) => ({ durationMs: span.durationMs, status: span.status }));
   }
 
   /** @type {ObservabilityRepository['verdictSummary']} */

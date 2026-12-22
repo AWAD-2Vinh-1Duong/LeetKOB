@@ -4,6 +4,7 @@
 /** @typedef {import('../repository/observability.repository.js').ObsAlert} ObsAlert */
 /** @typedef {import('../repository/observability.repository.js').ObservabilityRepository} ObservabilityRepository */
 /** @typedef {import('../repository/observability.repository.js').LogFilter} LogFilter */
+/** @typedef {import('../repository/observability.repository.js').JudgeDuration} JudgeDuration */
 
 import { randomSpanId } from '../../../shared/trace.js';
 import { sanitizeFields, sanitizeLogText } from './log-redaction.js';
@@ -55,7 +56,6 @@ export class ObservabilityService {
    *   sloThresholdSeconds?: number,
    *   costCapPerLabUsd?: number | null,
    *   alertCooldownMs?: number,
-   *   checkIntervalMs?: number,
    * }} deps
    */
   constructor({
@@ -66,7 +66,6 @@ export class ObservabilityService {
     sloThresholdSeconds = 60,
     costCapPerLabUsd = null,
     alertCooldownMs = 60_000,
-    checkIntervalMs = 5_000,
   }) {
     this.repository = repository;
     this.judgeJobsRepository = judgeJobsRepository;
@@ -75,9 +74,6 @@ export class ObservabilityService {
     this.sloThresholdSeconds = sloThresholdSeconds;
     this.costCapPerLabUsd = costCapPerLabUsd;
     this.alertCooldownMs = alertCooldownMs;
-    this.checkIntervalMs = checkIntervalMs;
-    /** @type {number | null} */
-    this.lastAlertCheckAt = null;
   }
 
   /**
@@ -235,8 +231,8 @@ export class ObservabilityService {
     const [
       requests,
       queue,
-      judgeDurations,
-      recentDurations,
+      judgeSamples,
+      recentSamples,
       verdicts,
       model,
       spend,
@@ -254,15 +250,22 @@ export class ObservabilityService {
       this.repository.recentAlerts(RECENT_ALERTS_LIMIT),
     ]);
 
+    const judgeDurations = judgeSamples
+      .filter((sample) => sample.status === 'ok')
+      .map((sample) => sample.durationMs);
+    const recentDurations = recentSamples
+      .filter((sample) => sample.status === 'ok')
+      .map((sample) => sample.durationMs);
     const judgeP95 = percentile(judgeDurations, 0.95);
     const recentP95 = msToSeconds(percentile(recentDurations, 0.95)) ?? 0;
     const breachValue = Math.max(recentP95, queue.oldestAgeSeconds);
-    const withinThreshold = judgeDurations.filter(
-      (durationMs) => durationMs <= thresholdSeconds * 1000,
+    const withinThreshold = judgeSamples.filter(
+      (sample) =>
+        sample.status === 'ok' && sample.durationMs <= thresholdSeconds * 1000,
     ).length;
     const attainment =
-      judgeDurations.length > 0
-        ? round(withinThreshold / judgeDurations.length, 4)
+      judgeSamples.length > 0
+        ? round(withinThreshold / judgeSamples.length, 4)
         : null;
 
     return {
@@ -279,7 +282,7 @@ export class ObservabilityService {
         oldestAgeSeconds: round(queue.oldestAgeSeconds, 3),
       },
       judge: {
-        count: judgeDurations.length,
+        count: judgeSamples.length,
         p50Seconds: msToSeconds(percentile(judgeDurations, 0.5)),
         p95Seconds: msToSeconds(judgeP95),
       },
@@ -312,7 +315,7 @@ export class ObservabilityService {
         description: `95% of submissions receive a final judge result within ${thresholdSeconds} seconds of acceptance.`,
         target: SLO_TARGET,
         thresholdSeconds,
-        samples: judgeDurations.length,
+        samples: judgeSamples.length,
         withinThreshold,
         attainment,
         met: attainment === null ? null : attainment >= SLO_TARGET,
@@ -338,12 +341,15 @@ export class ObservabilityService {
   async checkSloAlert() {
     const now = this.now();
     const since = new Date(now.getTime() - CHECKS_WINDOW_MS);
-    const [durations, queue] = await Promise.all([
+    const [samples, queue] = await Promise.all([
       this.repository.judgeDurations(since),
       this.judgeJobsRepository
         ? this.judgeJobsRepository.queueStats(now)
         : Promise.resolve({ depth: 0, oldestAgeSeconds: 0 }),
     ]);
+    const durations = samples
+      .filter((sample) => sample.status === 'ok')
+      .map((sample) => sample.durationMs);
     const p95Seconds = msToSeconds(percentile(durations, 0.95)) ?? 0;
     const oldestAgeSeconds = round(queue.oldestAgeSeconds, 3);
     const value = round(Math.max(p95Seconds, oldestAgeSeconds), 3);
@@ -368,7 +374,7 @@ export class ObservabilityService {
     await this.recordLog({
       time: firedAt,
       level: 'error',
-      service: 'worker',
+      service: 'api',
       event: 'alert.fired',
       message,
       fields: {
@@ -384,32 +390,26 @@ export class ObservabilityService {
   }
 
   /**
-   * Throttled wrapper called by the worker loop.
-   * @returns {Promise<ObsAlert | null>}
+   * Runs the SLO alert check on a timer, independent of worker jobs, so a dead or busy
+   * worker still fires the queue-age alert. Returns the stop function.
+   * @param {number} [intervalMs]
    */
-  async maybeCheckSloAlert() {
-    const nowMs = this.now().getTime();
-    if (
-      this.lastAlertCheckAt !== null &&
-      nowMs - this.lastAlertCheckAt < this.checkIntervalMs
-    ) {
-      return null;
-    }
-    this.lastAlertCheckAt = nowMs;
-    try {
-      return await this.checkSloAlert();
-    } catch (err) {
-      this.#emitPino(
-        'warn',
-        {
-          service: 'observability',
-          event: 'alert.check-failed',
-          error: err instanceof Error ? err.message : 'unknown',
-        },
-        'Could not evaluate the SLO alert',
-      );
-      return null;
-    }
+  startAlertMonitor(intervalMs = 5_000) {
+    const timer = setInterval(() => {
+      this.checkSloAlert().catch((err) => {
+        this.#emitPino(
+          'warn',
+          {
+            service: 'observability',
+            event: 'alert.check-failed',
+            error: err instanceof Error ? err.message : 'unknown',
+          },
+          'Could not evaluate the SLO alert',
+        );
+      });
+    }, intervalMs);
+    timer.unref?.();
+    return () => clearInterval(timer);
   }
 
   /**

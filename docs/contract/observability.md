@@ -195,10 +195,17 @@ about the submission, such as an appeal, have their own traces and are found in 
 - An empty history gives `null` for percentiles/attainment/share and `met: null`.
 - **SLO**: 95% of submissions get a final judge result within `thresholdSeconds` of
   acceptance (default 60, `OBS_SLO_THRESHOLD_SECONDS`). A submission's judge time is the
-  duration of its `judge.total` span.
-- **Alert rule `judge-slo-breach`**: the worker evaluates on each job (throttled to every
-  5 seconds) whether `max(p95 judge time over the last 15 minutes, oldest queued job age)`
-  is greater than the SLO threshold. When it is and no alert for the rule fired in the
-  last 60 seconds, it inserts one row in `obs_alerts` and one `error` log row
-  (`event: "alert.fired"`, same timestamp) in `obs_logs`. That history is the proof the
-  alert fired; the `history` array is newest first (max 20).
+  duration of its `judge.total` span. A `judge.total` span with `status: "error"` (a
+  failed job that delivered no result) counts as a submission that did not meet the SLO
+  and is excluded from the `judge` p50/p95 latency percentiles; `slo.samples` counts every
+  `judge.total` span and `slo.withinThreshold` counts only successful spans within the
+  threshold.
+- **Alert rule `judge-slo-breach`**: the API evaluates the rule on a 5-second timer,
+  whether or not the worker is running or a job just finished, so a dead or busy worker
+  still fires the queue-age alert. Each check compares
+  `max(p95 judge time over the last 15 minutes, oldest queued job age)` (p95 over
+  successful `judge.total` spans) with the SLO threshold. When it is greater and no alert
+  for the rule fired in the last 60 seconds, it inserts one row in `obs_alerts` and one
+  `error` log row (`service: "api"`, `event: "alert.fired"`, same timestamp) in
+  `obs_logs`. That history is the proof the alert fired; the `history` array is newest
+  first (max 20).
