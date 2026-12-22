@@ -161,7 +161,8 @@ appeals/`, `GET /submissions/:id/events`) — Quang Vinh.
     (`postgres:16-alpine`, migration mới nhất, đã xoá container): **385/385 pass**.
 - **Còn lại:** T12 vẫn chờ T14 load test của Dương để có ảnh/log `alert.fired` thật; T16
   chờ T04/T05 (`/version`, deploy/rollback), T13/T14 (`load/`), T17 (tag `pa5`, video),
-  T18 (`ACCESS.md`, zip). Chưa push nhánh `fix/pa5-observability-alert` (Tier 2).
+  T18 (`ACCESS.md`, zip). Đã push nhánh và mở PR #59 vào `dev` (Tier 2 đã được duyệt);
+  `quality` và `sandbox` xanh, `eval-gate` còn chạy.
 
 ## T06, T07, T20, T08, T09 — Appeals, sửa điểm, Publish và SSE (Quang Vinh / Claude Code)
 
