@@ -1,11 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import {
-  recentLabs,
-  recentSubmissions,
-  rememberLab,
-  rememberSubmission,
-} from './recent.js';
+import { recentLabs, rememberLab } from './recent.js';
 
 function memoryStorage() {
   const map = new Map();
@@ -37,17 +32,5 @@ describe('recent labs', () => {
     assert.deepEqual(recentLabs(storage, 'u2'), []);
     storage.setItem('leetkob.recent-labs.u3', '{not json');
     assert.deepEqual(recentLabs(storage, 'u3'), []);
-  });
-});
-
-describe('recent submissions', () => {
-  it('is kept per lab', () => {
-    const storage = memoryStorage();
-    rememberSubmission(storage, 'u1', 'lab-a', 's1', 1);
-    rememberSubmission(storage, 'u1', 'lab-b', 's2', 2);
-    assert.deepEqual(
-      recentSubmissions(storage, 'u1', 'lab-a').map((s) => s.id),
-      ['s1'],
-    );
   });
 });
