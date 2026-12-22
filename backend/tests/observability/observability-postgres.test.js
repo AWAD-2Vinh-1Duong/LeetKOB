@@ -1,6 +1,10 @@
 // PostgreSQL tests for the observability store and the judge job trace columns.
 import { describe, test, before, beforeEach, after } from 'node:test';
 import assert from 'node:assert/strict';
+import request from 'supertest';
+import { SignJWT } from 'jose';
+import { createApp } from '../../src/app.js';
+import { createWorkerContainer } from '../../src/container.js';
 import { createPool } from '../../src/shared/db.js';
 import { PostgresObservabilityRepository } from '../../src/modules/observability/repository/observability.repository.postgres.js';
 import { PostgresJudgeJobsRepository } from '../../src/modules/grading/repository/judge-jobs.repository.postgres.js';
@@ -246,6 +250,41 @@ describe('observability repository (PostgreSQL)', { skip: !hasDb }, () => {
     assert.equal(recent.length, 2);
     assert.equal(recent[0].message, 'second');
     assert.equal(recent[0].firedAt, '2026-12-22T10:02:00.000Z');
+  });
+
+  test('one trace runs from the HTTP request through the stored queue to the saved verdict', async () => {
+    const secret = 'test-secret-not-a-real-one-0123456789';
+    const auth = await new SignJWT({ sub: 's1', role: 'student' })
+      .setProtectedHeader({ alg: 'HS256' })
+      .setExpirationTime('1h')
+      .sign(new TextEncoder().encode(secret));
+    await pool.query('DELETE FROM submissions');
+    const res = await request(createApp({ jwtSecret: secret, pool }))
+      .post('/labs/lab-1/submissions')
+      .set('Authorization', `Bearer ${auth}`)
+      .set('Idempotency-Key', 'trace-1')
+      .set('traceparent', `00-${TRACE_ID}-${PARENT_SPAN}-01`)
+      .send({ language: 'cpp', source: 'int main() {}' });
+    assert.equal(res.status, 202, JSON.stringify(res.body));
+    const { worker } = createWorkerContainer({
+      pool,
+      evaluator: async () => ({ verdicts: [] }),
+    });
+    assert.equal((await worker.runOnce())?.outcome, 'completed');
+
+    const { rows } = await pool.query(
+      `SELECT DISTINCT name, trace_id FROM obs_spans WHERE submission_id = $1`,
+      [res.body.id],
+    );
+    const names = rows.map((r) => r.name);
+    for (const name of [
+      'queue.enqueue',
+      'queue.claim',
+      'judge.total',
+      'judge.save',
+    ])
+      assert.ok(names.includes(name), `${name} in ${names}`);
+    assert.deepEqual([...new Set(rows.map((r) => r.trace_id))], [TRACE_ID]);
   });
 
   test('judge_jobs keeps requestId and traceparent through enqueue, claim and queueStats', async () => {

@@ -613,6 +613,51 @@ describe('SLO alert and log redaction', () => {
     assert.equal(trace.durationMs, 200);
   });
 
+  test('getTrace keeps the judging trace when a later request is about the submission', async () => {
+    const repository = new InMemoryObservabilityRepository();
+    const service = new ObservabilityService({
+      repository,
+      logger: /** @type {any} */ ({ error: () => {} }),
+      now: () => NOW,
+    });
+    /** @param {string} id @param {string} traceId @param {string} service_ @param {string} name @param {string} time */
+    const span = (id, traceId, service_, name, time) =>
+      service.recordSpan({
+        id,
+        traceId,
+        name,
+        service: service_,
+        submissionId: 'sub',
+        startedAt: time,
+        endedAt: time,
+        durationMs: 0,
+      });
+    await span(
+      '1',
+      'judging',
+      'api',
+      'http.request',
+      '2026-12-22T10:00:00.000Z',
+    );
+    await span(
+      '2',
+      'judging',
+      'worker',
+      'judge.total',
+      '2026-12-22T10:00:01.000Z',
+    );
+    await span(
+      '3',
+      'appeal',
+      'api',
+      'http.request',
+      '2026-12-22T11:00:00.000Z',
+    );
+    const trace = await service.getTrace('sub');
+    assert.equal(trace.traceId, 'judging');
+    assert.equal(trace.spans.length, 2);
+  });
+
   test('recordLog drops forbidden fields and redacts email-shaped values before storage', async () => {
     const repository = new InMemoryObservabilityRepository();
     const service = new ObservabilityService({ repository, now: () => NOW });
