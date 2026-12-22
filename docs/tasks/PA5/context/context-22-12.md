@@ -115,7 +115,9 @@ appeals/`, `GET /submissions/:id/events`) — Quang Vinh.
   - T17 (tag `pa5`, deploy đúng commit, video walkthrough) — Dương.
   - T18 (`ACCESS.md` + đóng zip) — Dương.
 - `AI-LOG.md`: thêm entry nháp 2026-12-22 ở đầu file (Changed/Rejected để trống cho người
-  viết; chi phí 1 lab thực chờ đo sau T14).
+  viết; chi phí 1 lab thực chờ đo sau T14). Entry của Quang Vinh sau đó được tách thành ba
+  entry riêng theo từng lần hỏi (1/3, 2/3, 3/3) để thể hiện trao đổi qua lại với AI; entry
+  của Thế Vinh giữ nguyên.
 - Checklist: tick T02, T10, T11, T15; T12 ghi chú code xong chờ T14 để alert firing;
   T16 để mở.
 
@@ -131,3 +133,33 @@ appeals/`, `GET /submissions/:id/events`) — Quang Vinh.
 - Ghi nhận giới hạn: cooldown alert kiểm tra `lastAlertByRule` rồi mới insert, nếu chạy
   nhiều worker replica có thể firing trùng trong cùng thời điểm (hiện deployment 1
   worker); chưa xử lý.
+
+## T06, T07, T20, T08, T09 — Appeals, sửa điểm, Publish và SSE (Quang Vinh / Claude Code)
+
+- Contract mới `docs/contract/appeals.md`; sửa `publish-lab.md` (rev 2), `review-queue.md` (rev 3), `labs-and-submission-status.md` (rev 2).
+- Migration `1796400000000_appeals.sql`: `appeals` (`UNIQUE (verdict_id)`), `mark_changes`, `submissions.accepted`, trigger `NOTIFY submission_events`. Đã chạy up/down/up trên PostgreSQL 16 tạm.
+- Module `backend/src/modules/appeals/`: khiếu nại, quyết định, danh sách điểm, sửa điểm sau Publish. Điểm và log thay đổi ghi trong một transaction có khoá dòng.
+- Lỗi có sẵn đã sửa:
+  - Bài không qua test vẫn được coi là 0 khoản trừ; nay được 0 điểm (FAQ-04).
+  - Publish không kiểm tra hạn nộp, không chờ bài đang chấm, và key mới tạo publication mới; nay `409 lab-still-open` / `judging-pending` và mỗi lab chỉ publish một lần (FAQ-12). Sau Publish, quyết định trong review queue bị khoá (`409 lab-published`).
+  - Trace bị đứt ở hàng đợi khi dùng PostgreSQL: `insertIfAbsent` tạo `judge_jobs` không có `request_id`/`traceparent`, nên `enqueue` sau đó không ghi gì. Test cũ gọi thẳng `enqueue` nên không thấy. Đã thêm test từ HTTP tới worker.
+  - `getTrace` lấy trace của span cuối, nên bài có khiếu nại sẽ hiện trace của request khiếu nại; nay chọn trace có span của worker.
+- SSE `GET /submissions/:id/events`: `LISTEN` trên một kết nối dùng chung; `Caddyfile` thêm route `flush_interval -1`. Frontend đọc bằng `fetch`, mất kết nối thì nối lại và polling.
+- Trang mới: kết quả và khiếu nại của sinh viên (trong trang bài nộp), `/labs/:labId/results` cho TA. Danh sách bài nộp của sinh viên lấy từ server (`GET /labs/:labId/submissions/mine`), không còn từ `localStorage`.
+- Kiểm chứng: đi đủ 6 bước bằng Chrome qua Caddy HTTPS ở máy local với worker và sandbox Docker thật, `MODEL_OFF=1`; trạng thái, điểm, lý do từ chối và điểm sửa đều tự hiện, không reload.
+- Chưa làm: chưa deploy lên VM, chưa chạy với model thật. Khi deploy cần chạy migration mới và khởi động lại Caddy.
+
+### Rà soát lại T06–T09, T20
+
+Hai lượt review (Claude Code và một bản review do Quang Vinh cung cấp). Mỗi lỗi backend dưới đây có test hồi quy, trừ khi ghi khác:
+
+- **Publish và worker:** Publish đọc verdict trước rồi mới đếm bài chưa chấm, nên bỏ sót verdict ghi ở giữa. Nay đếm trước, đọc verdict sau.
+- **Publish và nộp bài:** bài qua kiểm tra hạn nộp có thể được lưu sau khi Publish. Nay việc lưu bài khoá dòng `labs` (`FOR SHARE`) và trả `409 lab-closed` nếu đã publish.
+- **Job kẹt:** worker bị kill để lại job `running` mãi, nên lab không publish được. Nay worker gia hạn job; quá 2 phút không gia hạn thì worker khác lấy lại, hết lượt thì chuyển `failed`.
+- **Docker lỗi:** trước đây tính là bài sai (0 điểm). Nay `runInSandbox` ném lỗi để job được thử lại. Ba lượt thử chạy liền nhau, nên Docker hỏng lâu thì bài vẫn thành `failed`.
+- **Chưa có kết quả test (`accepted = null`):** không còn được 10 điểm, mà là 0 cho tới khi TA sửa.
+- **Lab publish trước hạn từ PA4:** không nhận bài mới; bài nộp sau thời điểm publish không có điểm.
+- **Sửa điểm:** bắt buộc `Idempotency-Key`; gửi lại request cũ không ghi đè điểm mới.
+- **Truy vấn:** quyết định khiếu nại chỉ đọc một bài. Phân trang vẫn làm trong bộ nhớ, sau khi SQL đã lọc bài cuối hoặc bài có khiếu nại.
+- **Frontend:** GET cũ về muộn không đè dữ liệu SSE; SSE im lặng 45 giây thì nối lại; gỡ listener sau mỗi lần chờ; bộ lọc khiếu nại và số pending của cả lab; làm mới lỗi không xoá chữ đang gõ (thử bằng Chrome ở trang TA); xoá cache khi đổi người dùng (chưa có test).
+- **Còn lại, thuộc phần observability (chưa sửa):** alert SLO chỉ được kiểm tra khi worker chấm xong một job, nên worker chết thì không kêu; các lần chấm lỗi nhanh vẫn được tính là đạt SLO.
