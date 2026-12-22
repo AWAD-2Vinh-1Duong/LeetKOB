@@ -32,7 +32,7 @@
 
 ## Giai đoạn 1: Deployment `pa5`, Versioning & Rollback — Nhóm B (18/12 – 19/12/2026)
 
-- [ ] **T04** — **Thêm endpoint `GET /version` và footer hiển thị commit SHA**
+- [x] **T04** — **Thêm endpoint `GET /version` và footer hiển thị commit SHA**
   - **Phụ trách:** `@Dương`
   - **Phụ thuộc:** `T01`
   - **Chi tiết:** Hiện tại chưa có `/version` hay SHA footer trong `backend/src/app.js` và `frontend/src/app/layout/AppShell.jsx`. Truyền `APP_COMMIT_SHA` qua build args trong `docker-compose.yml` (`backend/Dockerfile.app`, `frontend/Dockerfile`), expose `GET /version` (trả `{ commit, version, tag }`) và hiển thị commit hash rút gọn trên footer của `AppShell.jsx`. Kèm contract/unit test.
@@ -40,12 +40,14 @@
     Sử dụng lệnh sau để GET/version ở local: curl -ik https://localhost/api/version HTTP/2 200  
     -i: Hiển thị mã trạng thái HTTP (HTTP/2 200, 502,...) và header (x-request-id,...) để dễ biết lỗi nếu có.  
     -k: Bỏ qua cảnh báo chứng chỉ TLS tự ký của Caddy trên localhost.
+  - **Kết quả 23/12:** PR #61 (`60ba8de`, `ea3f5a2`) — `GET /version` public trả `{ commit, version, tag }`, contract `docs/contract/version.md`, test `backend/tests/version/version.test.js`; build args `APP_COMMIT_SHA`/`APP_VERSION`/`APP_TAG` trong compose + 2 Dockerfile; footer `AppShell` hiển thị 7 ký tự đầu của `VITE_APP_COMMIT_SHA`.
 
-- [ ] **T05** — **Tài liệu hóa quy trình Deploy & Rollback**
-  - **Phụ trách:** `@Dương`
+- [x] **T05** — **Tài liệu hóa quy trình Deploy & Rollback**
+  - **Phụ trách:** `@Dương` (Thế Vinh làm thay 23/12 do Dương chưa cập nhật)
   - **Phụ thuộc:** `T04`
   - **Chi tiết:** Ghi rõ trong bản nháp `PA5.md`: lệnh deploy lên Azure VM (`docker compose`), nơi lưu biến môi trường từng môi trường (không ghi giá trị secret), và lệnh rollback về tag/image trước đó (kèm cách kiểm tra `/version` sau rollback).
   - **Tiêu chí xong:** Có mục Deploy & Rollback rõ ràng, làm được ngay trong tình huống khẩn cấp.
+  - **Kết quả 23/12:** `PA5.md` mục 1 ghi `~/LeetKOB/.env`, nơi lưu cấu hình local/CI, lệnh deploy/rollback với `APP_COMMIT_SHA`/`APP_TAG`, kiểm tra `/version` + footer, cách seed và lùi migration bằng `node-pg-migrate down`.
 
 ---
 
@@ -158,7 +160,7 @@
     7. _Follow-up_ (mỗi mục có người phụ trách + trạng thái; tối thiểu **1 mục đã xong** và **1 mục cải thiện khả năng phát hiện**).
   - **Tiêu chí xong:** Đủ 7 mục, không đổ lỗi chung chung, mọi dẫn chứng khớp timestamp.
 
-- [ ] **T16** — **Cập nhật `PA5.md`, `AI-LOG.md` và `SELF_ASSESSMENT_REPORT.md`** _(đã điền phần observability/postmortem/FAQ/CI 22/12; chờ T04/T05/T08/T09/T13/T14/T17 để chốt)_
+- [ ] **T16** — **Cập nhật `PA5.md`, `AI-LOG.md` và `SELF_ASSESSMENT_REPORT.md`** _(đã điền observability/postmortem/FAQ/CI/version/deploy 23/12; chờ T13/T14/T17/T18 để chốt số liệu)_
   - **Phụ trách:** `@Thế Vinh` (phối hợp `@Dương`, `@Quang Vinh`)
   - **Phụ thuộc:** `T05`, `T08`, `T09`, `T12`, `T14`, `T15`
   - **Chi tiết:**

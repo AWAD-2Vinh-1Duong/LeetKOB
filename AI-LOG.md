@@ -2,6 +2,14 @@
 
 Khi ghi AI Log thì phải ghi ở trên cùng.
 
+## 2026-12-23 — PA#5: Tài liệu deploy/rollback T05 và rebase bỏ T04 trùng (Thế Vinh)
+
+Tool: OpenCode
+Asked for: Sau khi PR #60 bị conflict do Dương đã merge T04 (PR #61) vào `dev`, xử lý conflict: bỏ bản T04 trùng, giữ lại T05 (tài liệu deploy/rollback) trên nền `dev` mới.
+Kept: `PA5.md` mục 1 ghi `~/LeetKOB/.env`, nơi lưu cấu hình local/CI, lệnh deploy/rollback với `APP_COMMIT_SHA`/`APP_TAG` khớp implementation T04 của Dương, kiểm tra `/version` + footer, seed DB mới và lùi migration bằng `node-pg-migrate down`; tick T04/T05 trong checklist; `context-23-12.md`. Nhánh `feat/pa5-version` reset về `origin/dev` (bỏ 3 commit T04 trùng) rồi force-push cập nhật PR #60 thành PR T05; `npm run check` xanh (326 backend + 44 frontend).
+Changed:
+Rejected:
+
 ## 2026-12-22 — PA#5: Version endpoint và footer SHA (T04, Dương)
 
 Tool: Codex

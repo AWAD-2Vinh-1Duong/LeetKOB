@@ -15,34 +15,49 @@
 ## 1. Public Deployment, Versioning & Rollback
 
 - **Public Deployment URL (HTTPS):** `https://172.198.70.170.sslip.io`
-- **Version Endpoint:** `https://172.198.70.170.sslip.io/version` (hoặc footer trên giao diện Web UI) — trả về commit SHA trùng khớp với tag `pa5`: `<commit-sha-cua-tag-pa5>`.
+- **Version Endpoint:** `https://172.198.70.170.sslip.io/version` — trả JSON `{ commit, version, tag }` (ba chuỗi): `commit` là short SHA của commit đang chạy, trùng với tag `pa5`: `<commit-sha-cua-tag-pa5>`; `version` lấy từ `backend/package.json`; `tag` là git tag lúc build (`pa5`). Footer trên Web UI (`AppShell`) hiển thị 7 ký tự đầu của `APP_COMMIT_SHA` (build-time `VITE_APP_COMMIT_SHA`). Contract: [`docs/contract/version.md`](docs/contract/version.md).
 - **Access Credentials:** Xem file `ACCESS.md` đi kèm trong file `.zip` nộp trên Classroom _(đã thêm vào `.gitignore`, tuyệt đối không commit lên Git)_. Bao gồm: tài khoản mọi role (Admin, TA 1, TA 2, Student 1, Student 2) và quyền **read-only** vào Observability dashboard.
 
 ### How to Deploy
 
-- **Hạ tầng:** Azure VM chạy Docker Compose (`postgres`, `migrate`, `api`, `worker`, `caddy` + frontend build, `9router`).
+- **Hạ tầng:** Azure VM chạy Docker Compose (`postgres`, `migrate`, `api`, `worker`, `caddy` + frontend build, `9router`). Thư mục dự án trên VM: `~/LeetKOB`.
 - **Nơi lưu cấu hình từng môi trường:**
-  - Local dev: `.env` (sao chép từ `.env.example`).
-  - Production (Azure VM): `<duong-dan-file-env-tren-vm>` (chỉ ghi đường dẫn, **không** ghi giá trị secret).
-- **Lệnh triển khai:**
+  - Local dev: `.env` ở thư mục gốc repo (sao chép từ `.env.example`, không commit). Muốn `/version`/footer hiện SHA khi dev local thì đặt `APP_COMMIT_SHA=$(git rev-parse --short HEAD)` khi chạy backend và `VITE_APP_COMMIT_SHA=$(git rev-parse --short HEAD)` khi chạy frontend (mặc định là `dev`).
+  - Production (Azure VM): `~/LeetKOB/.env` (chỉ nơi lưu, **không** ghi giá trị secret vào tài liệu/repo). `APP_COMMIT_SHA`, `APP_VERSION` (tùy chọn), `APP_TAG` không nằm trong `.env` mà truyền từ shell vào build args + runtime env của `api`/`worker` qua `docker compose` (và build arg `APP_COMMIT_SHA` cho Caddy/frontend).
+  - CI (`eval-gate`): GitHub Actions repository secrets `LLM_BASE_URL`, `LLM_MODEL`, `LLM_API_KEY`, `LLM_INPUT_USD_PER_MTOK`, `LLM_OUTPUT_USD_PER_MTOK`.
+- **Lệnh triển khai (một lệnh, chạy trên VM):**
   ```bash
+  cd ~/LeetKOB
   git fetch --tags
-  git checkout <tag-hoac-commit>
-  APP_COMMIT_SHA=$(git rev-parse --short HEAD) docker compose up -d --build
+  git checkout pa5
+  APP_COMMIT_SHA=$(git rev-parse --short HEAD) \
+  APP_TAG=$(git describe --tags --exact-match 2>/dev/null || true) \
+  docker compose up -d --build
   ```
+  `docker compose up` tự chạy service `migrate` (migration mới) trước khi bật `api`/`worker`, rồi build lại API/worker/Caddy với đúng `APP_COMMIT_SHA`/`APP_TAG`.
+  - Kiểm tra sau khi deploy: `curl -sS https://172.198.70.170.sslip.io/version` phải trả `commit` khớp `git rev-parse --short pa5`, `tag` là `"pa5"`; footer Web UI hiển thị cùng commit.
+  - Nếu database mới tinh (chưa seed tài khoản): `docker compose run --rm api node scripts/seed-pa3.js` (tạo các tài khoản thử, gồm `observer@leettkob.dev`).
 
 ### How to Rollback
 
 ```bash
+cd ~/LeetKOB
 # 1. Chuyển về tag/commit ổn định trước đó (ví dụ pa4 hoặc tag bản trước)
+git fetch --tags
 git checkout <previous-tag-or-sha>
-# 2. Build và khởi động lại dịch vụ
-APP_COMMIT_SHA=$(git rev-parse --short HEAD) docker compose up -d --build
+# 2. Build lại và khởi động các service với đúng SHA cũ
+APP_COMMIT_SHA=$(git rev-parse --short HEAD) \
+APP_TAG=$(git describe --tags --exact-match 2>/dev/null || true) \
+docker compose up -d --build
 # 3. Xác minh lại phiên bản đang chạy
 curl -sS https://172.198.70.170.sslip.io/version
 ```
 
-_(Ghi chú thêm nếu có rollback database migration: `<lenh-migrate-down-neu-can>`.)_
+- Nếu bản mới có migration cần lùi (schema không tương thích ngược): dừng `api`/`worker`, lùi đúng số migration mới (mỗi lệnh lùi 1 bước), rồi rollback code như trên và `docker compose up -d --build`:
+  ```bash
+  docker compose stop api worker
+  docker compose run --rm migrate /app/node_modules/.bin/node-pg-migrate down
+  ```
 
 ---
 
