@@ -2,11 +2,10 @@ import { useMutation } from '@tanstack/react-query';
 import { Send } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
-import { useApi, useSession } from '@/features/auth/context/session-context.js';
+import { useApi } from '@/features/auth/context/session-context.js';
 import { newIdempotencyKey } from '@/shared/api/client.js';
 import { ProblemNotice } from '@/shared/components/Notice.jsx';
 import { useUnsavedWarning } from '@/shared/hooks/use-unsaved-warning.js';
-import { rememberSubmission } from '@/shared/lib/recent.js';
 import { Button } from '@/shared/ui/button.jsx';
 import { Label } from '@/shared/ui/label.jsx';
 import { CodeEditor } from './CodeEditor.jsx';
@@ -17,7 +16,6 @@ const MAX_BYTES = 65_536;
 /** @param {{ labId: string, open: boolean }} props */
 export function SubmitForm({ labId, open }) {
   const api = useApi();
-  const { session } = useSession();
   const navigate = useNavigate();
   const [source, setSource] = useState('');
   // One key per attempt: a retry after a network error reuses it, so the server
@@ -40,8 +38,6 @@ export function SubmitForm({ labId, open }) {
     },
     onSuccess: (submission) => {
       attempt.current = null;
-      if (session)
-        rememberSubmission(localStorage, session.userId, labId, submission.id);
       navigate(`/submissions/${submission.id}`);
     },
   });

@@ -1,14 +1,13 @@
-import { useQuery } from '@tanstack/react-query';
 import { cn } from 'cn';
 import { ArrowLeft, Check, X } from 'lucide-react';
 import { Link, useParams } from 'react-router';
-import { useApi } from '@/features/auth/context/session-context.js';
+import { ResultPanel } from '@/features/appeals/components/ResultPanel.jsx';
+import { useSession } from '@/features/auth/context/session-context.js';
 import { ProblemNotice } from '@/shared/components/Notice.jsx';
 import { Page } from '@/shared/components/Page.jsx';
 import { formatDateTime } from '@/shared/lib/time.js';
 import { Skeleton } from '@/shared/ui/skeleton.jsx';
-import { pollInterval } from '../lib/submission-status.js';
-import { getSubmission, submissionQueryKey } from '../api/submissions.api.js';
+import { useLiveSubmission } from '../hooks/use-live-submission.js';
 
 /** @typedef {import('../api/submissions.api.js').SubmissionStatus} SubmissionStatus */
 
@@ -52,12 +51,8 @@ const COPY = {
 
 export function SubmissionStatusPage() {
   const { submissionId = '' } = useParams();
-  const api = useApi();
-  const submission = useQuery({
-    queryKey: submissionQueryKey(submissionId),
-    queryFn: () => getSubmission(api, submissionId),
-    refetchInterval: (query) => pollInterval(query.state.data?.status),
-  });
+  const { session } = useSession();
+  const { submission, live } = useLiveSubmission(submissionId);
 
   if (submission.isPending) {
     return (
@@ -67,7 +62,8 @@ export function SubmissionStatusPage() {
       </Page>
     );
   }
-  if (submission.isError) {
+  // A failed refresh keeps the page: the student may be writing an appeal.
+  if (submission.isLoadingError) {
     return (
       <Page className="max-w-3xl">
         <ProblemNotice error={submission.error} />
@@ -78,7 +74,12 @@ export function SubmissionStatusPage() {
   const { data } = submission;
   const failed = data.status === 'failed';
   const current = failed ? -1 : STEPS.findIndex((step) => step === data.status);
-  const copy = COPY[data.status];
+  const copy = data.result
+    ? {
+        title: 'Marks are out',
+        body: 'Your TA reviewed this lab and published the marks.',
+      }
+    : COPY[data.status];
 
   return (
     <Page className="max-w-3xl">
@@ -104,7 +105,7 @@ export function SubmissionStatusPage() {
             <span className="absolute inline-flex size-full animate-ping rounded-full bg-grape/60" />
             <span className="relative inline-flex size-2.5 rounded-full bg-grape" />
           </span>
-          Live
+          {live ? 'Live' : 'Connecting…'}
         </p>
       )}
 
@@ -165,22 +166,28 @@ export function SubmissionStatusPage() {
           <X aria-hidden="true" className="size-5" /> Not judged
         </p>
       )}
-      {data.deduction !== undefined && (
-        <div className="mt-10 flex items-baseline gap-4 rounded-2xl border border-line bg-card p-6">
-          <span
-            className={cn(
-              'font-display text-5xl font-extrabold tabular-nums',
-              data.deduction > 0 ? 'text-coral-ink' : 'text-mint-ink',
-            )}
-          >
-            {data.deduction > 0 ? `−${data.deduction}` : '0'}
-          </span>
-          <span className="text-ink-soft">
-            {data.deduction > 0
-              ? 'marks deducted after your TA reviewed the rule checks.'
-              : 'marks deducted. Every rule check passed.'}
-          </span>
-        </div>
+      {data.accepted !== undefined && (
+        <p
+          className={cn(
+            'mt-8 flex items-center gap-2 font-semibold',
+            data.accepted ? 'text-mint-ink' : 'text-coral-ink',
+          )}
+        >
+          {data.accepted ? (
+            <Check aria-hidden="true" className="size-5" />
+          ) : (
+            <X aria-hidden="true" className="size-5" />
+          )}
+          {data.accepted
+            ? 'Accepted: every test passed'
+            : 'Not accepted: it does not compile or a test failed'}
+        </p>
+      )}
+      {(data.status === 'judged' || data.result) && (
+        <ResultPanel
+          submission={data}
+          canAppeal={session?.userId === data.studentId}
+        />
       )}
     </Page>
   );

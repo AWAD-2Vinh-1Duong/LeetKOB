@@ -90,7 +90,7 @@ export function CreateLabPage() {
             <Field
               label="Deadline"
               htmlFor="deadline"
-              hint="In your local time."
+              hint="In your local time. You can publish marks only after it has passed."
             >
               <Input
                 id="deadline"
