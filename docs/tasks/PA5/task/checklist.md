@@ -37,6 +37,9 @@
   - **Phụ thuộc:** `T01`
   - **Chi tiết:** Hiện tại chưa có `/version` hay SHA footer trong `backend/src/app.js` và `frontend/src/app/layout/AppShell.jsx`. Truyền `APP_COMMIT_SHA` qua build args trong `docker-compose.yml` (`backend/Dockerfile.app`, `frontend/Dockerfile`), expose `GET /version` (trả `{ commit, version, tag }`) và hiển thị commit hash rút gọn trên footer của `AppShell.jsx`. Kèm contract/unit test.
   - **Tiêu chí xong:** Mở `GET /version` và footer trên local đều hiển thị đúng SHA; `npm run check` xanh.
+    Sử dụng lệnh sau để GET/version ở local: curl -ik https://localhost/api/version HTTP/2 200  
+    -i: Hiển thị mã trạng thái HTTP (HTTP/2 200, 502,...) và header (x-request-id,...) để dễ biết lỗi nếu có.  
+    -k: Bỏ qua cảnh báo chứng chỉ TLS tự ký của Caddy trên localhost.
 
 - [ ] **T05** — **Tài liệu hóa quy trình Deploy & Rollback**
   - **Phụ trách:** `@Dương`
