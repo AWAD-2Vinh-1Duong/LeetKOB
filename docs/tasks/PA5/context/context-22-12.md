@@ -134,6 +134,36 @@ appeals/`, `GET /submissions/:id/events`) — Quang Vinh.
   nhiều worker replica có thể firing trùng trong cùng thời điểm (hiện deployment 1
   worker); chưa xử lý.
 
+## Sửa hai lỗi observability do review Appeals nêu (22/12, sau khi merge `dev`)
+
+- **Bối cảnh:** Quang Vinh đã merge Appeals/Publish/SSE vào `dev` (PR #58) và ghi 2 lỗi
+  còn lại thuộc observability trong `context-22-12.md`: alert chỉ kiểm tra khi worker chấm
+  xong job nên worker chết thì không kêu; các lần chấm lỗi nhanh vẫn được tính là đạt SLO.
+- **Alert kiểm tra định kỳ ở API:** `ObservabilityService.startAlertMonitor(intervalMs =
+5000)` chạy timer gọi `checkSloAlert()` và trả hàm dừng; `server.js` bật monitor khi
+  khởi động và dừng khi nhận SIGINT/SIGTERM. Bỏ `maybeCheckSloAlert` khỏi
+  `JudgeWorkerService`/`createWorkerContainer` (worker không còn quyết định alert);
+  log `alert.fired` ghi `service: 'api'`. Nhờ vậy job queued quá tuổi vẫn kêu khi worker
+  chết hoặc đang kẹt trong một job dài.
+- **Span lỗi không còn được tính đạt SLO:** `judgeDurations(since)` trả
+  `{ durationMs, status }` (memory + PostgreSQL); `slo.samples` vẫn đếm mọi span
+  `judge.total`, `slo.withinThreshold` chỉ đếm span `status: 'ok'` trong ngưỡng, còn
+  p50/p95 (dashboard + alert) chỉ tính span `ok`. Một job lỗi nhanh vì vậy làm giảm
+  attainment thay vì được tính là đạt.
+- **Hợp đồng & tài liệu:** cập nhật `docs/contract/observability.md` (SLO, alert rule,
+  log `alert.fired` service `api`) và `PA5.md` mục 4.
+- **Test:** thêm test monitor kêu khi có job queued 90 giây mà không chạy job nào (và
+  dừng sau khi gọi hàm stop), đổi test p95 để monitor tự kêu không cần job vừa xong,
+  thêm test span lỗi `status: error` không được tính đạt SLO và không lẫn vào p50/p95;
+  cập nhật test PostgreSQL cho `judgeDurations` trả `status`.
+- **Kiểm chứng:** `npm run check` xanh: lint, format:check, typecheck, **324 test backend**
+  - **44 test frontend** pass; chạy lại toàn bộ backend test với PostgreSQL 16 tạm
+    (`postgres:16-alpine`, migration mới nhất, đã xoá container): **385/385 pass**.
+- **Còn lại:** T12 vẫn chờ T14 load test của Dương để có ảnh/log `alert.fired` thật; T16
+  chờ T04/T05 (`/version`, deploy/rollback), T13/T14 (`load/`), T17 (tag `pa5`, video),
+  T18 (`ACCESS.md`, zip). Đã push nhánh và mở PR #59 vào `dev` (Tier 2 đã được duyệt);
+  `quality` và `sandbox` xanh, `eval-gate` còn chạy.
+
 ## T06, T07, T20, T08, T09 — Appeals, sửa điểm, Publish và SSE (Quang Vinh / Claude Code)
 
 - Contract mới `docs/contract/appeals.md`; sửa `publish-lab.md` (rev 2), `review-queue.md` (rev 3), `labs-and-submission-status.md` (rev 2).

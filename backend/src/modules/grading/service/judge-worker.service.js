@@ -24,7 +24,6 @@ import {
 /** @typedef {{
  *   recordLog(entry: Record<string, any>): Promise<void>,
  *   recordSpan(span: Record<string, any>): Promise<void>,
- *   maybeCheckSloAlert(): Promise<unknown>,
  * }} ObservabilityLike */
 /** @typedef {{ traceId: string, parentSpanId: string | null, requestId: string | null }} JobTrace */
 
@@ -255,7 +254,6 @@ export class JudgeWorkerService {
           status: outcome === 'completed' ? 'ok' : 'error',
           attributes: { jobId: job.id, workerId: this.workerId, outcome },
         });
-        await this.observability.maybeCheckSloAlert();
       }
     }
   }
