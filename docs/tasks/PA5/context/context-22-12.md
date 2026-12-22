@@ -193,3 +193,13 @@ Hai lượt review (Claude Code và một bản review do Quang Vinh cung cấp)
 - **Truy vấn:** quyết định khiếu nại chỉ đọc một bài. Phân trang vẫn làm trong bộ nhớ, sau khi SQL đã lọc bài cuối hoặc bài có khiếu nại.
 - **Frontend:** GET cũ về muộn không đè dữ liệu SSE; SSE im lặng 45 giây thì nối lại; gỡ listener sau mỗi lần chờ; bộ lọc khiếu nại và số pending của cả lab; làm mới lỗi không xoá chữ đang gõ (thử bằng Chrome ở trang TA); xoá cache khi đổi người dùng (chưa có test).
 - **Còn lại, thuộc phần observability (chưa sửa):** alert SLO chỉ được kiểm tra khi worker chấm xong một job, nên worker chết thì không kêu; các lần chấm lỗi nhanh vẫn được tính là đạt SLO.
+
+## T04 — Deployment version endpoint and footer
+
+- Added public `GET /version` with exactly `commit`, `version`, and `tag`; startup configuration reads only the three deployment metadata settings for this response. Defaults are `dev`, the backend package version, and an empty tag; whitespace-only settings use the defaults.
+- Added the endpoint contract and HTTP tests covering custom metadata, exact response shape, unauthenticated access, and unset/blank environment defaults.
+- Passed `APP_COMMIT_SHA`, optional `APP_VERSION`, and optional `APP_TAG` through Compose build arguments; backend images expose them as environment settings, with API/worker runtime overrides. The frontend bundles `VITE_APP_COMMIT_SHA` and displays its first seven characters in the responsive footer, falling back to `dev`.
+- Verification: `npm run check` passed outside the restricted sandbox (324 backend tests and 44 frontend tests). Sandbox HTTP/subprocess tests initially failed without diagnostics; the new version contract tests and full suite passed outside it. PostgreSQL/Docker integration modes were not enabled.
+- Frontend production builds passed both with `VITE_APP_COMMIT_SHA=abc1234def567890` (confirmed in the generated bundle) and without a supplied SHA. Docker image builds and deployment were not run. No commit or push.
+
+- Added the newest T04 entry to `AI-LOG.md`, including actual Changed/Rejected decisions, validation results, and unverified Docker/deployment limits.

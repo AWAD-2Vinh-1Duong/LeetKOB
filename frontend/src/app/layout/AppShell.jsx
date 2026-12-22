@@ -22,8 +22,9 @@ const navClass = ({ isActive }) =>
 
 export function AppShell() {
   const { session, signOut } = useSession();
+  const commit = import.meta.env.VITE_APP_COMMIT_SHA?.trim() || 'dev';
   return (
-    <div className="min-h-svh">
+    <div className="flex min-h-svh flex-col">
       <a
         href="#main"
         className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-lg focus:bg-card focus:px-3 focus:py-2"
@@ -73,9 +74,15 @@ export function AppShell() {
           </div>
         )}
       </header>
-      <main id="main">
+      <main id="main" className="flex-1">
         <Outlet />
       </main>
+      <footer className="border-t border-line px-5 py-3 text-center text-xs text-ink-soft sm:px-8">
+        Build{' '}
+        <span className="font-mono" title={commit}>
+          {commit.slice(0, 7)}
+        </span>
+      </footer>
     </div>
   );
 }

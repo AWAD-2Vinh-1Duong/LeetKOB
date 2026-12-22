@@ -9,6 +9,7 @@ const pool = createPool(config.databaseUrl);
 const costCap = Number(process.env.LLM_COST_CAP_PER_LAB_USD);
 const app = createApp({
   jwtSecret: config.jwtSecret,
+  versionInfo: config.versionInfo,
   pool,
   logger,
   sloThresholdSeconds: config.obsSloThresholdSeconds,

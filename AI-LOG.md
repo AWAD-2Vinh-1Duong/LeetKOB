@@ -2,6 +2,14 @@
 
 Khi ghi AI Log thì phải ghi ở trên cùng.
 
+## 2026-12-22 — PA#5: Version endpoint và footer SHA (T04, Dương)
+
+Tool: Codex
+Asked for: Triển khai T04 với phạm vi tối thiểu: endpoint public `GET /version`, footer SHA rút gọn, truyền metadata qua Docker/Compose, contract và test; không commit hoặc push.
+Kept: Contract `docs/contract/version.md`; API trả đúng ba trường `commit`, `version`, `tag`; cấu hình startup nhận `APP_COMMIT_SHA` / `APP_VERSION` / `APP_TAG`, mặc định `dev` / phiên bản backend package / chuỗi rỗng. Compose truyền build args và runtime env backend; frontend bundle `VITE_APP_COMMIT_SHA`, footer hiện 7 ký tự đầu hoặc `dev`. Contract tests kiểm tra HTTP 200 không cần đăng nhập, JSON shape và fallback khi biến chưa đặt hoặc để trống.
+Changed: Lint phát hiện import `loadVersion` chỉ dùng trong JSDoc; bổ sung kiểm chứng trực tiếp hàm này trong test fallback. Typecheck phát hiện fixture `InMemoryLabRepository` thiếu tham số bắt buộc; sửa fixture mới thành `{ labs: [], enrollments: [] }`. Các test HTTP/subprocess thất bại không có chẩn đoán trong sandbox; chạy lại ngoài sandbox xác nhận `npm run check` đạt (324 backend, 44 frontend). Build frontend đạt cả khi có SHA thử và khi không truyền SHA; xác nhận SHA thử có trong bundle.
+Rejected: Không trả env dump hoặc secret qua endpoint; không gọi API phụ chỉ để lấy footer khi build-time SHA vắng vì fallback `dev` đáp ứng yêu cầu. Không thay dependency, CI, migration hoặc observability. Chưa build Docker image, chạy PostgreSQL/Docker integration, deploy, commit hay push; task này không gọi model nên không có số liệu chi phí lab mới.
+
 ## 2026-12-22 — PA#5: Appeals, sửa điểm sau Publish và SSE (T06–T09, T20, Quang Vinh)
 
 Tool: Claude Code

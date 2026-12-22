@@ -8,6 +8,10 @@ COPY frontend/package.json frontend/
 RUN npm ci --omit=dev --ignore-scripts -w backend && npm cache clean --force
 COPY backend/src backend/src
 COPY backend/migrations backend/migrations
+ARG APP_COMMIT_SHA=dev
+ARG APP_VERSION
+ARG APP_TAG
+ENV APP_COMMIT_SHA=${APP_COMMIT_SHA} APP_VERSION=${APP_VERSION} APP_TAG=${APP_TAG}
 WORKDIR /app/backend
 
 FROM base AS api
