@@ -1,8 +1,10 @@
 import { createHash, randomUUID } from 'node:crypto';
+import { paginate } from '../../../shared/pagination.js';
 import { ProblemError } from '../../../shared/problems.js';
 import { traceIdFromTraceparent } from '../../../shared/trace.js';
 
 /** @typedef {import('../repository/submissions.repository.js').Submission} Submission */
+/** @typedef {import('../../appeals/service/marks.js').Result} Result */
 
 export class SubmissionService {
   /**
@@ -10,6 +12,8 @@ export class SubmissionService {
    *   labRepository: import('../../labs/repository/labs.repository.js').LabRepository,
    *   submissionRepository: import('../repository/submissions.repository.js').SubmissionRepository,
    *   judgeJobsRepository?: import('../../grading/repository/judge-jobs.repository.js').JudgeJobsRepository,
+   *   submissionEvents: import('../repository/submission-events.repository.js').SubmissionEventsRepository,
+   *   appealService: import('../../appeals/service/appeals.service.js').AppealService,
    *   observability?: import('../../observability/service/observability.service.js').ObservabilityService | null,
    *   now: () => Date,
    * }} deps
@@ -18,12 +22,16 @@ export class SubmissionService {
     labRepository,
     submissionRepository,
     judgeJobsRepository,
+    submissionEvents,
+    appealService,
     observability = null,
     now,
   }) {
     this.labRepository = labRepository;
     this.submissionRepository = submissionRepository;
     this.judgeJobsRepository = judgeJobsRepository;
+    this.submissionEvents = submissionEvents;
+    this.appealService = appealService;
     this.observability = observability;
     this.now = now;
   }
@@ -79,18 +87,30 @@ export class SubmissionService {
       );
     }
 
-    const { submission, created } =
-      await this.submissionRepository.insertIfAbsent({
-        id: randomUUID(),
-        labId,
-        studentId,
-        language,
-        source,
-        status: 'queued',
-        createdAt: now.toISOString(),
-        idempotencyKey,
-        fingerprint,
-      });
+    // A lab published before its deadline (possible until PA5) takes no more work either.
+    const inserted = (await this.judgeJobsRepository?.findPublishedAt(labId))
+      ? null
+      : await this.submissionRepository.insertIfAbsent(
+          {
+            id: randomUUID(),
+            labId,
+            studentId,
+            language,
+            source,
+            status: 'queued',
+            createdAt: now.toISOString(),
+            idempotencyKey,
+            fingerprint,
+          },
+          { requestId, traceparent },
+        );
+    if (!inserted) {
+      throw new ProblemError(
+        'lab-closed',
+        'The marks of this lab are already published.',
+      );
+    }
+    const { submission, created } = inserted;
     if (!created) return this.#replay(submission, fingerprint);
     if (this.judgeJobsRepository) {
       const enqueueStarted = this.now();
@@ -136,7 +156,7 @@ export class SubmissionService {
    * Anyone else gets the same 404 as for a missing id.
    * @param {import('../../labs/repository/labs.repository.js').Viewer} user
    * @param {string} id
-   * @returns {Promise<Submission & {deduction?:number}>}
+   * @returns {Promise<Submission & { deduction?: number, result?: Result }>}
    */
   async getVisible(user, id) {
     const submission = await this.submissionRepository.findById(id);
@@ -153,11 +173,38 @@ export class SubmissionService {
         `No submission "${id}" is open to you.`,
       );
     }
-    const deduction = await this.judgeJobsRepository?.publishedDeduction(
-      submission.labId,
-      id,
+    const published = await this.appealService.resultOf(id);
+    return { ...submission, ...published };
+  }
+
+  /**
+   * Calls `onChange` whenever something visible about the submission may have changed.
+   * @param {Submission} submission one from `getVisible`
+   * @param {() => void} onChange
+   * @returns {Promise<() => void>} stops it
+   */
+  async watch(submission, onChange) {
+    return this.submissionEvents.subscribe(
+      { submissionId: submission.id, labId: submission.labId },
+      onChange,
     );
-    return { ...submission, ...(deduction === undefined ? {} : { deduction }) };
+  }
+
+  /**
+   * A student's own submissions in a lab, newest first.
+   * @param {string} studentId
+   * @param {string} labId
+   * @param {unknown} cursor
+   */
+  async listMine(studentId, labId, cursor) {
+    if (!(await this.labRepository.findForStudent(labId, studentId))) {
+      throw new ProblemError(
+        'lab-not-found',
+        `No lab "${labId}" is open to you.`,
+      );
+    }
+    const mine = await this.submissionRepository.listByLab(labId, studentId);
+    return paginate(mine.reverse(), cursor, (s) => s.id);
   }
 
   /** @param {Submission} submission @param {string} fingerprint */

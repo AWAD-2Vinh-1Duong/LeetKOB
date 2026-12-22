@@ -17,6 +17,9 @@ export function createRequestLogging({
       const meta = /** @type {any} */ (req);
       const path = req.originalUrl.split('?')[0];
       if (path.startsWith('/observability')) return;
+      // An event stream lasts minutes; as a request duration it would hide real latency.
+      if (String(res.getHeader('content-type')).startsWith('text/event-stream'))
+        return;
 
       const endedAt = now();
       const startedMs =

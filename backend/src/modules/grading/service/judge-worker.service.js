@@ -1,3 +1,4 @@
+import { JOB_LEASE_MS } from '../repository/judge-jobs.repository.js';
 import { randomUUID } from 'node:crypto';
 import { decideConstraint } from './hard-rules.js';
 import {
@@ -18,7 +19,7 @@ import {
  *   source: string,
  *   identity?: import('./sanitize.js').Identity,
  * }): Promise<{ verdicts: import('./constraint-judge.js').JudgeVerdict[], call: CallRecord | null }> }} Judge */
-/** @typedef {(ctx: JobSubmissionContext) => Promise<{ verdicts: VerdictInput[], call?: CallRecord | null }>} SubmissionEvaluator */
+/** @typedef {(ctx: JobSubmissionContext) => Promise<{ verdicts: VerdictInput[], call?: CallRecord | null, accepted?: boolean }>} SubmissionEvaluator */
 /** @typedef {{ info: (...args: any[]) => void, error: (...args: any[]) => void }} WorkerLogger */
 /** @typedef {{
  *   recordLog(entry: Record<string, any>): Promise<void>,
@@ -90,6 +91,12 @@ export class JudgeWorkerService {
     const jobSpanId = randomSpanId();
     const log = this.#childLogger(trace, job);
     let outcome = 'completed';
+    const renewal = setInterval(() => {
+      this.judgeJobsRepository
+        .renewJob(job.id, this.workerId, this.now())
+        .catch((err) => log.error({ err }, 'Could not renew the job lease'));
+    }, JOB_LEASE_MS / 6);
+    renewal.unref();
 
     try {
       if (this.observability) {
@@ -125,7 +132,7 @@ export class JudgeWorkerService {
         );
       }
 
-      const { verdicts, call } = this.evaluator
+      const { verdicts, call, accepted } = this.evaluator
         ? await this.evaluator(ctx)
         : await this.#evaluateDefault(ctx, trace, jobSpanId, log);
 
@@ -148,6 +155,7 @@ export class JudgeWorkerService {
         job.submissionId,
         safeVerdicts,
         this.now(),
+        accepted ?? null,
       );
       const saveEnd = this.now();
       const counts = {
@@ -227,6 +235,7 @@ export class JudgeWorkerService {
       );
       return { job, outcome: 'failed' };
     } finally {
+      clearInterval(renewal);
       const ended = this.now();
       if (this.observability) {
         await this.observability.recordSpan({
@@ -310,7 +319,7 @@ export class JudgeWorkerService {
    * @param {JobTrace} [trace]
    * @param {string | null} [parentSpanId]
    * @param {WorkerLogger} [log]
-   * @returns {Promise<{ verdicts: VerdictInput[], call: CallRecord | null }>}
+   * @returns {Promise<{ verdicts: VerdictInput[], call: CallRecord | null, accepted?: boolean }>}
    */
   async #evaluateDefault(
     ctx,
@@ -332,7 +341,8 @@ export class JudgeWorkerService {
       requestId: trace.requestId,
     };
 
-    if (this.sandboxRunner && ctx.lab.tests.length > 0) {
+    const tested = Boolean(this.sandboxRunner) && ctx.lab.tests.length > 0;
+    if (tested) {
       const started = this.now();
       const accepted = await this.#runSandboxTests(ctx, trace, log);
       const ended = this.now();
@@ -356,7 +366,7 @@ export class JudgeWorkerService {
         });
       }
       if (!accepted) {
-        return { verdicts: [], call: null };
+        return { verdicts: [], call: null, accepted: false };
       }
     }
 
@@ -510,7 +520,8 @@ export class JudgeWorkerService {
       });
     });
 
-    return { verdicts, call };
+    // Without a sandbox run nothing is known about the tests, so nothing is claimed.
+    return { verdicts, call, ...(tested ? { accepted: true } : {}) };
   }
 
   /**

@@ -11,7 +11,7 @@ Hệ thống được thiết kế theo mô hình **Modular Monolith (Kiến tr�
 Kiến trúc hiện tại trên nhánh `dev` tổ chức mã nguồn **theo từng miền nghiệp vụ (Feature Modules)**:
 
 1. **Feature-Based Modularization (Vertical Slices):**
-   Mỗi tính năng/domain nghiệp vụ (`auth`, `labs`, `submissions`, `grading`) là một module độc lập đặt trong `src/modules/<module>/`. Bên trong mỗi module tự đóng gói các tầng:
+   Mỗi tính năng/domain nghiệp vụ (`auth`, `labs`, `submissions`, `grading`, `appeals`, `observability`) là một module độc lập đặt trong `src/modules/<module>/`. Bên trong mỗi module tự đóng gói các tầng:
    - `controller/`: Chứa `*.routes.js` (định tuyến HTTP, gắn middleware) và `*.controller.js` (đọc request, validate input bằng Zod, gọi service, trả response).
    - `service/`: Chứa `*.service.js` (logic nghiệp vụ lõi, xác thực quyền dựa trên dữ liệu, kiểm tra deadline, xử lý nghiệp vụ).
    - `repository/`: Chứa hợp đồng giao diện `*.repository.js` cùng hai bản hiện thực: `*.repository.postgres.js` (chạy thật) và `*.repository.memory.js` (chạy test).
