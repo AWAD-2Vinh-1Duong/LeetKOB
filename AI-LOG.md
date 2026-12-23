@@ -2,6 +2,14 @@
 
 Khi ghi AI Log thì phải ghi ở trên cùng.
 
+## 2026-12-23 — PA#5: Deploy, rollback và kiểm chứng phục hồi (T05, Dương)
+
+Tool: Codex
+Asked for: Hoàn thiện mục triển khai/versioning/rollback trong `PA5.md`, đánh dấu T05 và nhắc chốt SHA tag `pa5` ở T17.
+Kept: URL `/api/version` và placeholder SHA cuối; đường dẫn cấu hình local/VM và dữ liệu 9router ngoài Git; lệnh checkout/build/curl; kiểm chứng rollback trong subshell có EXIT trap phục hồi nhánh/commit ban đầu, rebuild và kiểm tra metadata. Đánh dấu T05 hoàn tất về tài liệu.
+Changed: Đối chiếu `backend/package.json`: hiện chỉ có migration up, chưa có script down. Nêu rõ không cần schema down cho rollback code tương thích, phải `pg_dump` trước down migration; phân biệt đường dẫn 9router trên host và named volume của Compose. Nhắc cập nhật SHA trong tài liệu sau tagging mà không di chuyển tag để tránh vòng lặp SHA.
+Rejected: Không chạy deploy, rollback, migration hay đọc secret trên VM; không coi việc hoàn tất tài liệu là bằng chứng VPS đã kiểm thử. Giữ placeholder SHA `pa5` tới T17.
+
 ## 2026-12-22 — PA#5: Version endpoint và footer SHA (T04, Dương)
 
 Tool: Codex

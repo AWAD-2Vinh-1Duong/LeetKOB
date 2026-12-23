@@ -15,34 +15,95 @@
 ## 1. Public Deployment, Versioning & Rollback
 
 - **Public Deployment URL (HTTPS):** `https://172.198.70.170.sslip.io`
-- **Version Endpoint:** `https://172.198.70.170.sslip.io/version` (hoặc footer trên giao diện Web UI) — trả về commit SHA trùng khớp với tag `pa5`: `<commit-sha-cua-tag-pa5>`.
+- **Version Endpoint:** `https://172.198.70.170.sslip.io/api/version` (hoặc footer trên giao diện Web UI) — trả về commit SHA trùng khớp với tag `pa5`: `<commit-sha-cua-tag-pa5>`.
 - **Access Credentials:** Xem file `ACCESS.md` đi kèm trong file `.zip` nộp trên Classroom _(đã thêm vào `.gitignore`, tuyệt đối không commit lên Git)_. Bao gồm: tài khoản mọi role (Admin, TA 1, TA 2, Student 1, Student 2) và quyền **read-only** vào Observability dashboard.
+
+### Configuration locations
+
+- Local dev: `~/LeetKOB/.env` (tạo từ `.env.example`).
+- Production (Azure VM): `/home/azureuser/LeetKOB/.env`.
+- `9router` data trên host: `/home/azureuser/.9router` (ngoài Git). Compose dùng named volume `9router-data`; đường dẫn host này không tự được bind mount vào container.
+- Chỉ ghi đường dẫn cấu hình; không đưa giá trị secret vào tài liệu hoặc Git.
 
 ### How to Deploy
 
-- **Hạ tầng:** Azure VM chạy Docker Compose (`postgres`, `migrate`, `api`, `worker`, `caddy` + frontend build, `9router`).
-- **Nơi lưu cấu hình từng môi trường:**
-  - Local dev: `.env` (sao chép từ `.env.example`).
-  - Production (Azure VM): `<duong-dan-file-env-tren-vm>` (chỉ ghi đường dẫn, **không** ghi giá trị secret).
-- **Lệnh triển khai:**
-  ```bash
-  git fetch --tags
-  git checkout <tag-hoac-commit>
-  APP_COMMIT_SHA=$(git rev-parse --short HEAD) docker compose up -d --build
-  ```
+Người vận hành chạy trên Azure VM (`ssh azureuser@172.198.70.170`), từ working tree sạch. Thay `pa5` bằng tag/commit cần triển khai nếu chưa gắn tag cuối cùng:
+
+```bash
+cd /home/azureuser/LeetKOB
+git fetch origin --tags
+git checkout pa5
+APP_COMMIT_SHA=$(git rev-parse --short HEAD) docker compose up -d --build
+curl -sS https://172.198.70.170.sslip.io/api/version
+```
+
+Compose build frontend/Caddy, API và worker, khởi động PostgreSQL và chạy service `migrate` trước API/worker. Đợi API sẵn sàng nếu request đầu nhận lỗi lúc khởi động. Đối chiếu `commit` với `git rev-parse --short HEAD` và 7 ký tự đầu với footer Web UI; không chấp nhận giá trị fallback `dev` cho bản nộp.
 
 ### How to Rollback
 
+Chọn tag/commit ổn định có code tương thích schema hiện tại. Để kiểm thử `/api/version` và footer khi rollback, chọn bản đã có T04; bản cũ như `pa4` có thể chưa có endpoint này.
+
 ```bash
-# 1. Chuyển về tag/commit ổn định trước đó (ví dụ pa4 hoặc tag bản trước)
+cd /home/azureuser/LeetKOB
 git checkout <previous-tag-or-sha>
-# 2. Build và khởi động lại dịch vụ
 APP_COMMIT_SHA=$(git rev-parse --short HEAD) docker compose up -d --build
-# 3. Xác minh lại phiên bản đang chạy
-curl -sS https://172.198.70.170.sslip.io/version
+curl -sS https://172.198.70.170.sslip.io/api/version
 ```
 
-_(Ghi chú thêm nếu có rollback database migration: `<lenh-migrate-down-neu-can>`.)_
+Các migration PA#5 bổ sung bảng/cột/chức năng (additive), nên rollback code thông thường **không cần chạy schema down**, với điều kiện bản code cũ tương thích schema và dữ liệu hiện tại. Không dùng `docker compose down -v`. Sao lưu bằng `pg_dump` trước bất kỳ thao tác down migration nào. `backend/package.json` hiện chỉ có script `db:migrate` chạy **up**, chưa có script down; không dùng script này để rollback schema. Nếu bổ sung/chạy script down sau này, phải sao lưu và kiểm tra riêng tác động dữ liệu trước.
+
+### Verify rollback and restore the original version
+
+Chạy nguyên khối dưới đây trong Bash trên VM. Thay giá trị `PA5_ROLLBACK_REF` bằng tag/SHA ổn định đã có T04 (đã có `GET/version`). Script lưu commit và nhánh gốc (hoặc SHA nếu đang checkout tag/detached HEAD), kiểm tra rollback, rồi **luôn thử khôi phục và rebuild bản gốc khi thoát**, kể cả khi bước kiểm tra thất bại. Nếu restore gặp lỗi build/network, phải xử lý lỗi và chạy lại phần restore trước khi kết thúc; không coi lượt kiểm tra là thành công.
+
+```bash
+ssh azureuser@172.198.70.170
+```
+
+```bash
+(
+  set -euo pipefail
+  cd /home/azureuser/LeetKOB
+  PA5_ROLLBACK_REF='<previous-tag-or-sha-with-T04>'
+  test -z "$(git status --porcelain)"
+  PA5_ORIGINAL_SHA=$(git rev-parse HEAD)
+  PA5_ORIGINAL_REF=$(git symbolic-ref --quiet --short HEAD || git rev-parse HEAD)
+  git rev-parse --verify "${PA5_ROLLBACK_REF}^{commit}" >/dev/null
+
+  verify_version() {
+    PA5_VERSION_JSON=$(curl -fsS --retry 12 --retry-connrefused --retry-delay 5 \
+      https://172.198.70.170.sslip.io/api/version)
+    printf '%s\n' "$PA5_VERSION_JSON"
+    docker compose exec -T \
+      -e EXPECTED_COMMIT="$(git rev-parse --short HEAD)" \
+      -e VERSION_JSON="$PA5_VERSION_JSON" api node -e '
+        const actual = JSON.parse(process.env.VERSION_JSON);
+        if (actual.commit !== process.env.EXPECTED_COMMIT) process.exit(1);
+      '
+  }
+
+  restore_original() {
+    PA5_TEST_EXIT=$?
+    trap - EXIT
+    git checkout "$PA5_ORIGINAL_REF" || exit 1
+    test "$(git rev-parse HEAD)" = "$PA5_ORIGINAL_SHA" || exit 1
+    APP_COMMIT_SHA=$(git rev-parse --short HEAD) docker compose up -d --build || exit 1
+    verify_version || exit 1
+    exit "$PA5_TEST_EXIT"
+  }
+  trap restore_original EXIT
+
+  # Rebuild and verify the original deployment first.
+  APP_COMMIT_SHA=$(git rev-parse --short HEAD) docker compose up -d --build
+  verify_version
+  git checkout "$PA5_ROLLBACK_REF"
+  APP_COMMIT_SHA=$(git rev-parse --short HEAD) docker compose up -d --build
+  verify_version
+  # EXIT trap restores the original branch/commit, rebuilds, and verifies again.
+)
+```
+
+Sau khi script kết thúc thành công, mở Web UI và đối chiếu footer với 7 ký tự đầu của `git rev-parse --short HEAD` trên VM. Các lệnh này dành cho người vận hành; việc cập nhật tài liệu T05 không đồng nghĩa đã chạy deploy/rollback trên VPS.
 
 ---
 

@@ -41,11 +41,12 @@
     -i: Hiển thị mã trạng thái HTTP (HTTP/2 200, 502,...) và header (x-request-id,...) để dễ biết lỗi nếu có.  
     -k: Bỏ qua cảnh báo chứng chỉ TLS tự ký của Caddy trên localhost.
 
-- [ ] **T05** — **Tài liệu hóa quy trình Deploy & Rollback**
+- [x] **T05** — **Tài liệu hóa quy trình Deploy & Rollback**
   - **Phụ trách:** `@Dương`
   - **Phụ thuộc:** `T04`
   - **Chi tiết:** Ghi rõ trong bản nháp `PA5.md`: lệnh deploy lên Azure VM (`docker compose`), nơi lưu biến môi trường từng môi trường (không ghi giá trị secret), và lệnh rollback về tag/image trước đó (kèm cách kiểm tra `/version` sau rollback).
   - **Tiêu chí xong:** Có mục Deploy & Rollback rõ ràng, làm được ngay trong tình huống khẩn cấp.
+  - **Hoàn tất 23/12:** `PA5.md` mục 1 ghi đường dẫn cấu hình, deploy/rollback, lưu ý migration và lệnh kiểm chứng có khôi phục phiên bản ban đầu; chưa chạy thao tác trên VPS.
 
 ---
 
@@ -170,8 +171,10 @@
 - [ ] **T17** — **Gắn Tag `pa5`, Deploy chính thức & Quay Video Walkthrough (≤ 10 phút)**
   - **Phụ trách:** `@Dương`
   - **Phụ thuộc:** `T16`
-  - **Chi tiết:** Merge toàn bộ nhánh vào `main` qua PR (giữ nguyên commit nguyên tử), gắn tag `pa5` và push (`git tag pa5 && git push origin pa5`). Deploy đúng commit tag `pa5` lên Azure VM, kiểm tra `/version` trả đúng SHA của tag `pa5`. Sau đó quay **1 mạch không cắt** (≤ 10 phút) thực hiện trọn luồng 6 bước (tạo lab → nộp bài & thấy SSE tự nhảy → duyệt & Publish → xem điểm → khiếu nại → từ chối/chấp nhận) trên public HTTPS URL; dán link video vào `PA5.md`.
+  - **Chi tiết:** Merge toàn bộ nhánh vào `main` qua PR (giữ nguyên commit nguyên tử), gắn tag `pa5` và push (`git tag pa5 && git push origin pa5`). Deploy đúng commit tag `pa5` lên Azure VM, kiểm tra `/api/version` trả đúng SHA của tag `pa5`. Sau đó quay **1 mạch không cắt** (≤ 10 phút) thực hiện trọn luồng 6 bước (tạo lab → nộp bài & thấy SSE tự nhảy → duyệt & Publish → xem điểm → khiếu nại → từ chối/chấp nhận) trên public HTTPS URL; dán link video vào `PA5.md`.
   - **Tiêu chí xong:** Repo public, tag `pa5` đúng commit, server sống qua HTTPS, video truy cập được.
+
+  - **Nhắc chốt SHA:** Sau khi gắn tag, chạy `git rev-parse --short pa5`, điền SHA thật thay `<commit-sha-cua-tag-pa5>` trong `PA5.md`; kiểm tra `/api/version` trả cùng SHA và footer Web UI hiện đúng 7 ký tự đầu. Ghi SHA trong commit tài liệu tiếp theo, không di chuyển tag chỉ để cập nhật placeholder.
 
 - [ ] **T18** — **Tạo `ACCESS.md` (chỉ để trong `.zip`) & Đóng gói Nộp Bài**
   - **Phụ trách:** `@Dương` (rà soát cùng cả nhóm)
