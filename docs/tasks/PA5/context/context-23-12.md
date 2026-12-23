@@ -1,4 +1,13 @@
-# Context PA#5 — 23/12/2026 (Thế Vinh)
+# Context PA#5 — 23/12/2026
+
+## T05 — Deployment and rollback documentation
+
+- Updated `PA5.md` section 1 with the provided public URL, `/api/version`, configuration/data paths (no secret values), deployment and compatible code rollback commands.
+- Added a copy-pasteable Bash verification block with an EXIT trap that restores the original branch or detached commit, rebuilds, and verifies the original version after a rollback test.
+- Documented additive PA5 migrations, backup with `pg_dump` before any schema down, and the current absence of a down script in `backend/package.json`.
+- Marked T05 complete in the checklist and added T17 instructions to record `git rev-parse --short pa5` and check the endpoint/footer. Kept final SHA placeholders.
+- Added the newest T05 entry to `AI-LOG.md`. No deployment, rollback, migration, commit or push was performed.
+- Local validation passed: repository-wide `npm run format:check`, `git diff --check`, and `bash -n` on the rollback/restore verification block. VPS execution remains unverified.
 
 ## T05 — Tài liệu Deploy & Rollback; xử lý trùng T04 với Dương
 
@@ -30,3 +39,10 @@ config -q` hợp lệ. Không đổi code trong commit T05 này (chỉ tài li�
   T17 (tag `pa5`, deploy thật trên VM, video walkthrough), T18 (`ACCESS.md`, zip) — vẫn chờ
   Dương; T16 chờ các số liệu thực để chốt (chi phí 1 lab, bằng chứng `alert.fired`, SHA
   của tag `pa5`).
+
+## Merge dev — Resolve T05 documentation conflicts
+
+- Resolved conflicts in `PA5.md`, `AI-LOG.md`, this context file, and the checklist, preserving both authors’ histories.
+- Kept `/api/version`, explicit configuration paths, safe code rollback and original-version restoration; integrated dev notes for CI/local configuration, `APP_TAG`, seed and guarded schema-down instructions.
+- No deployment or database action was executed; merge commit remains for the user to create.
+- Kept dev updates in PA5 sections 2–7, including the periodic API alert monitor. Validation: formatting, whitespace and restore-block Bash syntax passed; no conflict markers remain.

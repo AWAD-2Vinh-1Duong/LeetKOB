@@ -2,6 +2,14 @@
 
 Khi ghi AI Log thì phải ghi ở trên cùng.
 
+## 2026-12-23 — PA#5: Hợp nhất tài liệu T05 với dev (Dương)
+
+Tool: Codex
+Asked for: Giải quyết conflict khi merge nhánh hiện tại với dev.
+Kept: Nội dung T05, `/api/version`, bước restore phiên bản gốc và nhật ký hai bên trong bốn file tài liệu conflict.
+Changed: Hợp nhất cấu hình local/CI, truyền `APP_TAG`, seed và hướng dẫn down migration sau backup; rà soát nội dung để không mất các mục ngoài conflict.
+Rejected: Không chạy deploy/migration, không tự tạo merge commit hoặc push.
+
 ## 2026-12-23 — PA#5: Tài liệu deploy/rollback T05 và rebase bỏ T04 trùng (Thế Vinh)
 
 Tool: OpenCode
@@ -9,6 +17,14 @@ Asked for: Sau khi PR #60 bị conflict do Dương đã merge T04 (PR #61) vào 
 Kept: `PA5.md` mục 1 ghi `~/LeetKOB/.env`, nơi lưu cấu hình local/CI, lệnh deploy/rollback với `APP_COMMIT_SHA`/`APP_TAG` khớp implementation T04 của Dương, kiểm tra `/version` + footer, seed DB mới và lùi migration bằng `node-pg-migrate down`; tick T04/T05 trong checklist; `context-23-12.md`. Nhánh `feat/pa5-version` reset về `origin/dev` (bỏ 3 commit T04 trùng) rồi force-push cập nhật PR #60 thành PR T05; `npm run check` xanh (326 backend + 44 frontend).
 Changed:
 Rejected:
+
+## 2026-12-23 — PA#5: Deploy, rollback và kiểm chứng phục hồi (T05, Dương)
+
+Tool: Codex
+Asked for: Hoàn thiện mục triển khai/versioning/rollback trong `PA5.md`, đánh dấu T05 và nhắc chốt SHA tag `pa5` ở T17.
+Kept: URL `/api/version` và placeholder SHA cuối; đường dẫn cấu hình local/VM và dữ liệu 9router ngoài Git; lệnh checkout/build/curl; kiểm chứng rollback trong subshell có EXIT trap phục hồi nhánh/commit ban đầu, rebuild và kiểm tra metadata. Đánh dấu T05 hoàn tất về tài liệu.
+Changed: Đối chiếu `backend/package.json`: hiện chỉ có migration up, chưa có script down. Nêu rõ không cần schema down cho rollback code tương thích, phải `pg_dump` trước down migration; phân biệt đường dẫn 9router trên host và named volume của Compose. Nhắc cập nhật SHA trong tài liệu sau tagging mà không di chuyển tag để tránh vòng lặp SHA.
+Rejected: Không chạy deploy, rollback, migration hay đọc secret trên VM; không coi việc hoàn tất tài liệu là bằng chứng VPS đã kiểm thử. Giữ placeholder SHA `pa5` tới T17.
 
 ## 2026-12-22 — PA#5: Version endpoint và footer SHA (T04, Dương)
 
