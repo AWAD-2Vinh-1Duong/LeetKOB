@@ -2,6 +2,14 @@
 
 Khi ghi AI Log thì phải ghi ở trên cùng.
 
+## 2026-12-23 — PA#5: Báo cáo T14 và ảnh Run #2 (Dương)
+
+Tool: Codex
+Asked for: Viết `load/RESULT.md`, sao chép ảnh Run #2, cập nhật checklist từ số liệu người vận hành cung cấp; không sửa app hay push.
+Kept: `PA5.md` mục 5 dẫn giảng viên tới `load/`, README, RESULT/assets, lệnh chạy lại và số liệu Run #2. Hai run, lỗi thiếu sandbox image và lệnh build khắc phục, Run #2 80/80 judged, 0 duplicate/5xx, drain 628.909s, 80 model calls, cost thực $0.0433824. Sao chép nguyên vẹn chín ảnh và dẫn link/caption; ghi nhận SQL duplicate và bottleneck FIFO.
+Changed: Ảnh đầu cho thấy queue 77 rồi 67, nên không gọi snapshot 62 là peak. Phân biệt 320 judged (24h) và rolling request rate với số liệu riêng Run #2; queue rỗng vẫn có thể alert vì p95 còn cao. SHA/tag triển khai và log gốc đầy đủ không được ghi trong bằng chứng, nên không suy từ HEAD và không gọi JSON trích lại là log đầy đủ.
+Rejected: Không bịa commit tối ưu hay số đo CPU/RAM, không coi SLO 60s đã đạt khi k6 pass. Không chép mật khẩu từ ghi chú, không sửa code/sandbox, không chạy lại VPS hoặc commit/push.
+
 ## 2026-12-23 — PA#5: Seed 80 sinh viên và k6 burst (T13, Dương)
 
 Tool: Codex

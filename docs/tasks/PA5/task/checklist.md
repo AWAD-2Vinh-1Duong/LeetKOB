@@ -139,11 +139,13 @@
   - **Tiêu chí xong:** Build và chạy thử container `load/` trên local/staging với tập nhỏ thành công.
   - **Kết quả T13:** `load/SMOKE.md` — seed 80 chạy hai lần không trùng; k6 HTTPS local 3/3 Accepted/judged với sandbox thật, MODEL_OFF=1. T14 tải 80 public/model thật chưa chạy.
 
-- [ ] **T14** — **Chạy Load Test 80 bài trên Public Deployment & Viết `load/RESULT.md`**
+- [x] **T14** — **Chạy Load Test 80 bài trên Public Deployment & Viết `load/RESULT.md`**
   - **Phụ trách:** `@Dương` (phối hợp `@Thế Vinh` theo dõi dashboard/alert)
   - **Phụ thuộc:** `T12`, `T13`
   - **Chi tiết:** Deploy bản tích hợp lên Azure VM (`https://172.198.70.170.sslip.io`), chạy container `k6` đủ **80/80 bài** khi bật nguyên 9 chuẩn sandbox. Chụp ảnh dashboard đúng lúc tải cao (và ảnh alert nếu kêu). Phân tích nút thắt cổ chai đầu tiên (CPU VPS, số worker song song, DB pool hay rate limit LLM), commit sửa tối ưu nếu cần rồi chạy lại xác nhận: **80/80 ra kết quả cuối, 0 duplicate, 0 lỗi `5xx`**.
   - **Tiêu chí xong:** Hoàn tất `load/RESULT.md` kèm raw output, ảnh dashboard, nút thắt cổ chai và commit tối ưu.
+
+  - **Kết quả:** [`load/RESULT.md`](../../../../load/RESULT.md) — Run #1 thất bại vì thiếu image sandbox; build image trên VM rồi Run #2 đạt 80/80 judged, 0 duplicate/5xx, drain 628.909s, 80 model calls/$0.0433824; ảnh Run #2 ở `load/assets/`. Không có thay đổi code hay commit tối ưu; SHA deployment chưa được ghi trong bằng chứng.
 
 ---
 

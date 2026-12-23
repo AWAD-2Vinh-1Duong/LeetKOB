@@ -55,3 +55,13 @@ config -q` hợp lệ. Không đổi code trong commit T05 này (chỉ tài li�
 - Built `leetkob-load:t13`; ran the default 80-account seed twice on temporary PostgreSQL 16: 80 users, 80 enrollments, one lab. Local Caddy HTTPS smoke with 3 accounts and MODEL_OFF=1 used the real unchanged sandbox: 3 Accepted/final judged, zero duplicates/5xx/audit/telemetry errors, 1 ms start spread, 4060 ms queue drain, zero model calls/cost. Commands and measured output: `load/SMOKE.md`.
 - The existing local worker had MODEL_OFF disabled, so verification used an isolated temporary stack rather than changing it or calling its real model. Temporary containers/network were removed. No application/sandbox behavior changed; no deployment, commit or push.
 - Final `npm run check` passed (lint, formatting, strict checkJs, 326 backend tests and 44 frontend tests); PostgreSQL integration modes were not enabled in that suite, while seed/schema verification and real sandbox smoke were run separately on temporary PostgreSQL 16. `git diff --check` passed.
+
+## T14 — Public run results and screenshot evidence
+
+- Created `load/RESULT.md` from operator-supplied Run #1/#2 summaries and inspected all nine Run #2 PNGs; copied them without alteration to descriptive names in `load/assets/` and linked each image.
+- Preserved the missing-image failure, operator's image-build fix, successful 80/80 run, SQL duplicate check and exact measured cost. No deployment SHA/tag was recorded; report leaves that gap explicit.
+- Corrected the queue interpretation: 62 is a later snapshot; earlier images show 77 and 67. Distinguished rolling/cumulative dashboard metrics from run-specific k6 numbers and persistent p95 alerts from queue-age alerts.
+- Marked T14 complete in the checklist, kept the current Azure URL, and added the newest AI-LOG entry. No application/sandbox code or credentials were changed, no VPS actions executed, no commit/push.
+- Validation: Prettier repository check and whitespace check passed; all nine image copies match source SHA-256 hashes, every copied image is embedded, relative report links resolve, and JSON excerpts parse. Only report/assets, checklist and task logs changed.
+
+- Updated `PA5.md` section 5 with lecturer-facing links to the load package, README, measured results, screenshots and local smoke; corrected the API base/credential forwarding in the rerun command and replaced result placeholders with the documented Run #2 figures.
