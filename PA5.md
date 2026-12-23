@@ -24,7 +24,6 @@
 - Production (Azure VM): `/home/azureuser/LeetKOB/.env`.
 - `9router` data trên host: `/home/azureuser/.9router` (ngoài Git). Compose dùng named volume `9router-data`; đường dẫn host này không tự được bind mount vào container.
 - Chỉ ghi đường dẫn cấu hình; không đưa giá trị secret vào tài liệu hoặc Git.
-
 ### How to Deploy
 
 Người vận hành chạy trên Azure VM (`ssh azureuser@172.198.70.170`), từ working tree sạch. Thay `pa5` bằng tag/commit cần triển khai nếu chưa gắn tag cuối cùng:
@@ -153,7 +152,7 @@ Sau khi script kết thúc thành công, mở Web UI và đối chiếu footer v
   - `request-context` sinh `x-request-id` + `traceparent` W3C; API lưu `request_id` và `traceparent` vào bảng `judge_jobs`; `worker.js` đọc ra, tạo child logger và ghi span/log cho từng bước.
   - Guardrail: recorder bỏ field `apiKey`/`secret`/`password`/`authorization`/`prompt`/`source`/`email`/`studentName`/`mssv`, che email trong chuỗi, cắt 300 ký tự; test trong `backend/tests/observability/` xác nhận không lọt API key, `JWT_SECRET`, tên/MSSV, email, source hay prompt vào log/trace.
 - **Distributed Tracing:** Một trace id xuyên suốt các span: `http.request` (api) → `queue.enqueue` (api) → `judge.total` (worker, cùng trace vì `traceparent` nằm trong `judge_jobs`) → `queue.claim`, `judge.sandbox`, `judge.hard-rules`, `model.call` (attributes: `model`, `outcome`, `inputTokens`, `outputTokens`, `costUsd`, `latencyMs`, `labId`), `judge.save` (verdicts/unsure). Xem tại `/observability?submissionId=<id>`.
-- **Lưu ý vận hành:** cần chạy migration mới (`1796300000000_observability.sql`) và seed lại để có tài khoản `observer`; API kiểm tra alert mỗi 5 giây (cooldown 60 giây) độc lập với worker, nên worker chết hoặc đang bận vẫn kêu khi job queued quá tuổi.
+- **Lưu ý vận hành:** cần chạy migration mới (`1796300000000_observability.sql`) và seed lại để có tài khoản `observer`; `worker` đánh giá alert mỗi job (throttle 5s, cooldown 60s).
 - **Các chỉ số trên Dashboard:**
   - Request rate & error rate (`4xx`/`5xx`)
   - Queue depth & tuổi job cũ nhất (`oldest queued job age`)
@@ -161,9 +160,9 @@ Sau khi script kết thúc thành công, mở Web UI và đối chiếu footer v
   - Model calls: count, latency, errors, timeouts
   - Tỷ lệ `unsure` & chi phí model so với cap
 - **SLO Definition:**
-  - **SLO `judge-within-60s`**: 95% bài nộp nhận kết quả chấm cuối cùng trong vòng **≤ 60 giây** kể từ lúc nhận HTTP 202 (đo bằng span `judge.total`: từ lúc enqueue đến lúc lưu verdict; span `judge.total` có `status: error` coi như không đạt SLO và không tính vào p50/p95; ngưỡng đổi được bằng `OBS_SLO_THRESHOLD_SECONDS`).
+  - **SLO `judge-within-60s`**: 95% bài nộp nhận kết quả chấm cuối cùng trong vòng **≤ 60 giây** kể từ lúc nhận HTTP 202 (đo bằng span `judge.total`: từ lúc enqueue đến lúc lưu verdict; ngưỡng đổi được bằng `OBS_SLO_THRESHOLD_SECONDS`).
 - **Alert Rule & Bằng chứng đã kích hoạt:**
-  - Ngưỡng Alert: rule **`judge-slo-breach`** — API kiểm tra mỗi 5 giây; firing khi `max(p95 judge time 15 phút gần nhất, tuổi job queued cũ nhất) > 60 giây` (cooldown 60 giây; ghi 1 dòng `obs_alerts` + 1 log `error` service `api` event `alert.fired` cùng timestamp, hiển thị trong mục Alert của `/observability`).
+  - Ngưỡng Alert: rule **`judge-slo-breach`** — firing khi `max(p95 judge time 15 phút gần nhất, tuổi job queued cũ nhất) > 60 giây` (cooldown 60 giây; ghi 1 dòng `obs_alerts` + 1 log `error` event `alert.fired` cùng timestamp, hiển thị trong mục Alert của `/observability`).
   - Lần kích hoạt thực tế: **chờ T14 (load test 80 bài của Dương)** — điền thời điểm `YYYY-MM-DD HH:MM +07:00` và ảnh/log `alert.fired` khớp thời điểm sau khi chạy load test; chưa bịa số.
 
 ---
