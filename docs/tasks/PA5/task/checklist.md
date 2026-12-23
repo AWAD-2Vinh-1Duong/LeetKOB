@@ -128,7 +128,7 @@
 
 ## Giai đoạn 4: Load Test (`k6`) & Tối ưu Nút thắt — Nhóm B (20/12 – 21/12/2026)
 
-- [ ] **T13** — **Chuẩn bị 80 tài khoản sinh viên thử & đóng gói `load/` với `k6`**
+- [x] **T13** — **Chuẩn bị 80 tài khoản sinh viên thử & đóng gói `load/` với `k6`**
   - **Phụ trách:** `@Dương`
   - **Phụ thuộc:** `T04`, `T09`
   - **Chi tiết:** Viết script seed idempotent tạo đủ **80 tài khoản sinh viên khác nhau** (ghi danh cùng 1 lớp/lab) để chạy load test. Tạo thư mục `load/` gồm script `k6` (vd `load/submit-burst.js`) và `load/Dockerfile` (dựa trên `grafana/k6`):
@@ -137,11 +137,12 @@
     - Poll (hoặc theo dõi) đến khi cả 80 bài ra kết quả cuối (giới hạn timeout ≤ 15 phút), retry hợp lý nếu gặp `429`.
     - In đầy đủ báo cáo: accepted, final judged, failed (+ status), duplicate count, `p50`/`p95`, thời gian xả queue (`drain time`), số bài gọi model, chi phí thực.
   - **Tiêu chí xong:** Build và chạy thử container `load/` trên local/staging với tập nhỏ thành công.
+  - **Kết quả T13:** `load/SMOKE.md` — seed 80 chạy hai lần không trùng; k6 HTTPS local 3/3 Accepted/judged với sandbox thật, MODEL_OFF=1. T14 tải 80 public/model thật chưa chạy.
 
 - [ ] **T14** — **Chạy Load Test 80 bài trên Public Deployment & Viết `load/RESULT.md`**
   - **Phụ trách:** `@Dương` (phối hợp `@Thế Vinh` theo dõi dashboard/alert)
   - **Phụ thuộc:** `T12`, `T13`
-  - **Chi tiết:** Deploy bản tích hợp lên Azure VM (`https://57.155.2.27.sslip.io`), chạy container `k6` đủ **80/80 bài** khi bật nguyên 9 chuẩn sandbox. Chụp ảnh dashboard đúng lúc tải cao (và ảnh alert nếu kêu). Phân tích nút thắt cổ chai đầu tiên (CPU VPS, số worker song song, DB pool hay rate limit LLM), commit sửa tối ưu nếu cần rồi chạy lại xác nhận: **80/80 ra kết quả cuối, 0 duplicate, 0 lỗi `5xx`**.
+  - **Chi tiết:** Deploy bản tích hợp lên Azure VM (`https://172.198.70.170.sslip.io`), chạy container `k6` đủ **80/80 bài** khi bật nguyên 9 chuẩn sandbox. Chụp ảnh dashboard đúng lúc tải cao (và ảnh alert nếu kêu). Phân tích nút thắt cổ chai đầu tiên (CPU VPS, số worker song song, DB pool hay rate limit LLM), commit sửa tối ưu nếu cần rồi chạy lại xác nhận: **80/80 ra kết quả cuối, 0 duplicate, 0 lỗi `5xx`**.
   - **Tiêu chí xong:** Hoàn tất `load/RESULT.md` kèm raw output, ảnh dashboard, nút thắt cổ chai và commit tối ưu.
 
 ---

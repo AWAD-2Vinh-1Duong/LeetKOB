@@ -46,3 +46,12 @@ config -q` hợp lệ. Không đổi code trong commit T05 này (chỉ tài li�
 - Kept `/api/version`, explicit configuration paths, safe code rollback and original-version restoration; integrated dev notes for CI/local configuration, `APP_TAG`, seed and guarded schema-down instructions.
 - No deployment or database action was executed; merge commit remains for the user to create.
 - Kept dev updates in PA5 sections 2–7, including the periodic API alert monitor. Validation: formatting, whitespace and restore-block Bash syntax passed; no conflict markers remain.
+
+## T13 — Idempotent seed and k6 container
+
+- Added `backend/scripts/seed-loadtest.js`: validated environment configuration, transaction/advisory lock, stable student IDs and email upserts, dedicated unpublished lab with future deadline and enrollment upserts. Schema lacks name/code/slug columns; names and LT codes are reported in the manifest, not added via migration.
+- Added `load/submit-burst.js`, Dockerfile, C++ merge-sort fixture, README and `SMOKE.md`. Matched cpp-only submission validation, mandatory Idempotency-Key, paginated own submissions, judged/failed terminal statuses and observer log model-call/cost fields.
+- k6 pre-logins N students, uses N VUs with one iteration each, stable per-run/account retry keys, bounded 429 retries, terminal polling, baseline-aware duplicate audits and failure thresholds. Per-run observer logs supply actual calls/cost, with SQL reconciliation documented.
+- Built `leetkob-load:t13`; ran the default 80-account seed twice on temporary PostgreSQL 16: 80 users, 80 enrollments, one lab. Local Caddy HTTPS smoke with 3 accounts and MODEL_OFF=1 used the real unchanged sandbox: 3 Accepted/final judged, zero duplicates/5xx/audit/telemetry errors, 1 ms start spread, 4060 ms queue drain, zero model calls/cost. Commands and measured output: `load/SMOKE.md`.
+- The existing local worker had MODEL_OFF disabled, so verification used an isolated temporary stack rather than changing it or calling its real model. Temporary containers/network were removed. No application/sandbox behavior changed; no deployment, commit or push.
+- Final `npm run check` passed (lint, formatting, strict checkJs, 326 backend tests and 44 frontend tests); PostgreSQL integration modes were not enabled in that suite, while seed/schema verification and real sandbox smoke were run separately on temporary PostgreSQL 16. `git diff --check` passed.

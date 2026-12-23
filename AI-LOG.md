@@ -2,6 +2,14 @@
 
 Khi ghi AI Log thì phải ghi ở trên cùng.
 
+## 2026-12-23 — PA#5: Seed 80 sinh viên và k6 burst (T13, Dương)
+
+Tool: Codex
+Asked for: Tạo seed idempotent và container k6, đối chiếu schema/API, build và smoke local; không commit/push.
+Kept: Seed tài khoản sinh viên/lớp/lab riêng chưa Publish với deadline tương lai; k6 pre-login, N VU, Idempotency-Key cố định cho retry, polling, phân trang kiểm tra duplicate và tổng hợp cost từ observer logs theo submission. Fixture merge sort C++ chạy qua sandbox bình thường. `load/README.md` và `load/SMOKE.md` ghi cấu hình, lệnh, SQL và kết quả.
+Changed: Schema không có cột tên/code/slug, nên giữ nguyên schema, xuất tên/code tổng hợp trong manifest và dùng slug làm alias ID. Đổi nguồn cost từ latest trace sang log theo submission để tính cả retry; thêm threshold kiểm tra mọi iteration/audit hoàn tất. Worker local chưa bật MODEL_OFF, nên dùng stack tạm riêng thay vì đổi cấu hình đang chạy. Seed 80 chạy hai lần còn đúng 80/80/1 users/enrollments/labs; smoke 3/3 Accepted và judged, không duplicate/5xx, drain 4.060s.
+Rejected: Không dùng số liệu overview toàn hệ thống làm cost của burst; không coi thiếu observer là cost bằng 0. Không tắt hoặc nới bất kỳ giới hạn sandbox nào, không thay app/migration/CI, không chạy tải 80 trên production hoặc gọi model thật. Cost local 0 đọc qua observer khi MODEL_OFF=1, không phải số liệu cost production T14.
+
 ## 2026-12-23 — PA#5: Hợp nhất tài liệu T05 với dev (Dương)
 
 Tool: Codex
