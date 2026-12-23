@@ -15,7 +15,7 @@
 ## 1. Public Deployment, Versioning & Rollback
 
 - **Public Deployment URL (HTTPS):** `https://172.198.70.170.sslip.io`
-- **Version Endpoint:** `https://172.198.70.170.sslip.io/api/version` (hoặc footer trên giao diện Web UI) — trả về commit SHA trùng khớp với tag `pa5`: `<commit-sha-cua-tag-pa5>`.
+- **Version Endpoint:** `https://172.198.70.170.sslip.io/api/version` — trả JSON `{ commit, version, tag }` (ba chuỗi): `commit` là SHA đang chạy, đối chiếu tag `pa5`: `<commit-sha-cua-tag-pa5>`; `version` mặc định từ `backend/package.json` (có thể ghi đè bằng `APP_VERSION`); `tag` từ `APP_TAG` (rỗng nếu không truyền). Footer Web UI hiển thị 7 ký tự đầu của build-time `VITE_APP_COMMIT_SHA`. Contract: [`docs/contract/version.md`](docs/contract/version.md).
 - **Access Credentials:** Xem file `ACCESS.md` đi kèm trong file `.zip` nộp trên Classroom _(đã thêm vào `.gitignore`, tuyệt đối không commit lên Git)_. Bao gồm: tài khoản mọi role (Admin, TA 1, TA 2, Student 1, Student 2) và quyền **read-only** vào Observability dashboard.
 
 ### Configuration locations
@@ -24,19 +24,29 @@
 - Production (Azure VM): `/home/azureuser/LeetKOB/.env`.
 - `9router` data trên host: `/home/azureuser/.9router` (ngoài Git). Compose dùng named volume `9router-data`; đường dẫn host này không tự được bind mount vào container.
 - Chỉ ghi đường dẫn cấu hình; không đưa giá trị secret vào tài liệu hoặc Git.
+- Khi dev local, truyền `APP_COMMIT_SHA=$(git rev-parse --short HEAD)` cho backend và `VITE_APP_COMMIT_SHA=$(git rev-parse --short HEAD)` cho frontend để hiển thị SHA thay vì `dev`.
+- Metadata `APP_COMMIT_SHA`, `APP_VERSION` (tùy chọn), `APP_TAG` được truyền từ shell qua Compose build args/runtime env; không cần lưu trong `.env`.
+- CI (`eval-gate`): cấu hình qua GitHub Actions repository secrets `LLM_BASE_URL`, `LLM_MODEL`, `LLM_API_KEY`, `LLM_INPUT_USD_PER_MTOK`, `LLM_OUTPUT_USD_PER_MTOK` (chỉ tên biến, không ghi giá trị).
+
 ### How to Deploy
 
-Người vận hành chạy trên Azure VM (`ssh azureuser@172.198.70.170`), từ working tree sạch. Thay `pa5` bằng tag/commit cần triển khai nếu chưa gắn tag cuối cùng:
+Hạ tầng gồm `postgres`, `migrate`, `api`, `worker`, `caddy` (frontend) và `9router`. Người vận hành chạy trên Azure VM (`ssh azureuser@172.198.70.170`), từ working tree sạch. Thay `pa5` bằng tag/commit cần triển khai nếu chưa gắn tag cuối cùng:
 
 ```bash
 cd /home/azureuser/LeetKOB
 git fetch origin --tags
 git checkout pa5
-APP_COMMIT_SHA=$(git rev-parse --short HEAD) docker compose up -d --build
+APP_COMMIT_SHA=$(git rev-parse --short HEAD) APP_TAG=$(git describe --tags --exact-match 2>/dev/null || printf '') docker compose up -d --build
 curl -sS https://172.198.70.170.sslip.io/api/version
 ```
 
 Compose build frontend/Caddy, API và worker, khởi động PostgreSQL và chạy service `migrate` trước API/worker. Đợi API sẵn sàng nếu request đầu nhận lỗi lúc khởi động. Đối chiếu `commit` với `git rev-parse --short HEAD` và 7 ký tự đầu với footer Web UI; không chấp nhận giá trị fallback `dev` cho bản nộp.
+
+Nếu database mới tinh, người vận hành seed tài khoản (gồm `observer@leettkob.dev`) sau khi migration hoàn tất:
+
+```bash
+docker compose run --rm api node scripts/seed-pa3.js
+```
 
 ### How to Rollback
 
@@ -45,11 +55,18 @@ Chọn tag/commit ổn định có code tương thích schema hiện tại. Đ�
 ```bash
 cd /home/azureuser/LeetKOB
 git checkout <previous-tag-or-sha>
-APP_COMMIT_SHA=$(git rev-parse --short HEAD) docker compose up -d --build
+APP_COMMIT_SHA=$(git rev-parse --short HEAD) APP_TAG=$(git describe --tags --exact-match 2>/dev/null || printf '') docker compose up -d --build
 curl -sS https://172.198.70.170.sslip.io/api/version
 ```
 
 Các migration PA#5 bổ sung bảng/cột/chức năng (additive), nên rollback code thông thường **không cần chạy schema down**, với điều kiện bản code cũ tương thích schema và dữ liệu hiện tại. Không dùng `docker compose down -v`. Sao lưu bằng `pg_dump` trước bất kỳ thao tác down migration nào. `backend/package.json` hiện chỉ có script `db:migrate` chạy **up**, chưa có script down; không dùng script này để rollback schema. Nếu bổ sung/chạy script down sau này, phải sao lưu và kiểm tra riêng tác động dữ liệu trước.
+
+Nếu thực sự cần lùi schema không tương thích, người vận hành phải sao lưu `pg_dump`, kiểm tra tác động dữ liệu và xác định đúng số migration cần lùi trước. Mỗi lần chạy lệnh cuối dưới đây lùi một migration; không chạy tự động trong bài kiểm thử rollback code:
+
+```bash
+docker compose stop api worker
+docker compose run --rm migrate /app/node_modules/.bin/node-pg-migrate down
+```
 
 ### Verify rollback and restore the original version
 
@@ -86,17 +103,17 @@ ssh azureuser@172.198.70.170
     trap - EXIT
     git checkout "$PA5_ORIGINAL_REF" || exit 1
     test "$(git rev-parse HEAD)" = "$PA5_ORIGINAL_SHA" || exit 1
-    APP_COMMIT_SHA=$(git rev-parse --short HEAD) docker compose up -d --build || exit 1
+    APP_COMMIT_SHA=$(git rev-parse --short HEAD) APP_TAG=$(git describe --tags --exact-match 2>/dev/null || printf '') docker compose up -d --build || exit 1
     verify_version || exit 1
     exit "$PA5_TEST_EXIT"
   }
   trap restore_original EXIT
 
   # Rebuild and verify the original deployment first.
-  APP_COMMIT_SHA=$(git rev-parse --short HEAD) docker compose up -d --build
+  APP_COMMIT_SHA=$(git rev-parse --short HEAD) APP_TAG=$(git describe --tags --exact-match 2>/dev/null || printf '') docker compose up -d --build
   verify_version
   git checkout "$PA5_ROLLBACK_REF"
-  APP_COMMIT_SHA=$(git rev-parse --short HEAD) docker compose up -d --build
+  APP_COMMIT_SHA=$(git rev-parse --short HEAD) APP_TAG=$(git describe --tags --exact-match 2>/dev/null || printf '') docker compose up -d --build
   verify_version
   # EXIT trap restores the original branch/commit, rebuilds, and verifies again.
 )
@@ -152,7 +169,7 @@ Sau khi script kết thúc thành công, mở Web UI và đối chiếu footer v
   - `request-context` sinh `x-request-id` + `traceparent` W3C; API lưu `request_id` và `traceparent` vào bảng `judge_jobs`; `worker.js` đọc ra, tạo child logger và ghi span/log cho từng bước.
   - Guardrail: recorder bỏ field `apiKey`/`secret`/`password`/`authorization`/`prompt`/`source`/`email`/`studentName`/`mssv`, che email trong chuỗi, cắt 300 ký tự; test trong `backend/tests/observability/` xác nhận không lọt API key, `JWT_SECRET`, tên/MSSV, email, source hay prompt vào log/trace.
 - **Distributed Tracing:** Một trace id xuyên suốt các span: `http.request` (api) → `queue.enqueue` (api) → `judge.total` (worker, cùng trace vì `traceparent` nằm trong `judge_jobs`) → `queue.claim`, `judge.sandbox`, `judge.hard-rules`, `model.call` (attributes: `model`, `outcome`, `inputTokens`, `outputTokens`, `costUsd`, `latencyMs`, `labId`), `judge.save` (verdicts/unsure). Xem tại `/observability?submissionId=<id>`.
-- **Lưu ý vận hành:** cần chạy migration mới (`1796300000000_observability.sql`) và seed lại để có tài khoản `observer`; `worker` đánh giá alert mỗi job (throttle 5s, cooldown 60s).
+- **Lưu ý vận hành:** cần chạy migration mới (`1796300000000_observability.sql`) và seed lại để có tài khoản `observer`; API kiểm tra alert mỗi 5 giây (cooldown 60 giây) độc lập với worker, nên worker chết hoặc đang bận vẫn kêu khi job queued quá tuổi.
 - **Các chỉ số trên Dashboard:**
   - Request rate & error rate (`4xx`/`5xx`)
   - Queue depth & tuổi job cũ nhất (`oldest queued job age`)
@@ -160,9 +177,9 @@ Sau khi script kết thúc thành công, mở Web UI và đối chiếu footer v
   - Model calls: count, latency, errors, timeouts
   - Tỷ lệ `unsure` & chi phí model so với cap
 - **SLO Definition:**
-  - **SLO `judge-within-60s`**: 95% bài nộp nhận kết quả chấm cuối cùng trong vòng **≤ 60 giây** kể từ lúc nhận HTTP 202 (đo bằng span `judge.total`: từ lúc enqueue đến lúc lưu verdict; ngưỡng đổi được bằng `OBS_SLO_THRESHOLD_SECONDS`).
+  - **SLO `judge-within-60s`**: 95% bài nộp nhận kết quả chấm cuối cùng trong vòng **≤ 60 giây** kể từ lúc nhận HTTP 202 (đo bằng span `judge.total`: từ lúc enqueue đến lúc lưu verdict; span `judge.total` có `status: error` coi như không đạt SLO và không tính vào p50/p95; ngưỡng đổi được bằng `OBS_SLO_THRESHOLD_SECONDS`).
 - **Alert Rule & Bằng chứng đã kích hoạt:**
-  - Ngưỡng Alert: rule **`judge-slo-breach`** — firing khi `max(p95 judge time 15 phút gần nhất, tuổi job queued cũ nhất) > 60 giây` (cooldown 60 giây; ghi 1 dòng `obs_alerts` + 1 log `error` event `alert.fired` cùng timestamp, hiển thị trong mục Alert của `/observability`).
+  - Ngưỡng Alert: rule **`judge-slo-breach`** — API kiểm tra mỗi 5 giây; firing khi `max(p95 judge time 15 phút gần nhất, tuổi job queued cũ nhất) > 60 giây` (cooldown 60 giây; ghi 1 dòng `obs_alerts` + 1 log `error` service `api` event `alert.fired` cùng timestamp, hiển thị trong mục Alert của `/observability`).
   - Lần kích hoạt thực tế: **chờ T14 (load test 80 bài của Dương)** — điền thời điểm `YYYY-MM-DD HH:MM +07:00` và ảnh/log `alert.fired` khớp thời điểm sau khi chạy load test; chưa bịa số.
 
 ---
