@@ -50,6 +50,7 @@
  * }} NewObsAlert
  * @typedef {NewObsAlert & { id: string }} ObsAlert
  * @typedef {{ total: number, clientErrors: number, serverErrors: number }} RequestStats
+ * @typedef {{ durationMs: number, status: 'ok' | 'error' }} JudgeDuration
  * @typedef {{ total: number, unsure: number, passed: number, violations: number }} VerdictSummary
  * @typedef {{ count: number, errors: number, timeouts: number, durations: number[] }} ModelCallStats
  * @typedef {{ totalUsd: number, maxLabUsd: number }} SpendStats
@@ -69,7 +70,7 @@
  *   lastAlertByRule(rule: string): Promise<ObsAlert | null>,
  *   recentAlerts(limit: number): Promise<ObsAlert[]>,
  *   requestStats(since: Date): Promise<RequestStats>,
- *   judgeDurations(since: Date): Promise<number[]>,
+ *   judgeDurations(since: Date): Promise<JudgeDuration[]>,
  *   verdictSummary(since: Date): Promise<VerdictSummary>,
  *   modelCallStats(since: Date): Promise<ModelCallStats>,
  *   spendStats(): Promise<SpendStats>,

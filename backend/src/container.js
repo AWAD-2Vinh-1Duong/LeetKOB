@@ -142,7 +142,6 @@ export function createContainer({
  *   logger?: import('pino').Logger,
  *   now?: () => Date,
  *   observabilityRepository?: import('./modules/observability/repository/observability.repository.js').ObservabilityRepository,
- *   sloThresholdSeconds?: number,
  * }} deps
  */
 export function createWorkerContainer({
@@ -159,7 +158,6 @@ export function createWorkerContainer({
   observabilityRepository = pool
     ? new PostgresObservabilityRepository({ pool })
     : new InMemoryObservabilityRepository(),
-  sloThresholdSeconds = 60,
 }) {
   if (!judgeJobsRepository) {
     throw new Error('judgeJobsRepository or pool must be provided');
@@ -169,7 +167,6 @@ export function createWorkerContainer({
     judgeJobsRepository,
     logger,
     now,
-    sloThresholdSeconds,
     costCapPerLabUsd: costCapUsd,
   });
   const worker = new JudgeWorkerService({

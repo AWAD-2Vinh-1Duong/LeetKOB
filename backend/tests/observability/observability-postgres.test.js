@@ -144,6 +144,7 @@ describe('observability repository (PostgreSQL)', { skip: !hasDb }, () => {
       startedAt: '2026-12-22T10:01:00.000Z',
       endedAt: '2026-12-22T10:01:01.500Z',
       durationMs: 1500,
+      status: 'error',
       attributes: { jobId: 'j2' },
     });
     await repo.insertSpan({
@@ -208,7 +209,10 @@ describe('observability repository (PostgreSQL)', { skip: !hasDb }, () => {
 
     const since = new Date('2026-12-22T09:00:00.000Z');
     const durations = await repo.judgeDurations(since);
-    assert.deepEqual(durations, [3500, 1500]);
+    assert.deepEqual(durations, [
+      { durationMs: 3500, status: 'ok' },
+      { durationMs: 1500, status: 'error' },
+    ]);
     assert.deepEqual(await repo.verdictSummary(since), {
       total: 4,
       unsure: 1,

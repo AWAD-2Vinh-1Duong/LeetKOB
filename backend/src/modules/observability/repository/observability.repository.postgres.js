@@ -208,13 +208,16 @@ export class PostgresObservabilityRepository {
   /** @type {import('./observability.repository.js').ObservabilityRepository['judgeDurations']} */
   async judgeDurations(since) {
     const res = await this.pool.query(
-      `SELECT duration_ms AS "durationMs"
+      `SELECT duration_ms AS "durationMs", status
        FROM obs_spans
        WHERE name = 'judge.total' AND ended_at >= $1::timestamptz
        ORDER BY started_at ASC`,
       [since.toISOString()],
     );
-    return res.rows.map((row) => Number(row.durationMs));
+    return res.rows.map((row) => ({
+      durationMs: Number(row.durationMs),
+      status: row.status === 'error' ? 'error' : 'ok',
+    }));
   }
 
   /** @type {import('./observability.repository.js').ObservabilityRepository['verdictSummary']} */

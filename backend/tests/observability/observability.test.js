@@ -129,7 +129,6 @@ function buildFixture({ sloThresholdSeconds = 60 } = {}) {
     sandboxRunner,
     observabilityRepository,
     workerId: 'worker-obs-test',
-    sloThresholdSeconds,
     now,
   });
   return {
@@ -141,8 +140,20 @@ function buildFixture({ sloThresholdSeconds = 60 } = {}) {
     judgeJobsRepository,
     observabilityRepository,
     worker: workerContainer.worker,
-    observability: workerContainer.observability,
+    observability: /** @type {ObservabilityService} */ (
+      app.locals.observability
+    ),
   };
+}
+
+/** @param {() => boolean} cond @param {number} [timeoutMs] */
+async function waitUntil(cond, timeoutMs = 1000) {
+  const deadline = Date.now() + timeoutMs;
+  while (Date.now() < deadline) {
+    if (cond()) return;
+    await new Promise((resolve) => setTimeout(resolve, 5));
+  }
+  throw new Error('Timed out waiting for condition');
 }
 
 describe('observability API contract', () => {
@@ -546,7 +557,36 @@ describe('SLO alert and log redaction', () => {
     );
   });
 
-  test('the worker fires the SLO alert from judge p95 alone when queue is empty', async () => {
+  test('the alert monitor fires for an aged queued job with no job completions (dead worker)', async () => {
+    const fx = buildFixture();
+    await fx.judgeJobsRepository.enqueue(
+      'sub-old',
+      new Date(fx.now().getTime() - 90_000),
+    );
+    const stop = fx.observability.startAlertMonitor(5);
+    try {
+      await waitUntil(() => fx.observabilityRepository.alerts.length >= 1);
+    } finally {
+      stop();
+    }
+    const alerts = await fx.observabilityRepository.recentAlerts(5);
+    assert.equal(alerts.length, 1);
+    assert.equal(alerts[0].rule, 'judge-slo-breach');
+    assert.ok(alerts[0].value >= 90);
+    const alertLogs = fx.observabilityRepository.logs.filter(
+      (log) => log.event === 'alert.fired',
+    );
+    assert.equal(alertLogs.length, 1);
+    assert.equal(alertLogs[0].time, alerts[0].firedAt);
+    assert.equal(alertLogs[0].service, 'api');
+
+    // The timer stopped with the returned function: no alert after the cooldown.
+    fx.nowRef.value = new Date(fx.now().getTime() + 61_000);
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    assert.equal(fx.observabilityRepository.alerts.length, 1);
+  });
+
+  test('the alert monitor fires from judge p95 alone when the queue is empty', async () => {
     const fx = buildFixture({ sloThresholdSeconds: 3 });
     const student = await token('s1', 'student', fx.now());
     const observer = await token('observer-1', 'observer', fx.now());
@@ -558,6 +598,14 @@ describe('SLO alert and log redaction', () => {
     assert.equal(res.status, 202);
     fx.nowRef.value = new Date(fx.now().getTime() + 500);
     assert.equal((await fx.worker.runOnce())?.outcome, 'completed');
+
+    // No job completion triggers the alert: the API monitor checks on its own timer.
+    const stop = fx.observability.startAlertMonitor(5);
+    try {
+      await waitUntil(() => fx.observabilityRepository.alerts.length >= 1);
+    } finally {
+      stop();
+    }
 
     const overviewRes = await request(fx.app)
       .get('/observability/overview')
@@ -577,6 +625,42 @@ describe('SLO alert and log redaction', () => {
     assert.equal(alertLogs.length, 1);
     assert.equal(alertLogs[0].time, overview.alert.history[0].firedAt);
     assert.equal(alertLogs[0].fields.p95Seconds, 3.7);
+  });
+
+  test('a failed judge span counts as not meeting the SLO and is left out of judge percentiles', async () => {
+    const fx = buildFixture();
+    await fx.observability.recordSpan({
+      id: 'ok-span',
+      traceId: 'c'.repeat(32),
+      name: 'judge.total',
+      service: 'worker',
+      submissionId: 'sub-ok',
+      startedAt: '2026-12-22T09:59:00.000Z',
+      endedAt: '2026-12-22T09:59:03.700Z',
+      durationMs: 3700,
+      status: 'ok',
+      attributes: {},
+    });
+    await fx.observability.recordSpan({
+      id: 'err-span',
+      traceId: 'd'.repeat(32),
+      name: 'judge.total',
+      service: 'worker',
+      submissionId: 'sub-err',
+      startedAt: '2026-12-22T09:59:00.000Z',
+      endedAt: '2026-12-22T09:59:00.100Z',
+      durationMs: 100,
+      status: 'error',
+      attributes: {},
+    });
+    const overview = await fx.observability.getOverview();
+    assert.equal(overview.judge.count, 2);
+    assert.equal(overview.judge.p50Seconds, 3.7);
+    assert.equal(overview.judge.p95Seconds, 3.7);
+    assert.equal(overview.slo.samples, 2);
+    assert.equal(overview.slo.withinThreshold, 1);
+    assert.equal(overview.slo.attainment, 0.5);
+    assert.equal(overview.slo.met, false);
   });
 
   test('getTrace picks the latest trace when a submission has spans from two attempts', async () => {

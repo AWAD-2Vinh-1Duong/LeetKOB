@@ -109,7 +109,7 @@
   - **Chi tiết:** Tích hợp OpenTelemetry / Application Insights SDK cho cả `api` và `worker`. Bọc span xuyên suốt: HTTP request → enqueue `judge_jobs` → worker dequeue → sandbox run → hard rules → từng lần gọi LLM (gắn attribute: tên model, `input_tokens`, `output_tokens`, `cost_usd`, timeout/error) → save verdict. Xuất telemetry về Azure Monitor (hoặc backend đã chốt ở `T02`).
   - **Tiêu chí xong:** Xem được 1 trace liền mạch (không đứt đoạn ở hàng đợi DB) của một bài nộp C++ có gọi LLM.
 
-- [ ] **T12** — **Dashboard Metrics, định nghĩa SLO & kích hoạt Alert thực tế** _(code xong 22/12: dashboard `/observability`, SLO `judge-within-60s`, alert `judge-slo-breach`; còn chờ T14 load test để kích hoạt thật + chụp bằng chứng)_
+- [ ] **T12** — **Dashboard Metrics, định nghĩa SLO & kích hoạt Alert thực tế** _(code xong 22/12: dashboard `/observability`, SLO `judge-within-60s`, alert `judge-slo-breach`; đã sửa alert kiểm tra định kỳ ở API và loại span lỗi khỏi SLO; còn chờ T14 load test để kích hoạt thật + chụp bằng chứng)_
   - **Phụ trách:** `@Thế Vinh`
   - **Phụ thuộc:** `T11`
   - **Chi tiết:** Dựng Dashboard (Azure Monitor Workbook/Dashboard) hiển thị đủ chỉ số:
