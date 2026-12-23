@@ -186,20 +186,26 @@ Sau khi script kết thúc thành công, mở Web UI và đối chiếu footer v
 
 ## 5. Load Test (80 Concurrent Submissions)
 
-- **Thư mục & công cụ:** `load/` (dùng **`k6`** đóng gói trong `load/Dockerfile`, 80 tài khoản sinh viên khác nhau nộp cùng 1 lab trong ≤ 10 giây, giữ nguyên toàn bộ 9 chuẩn sandbox `M1`–`M9`).
-- **Lệnh build & chạy lại cho giảng viên (timeout ≤ 15 phút):**
+- **Dành cho giảng viên:** Toàn bộ gói kiểm thử nằm trong thư mục [`load/`](load/). Xem [`load/README.md`](load/README.md) trước khi chạy để chuẩn bị lab, 80 tài khoản sinh viên và các biến môi trường; kết quả VPS và ảnh minh chứng nằm trong [`load/RESULT.md`](load/RESULT.md) và [`load/assets/`](load/assets/).
+- **Thành phần:** [`load/Dockerfile`](load/Dockerfile) đóng gói **k6**, script [`load/submit-burst.js`](load/submit-burst.js), fixture C++ [`load/fixtures/sort.cpp`](load/fixtures/sort.cpp); kiểm tra local ban đầu ở [`load/SMOKE.md`](load/SMOKE.md). Script nộp từ 80 tài khoản khác nhau vào cùng lab trong ≤ 10 giây, giữ nguyên 9 chuẩn sandbox `M1`–`M9`.
+- **Lệnh chạy lại từ thư mục gốc repo:** Chuẩn bị `LOADTEST_PASSWORD`, `OBSERVER_EMAIL`, `OBSERVER_PASSWORD` trong shell theo README (không ghi giá trị vào Git); lab `loadtest-sorting` phải được seed, chưa Publish và còn hạn.
+
   ```bash
-  docker build -t leetkob-load load/
-  docker run --rm -e BASE_URL=https://172.198.70.170.sslip.io -e LAB_ID=<lab-id> leetkob-load
+  docker build -t leetkob-load -f load/Dockerfile load
+  export BASE_URL=https://172.198.70.170.sslip.io/api
+  export LAB_ID=loadtest-sorting LOADTEST_COUNT=80 POLL_TIMEOUT_SEC=900
+  export LOADTEST_RUN_ID="pa5-rerun-$(date +%s)"
+  docker run --rm -e BASE_URL -e LAB_ID -e LOADTEST_COUNT -e POLL_TIMEOUT_SEC \
+    -e LOADTEST_RUN_ID -e LOADTEST_PASSWORD -e OBSERVER_EMAIL -e OBSERVER_PASSWORD \
+    -e INSECURE_SKIP_TLS_VERIFY=false leetkob-load
   ```
-- **Báo cáo kết quả chi tiết:** [`load/RESULT.md`](load/RESULT.md)
-- **Tóm tắt nhanh (đối chiếu từ `load/RESULT.md`):**
-  - Accepted / Final judged / Failed: `<80 / 80 / 0>`
-  - Duplicate verdicts: `<0>`
-  - HTTP `5xx`: `<0>` (số lần retry `429`: `<n>`)
-  - Judge time `p50` / `p95`: `<p50>s` / `<p95>s` · Queue drain time: `<drain>s`
-  - Model calls / Chi phí thực tế từ metrics: `<n>` calls / `$<cost>`
-  - **Nút thắt cổ chai đầu tiên & commit đã sửa:** `<mo-ta-bottleneck>` — commit `<sha>`.
+
+  Burst/polling có giới hạn 15 phút; pre-login/setup diễn ra trước burst và cần tính thêm nếu giới hạn thời gian bên ngoài bao gồm cả setup. Container chỉ cần mạng, không cần mounts.
+
+- **Kết quả Run #2 (`pa5-run2-1798021070`):** HTTP accepted / final judged / failed **80 / 80 / 0**; **0** submission trùng, **0** HTTP `5xx`, **0** retry `429`.
+- **Thời gian end-to-end k6:** p50 **325.1965s**, p95 **600.0925s**; queue drain **628.909s** (~10m28.9s). Đây là số liệu theo run, khác với cửa sổ tích luỹ trên dashboard.
+- **Model:** **80** calls, chi phí thực **$0.0433824** từ observability theo submission.
+- **Nút thắt và khắc phục:** Run #1 thất bại do thiếu image `leetkob-sandbox:latest`; build image trên VM rồi Run #2 thành công, không sửa code hoặc nới sandbox. Queue FIFO của worker là nút thắt hiệu năng được quan sát; chưa có commit tối ưu concurrency. Chi tiết, giới hạn bằng chứng và đề xuất tiếp theo ở [`load/RESULT.md`](load/RESULT.md).
 
 ---
 
