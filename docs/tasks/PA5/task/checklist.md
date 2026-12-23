@@ -165,7 +165,7 @@
     7. _Follow-up_ (mỗi mục có người phụ trách + trạng thái; tối thiểu **1 mục đã xong** và **1 mục cải thiện khả năng phát hiện**).
   - **Tiêu chí xong:** Đủ 7 mục, không đổ lỗi chung chung, mọi dẫn chứng khớp timestamp.
 
-- [ ] **T16** — **Cập nhật `PA5.md`, `AI-LOG.md` và `SELF_ASSESSMENT_REPORT.md`** _(đã điền observability/postmortem/FAQ/CI/version/deploy/alert evidence/load results 23/12; còn chờ T17 gắn tag `pa5` + deploy + video, T18 `ACCESS.md` + zip, và tạo `SELF_ASSESSMENT_REPORT.md` trong zip)_
+- [x] **T16** — **Cập nhật `PA5.md`, `AI-LOG.md` và `SELF_ASSESSMENT_REPORT.md`** _(đã điền observability/postmortem/FAQ/CI/version/deploy/alert evidence/load results 23/12; còn chờ T17 gắn tag `pa5` + deploy + video, T18 `ACCESS.md` + zip, và tạo `SELF_ASSESSMENT_REPORT.md` trong zip)_
   - **Phụ trách:** `@Thế Vinh` (phối hợp `@Dương`, `@Quang Vinh`)
   - **Phụ thuộc:** `T05`, `T08`, `T09`, `T12`, `T14`, `T15`
   - **Chi tiết:**
@@ -173,6 +173,7 @@
     - `AI-LOG.md`: thêm entry **PA#5** lên **trên cùng** (ghi các mục _Changed / Rejected_ thực tế + **chi phí thực của 1 lab đọc từ metrics**, không dùng số ước tính).
     - `SELF_ASSESSMENT_REPORT.md`: tự đánh giá 6 tiêu chí (100 điểm) kèm dẫn chứng cụ thể.
   - **Tiêu chí xong:** Toàn bộ số liệu nhất quán giữa `PA5.md`, `AI-LOG.md`, `load/RESULT.md` và `SELF_ASSESSMENT_REPORT.md`.
+  - **Rà soát T16:** Đã cập nhật bản làm việc `PA5-SELF_ASSESSMENT_REPORT.md` (ngoài repo LeetKOB) đủ sáu tiêu chí, bằng chứng và giới hạn; đã tự chấm 86/100, tạo bản `SELF_ASSESSMENT_REPORT.md` ở gốc repo/gói rà soát; T17/T18 chưa được xác nhận hoàn tất.
 
 - [ ] **T17** — **Gắn Tag `pa5`, Deploy chính thức & Quay Video Walkthrough (≤ 10 phút)**
   - **Phụ trách:** `@Dương`
@@ -182,8 +183,12 @@
 
   - **Nhắc chốt SHA:** Sau khi gắn tag, chạy `git rev-parse --short pa5`, điền SHA thật thay `<commit-sha-cua-tag-pa5>` trong `PA5.md`; kiểm tra `/api/version` trả cùng SHA và footer Web UI hiện đúng 7 ký tự đầu. Ghi SHA trong commit tài liệu tiếp theo, không di chuyển tag chỉ để cập nhật placeholder.
 
+  - **Kiểm tra hiện tại:** repo public và HTTPS/version hoạt động; main/dev phân kỳ, remote chưa có tag pa5; bundle chưa xác nhận SHA trùng endpoint. Giữ nguyên link Drive do người dùng cung cấp, chưa xác minh video. Xem `docs/tasks/PA5/submission/RELEASE-STATUS.md`.
+
 - [ ] **T18** — **Tạo `ACCESS.md` (chỉ để trong `.zip`) & Đóng gói Nộp Bài**
   - **Phụ trách:** `@Dương` (rà soát cùng cả nhóm)
   - **Phụ thuộc:** `T17`
   - **Chi tiết:** Tạo `ACCESS.md` chứa URL deployment, tài khoản mọi role (gồm cả Student thứ 2), và quyền **read-only** vào Azure Monitor / Observability dashboard. Kiểm tra `git status` chắc chắn `ACCESS.md` **không bị staged/committed**. Đóng gói file `23120190-23120202-23120242_<tong_diem>.zip` (**kèm `.git`**, `SELF_ASSESSMENT_REPORT.md` và `ACCESS.md`).
   - **Tiêu chí xong:** Nộp `.zip` lên Classroom trước **22:00 ngày 23/12/2026**; tổng điểm trên tên file khớp `SELF_ASSESSMENT_REPORT.md`. Giữ server chạy xuyên suốt 24/12 – 30/12 (và đến hết vấn đáp PA#6).
+
+  - **Đã chuẩn bị T18:** ACCESS.md Git-ignore, login đủ 6 account đã xác minh; report chuẩn tên và zip rà soát tổng 86. Chưa nộp Classroom, chưa chốt release/tag T17 nên chưa tick hoàn tất T18.

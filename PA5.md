@@ -6,7 +6,7 @@
   - `23120202` — Phạm Quang Vinh
   - `23120242` — Nguyễn Văn Bình Dương
 - **Repository:** https://github.com/AWAD-2Vinh-1Duong/LeetKOB
-- **Submitted Tag:** `pa5` (commit: `<commit-sha-cua-tag-pa5>`)
+- **Submitted Tag:** `pa5` (commit: `<commit-sha-cua-tag-pa5>`) _(Git tag release chưa được tạo/xác minh; xem trạng thái T17/T18 bên dưới.)_
 - **Due Date:** Wednesday, December 23, 2026, 22:00
 - **Marking Window:** Thursday, December 24 – Wednesday, December 30, 2026, 22:00
 
@@ -16,6 +16,7 @@
 
 - **Public Deployment URL (HTTPS):** `https://172.198.70.170.sslip.io`
 - **Version Endpoint:** `https://172.198.70.170.sslip.io/api/version` — trả JSON `{ commit, version, tag }` (ba chuỗi): `commit` là SHA đang chạy, đối chiếu tag `pa5`: `<commit-sha-cua-tag-pa5>`; `version` mặc định từ `backend/package.json` (có thể ghi đè bằng `APP_VERSION`); `tag` từ `APP_TAG` (rỗng nếu không truyền). Footer Web UI hiển thị 7 ký tự đầu của build-time `VITE_APP_COMMIT_SHA`. Contract: [`docs/contract/version.md`](docs/contract/version.md).
+- **Metadata production đã ghi nhận (sau Run #2):** export [`observability-evidence-2026-12-23.json`](docs/tasks/PA5/submission/assets/observability-evidence-2026-12-23.json), `versionAtCapture`, lúc **19:22:14 +07 ngày 23/12** trả commit `1707f5d7475703d52bb15f5441fbbbd282801c88`, version `0.1.0`, tag field `pa5`. `tag` là `APP_TAG` cấu hình, chưa thay thế việc xác minh Git tag cuối ở T17; giữ placeholder SHA bản nộp phía trên tới khi đối chiếu tag/endpoint/footer. Không dùng metadata sau run làm bằng chứng SHA lúc bắt đầu run.
 - **Access Credentials:** Xem file `ACCESS.md` đi kèm trong file `.zip` nộp trên Classroom _(đã thêm vào `.gitignore`, tuyệt đối không commit lên Git)_. Bao gồm: tài khoản mọi role (Admin, TA 1, TA 2, Student 1, Student 2) và quyền **read-only** vào Observability dashboard.
 
 ### Configuration locations
@@ -208,10 +209,13 @@ Sau khi script kết thúc thành công, mở Web UI và đối chiếu footer v
 
   Burst/polling có giới hạn 15 phút; pre-login/setup diễn ra trước burst và cần tính thêm nếu giới hạn thời gian bên ngoài bao gồm cả setup. Container chỉ cần mạng, không cần mounts.
 
+- **Cấu hình VPS do người vận hành cung cấp:** Azure Standard B2as v2, **2 vCPU / 8 GiB RAM**, threads/core 2, Ubuntu 24.04 Linux, generation V2, x64; VM Agent Ready, version 2.16.0.2. Đây là cấu hình, không phải số đo CPU/RAM trong Run #2.
 - **Kết quả Run #2 (`pa5-run2-1798021070`):** HTTP accepted / final judged / failed **80 / 80 / 0**; **0** submission trùng, **0** HTTP `5xx`, **0** retry `429`.
 - **Thời gian end-to-end k6:** p50 **325.1965s**, p95 **600.0925s**; queue drain **628.909s** (~10m28.9s). Đây là số liệu theo run, khác với cửa sổ tích luỹ trên dashboard.
 - **Model:** **80** calls, chi phí thực **$0.0433824** từ observability theo submission.
 - **Nút thắt và khắc phục:** Run #1 thất bại do thiếu image `leetkob-sandbox:latest`; build image trên VM rồi Run #2 thành công, không sửa code hoặc nới sandbox. Queue FIFO của worker là nút thắt hiệu năng được quan sát; chưa có commit tối ưu concurrency. Chi tiết, giới hạn bằng chứng và đề xuất tiếp theo ở [`load/RESULT.md`](load/RESULT.md).
+
+- **Chỉ số suy ra từ Run #2:** throughput khoảng **0.1272 bài/s**, **7.8614s/job**, còn **271.091s** so với giới hạn scenario 900s; chi phí model **$0.00054228/bài**. CPU/RAM usage và provider HTTP 429 chưa được đo. [`load/RESULT.md`](load/RESULT.md) tách riêng dự phóng lý thuyết 2-way concurrency (~314.455s nếu scaling hoàn hảo) khỏi kết quả đo thật; chưa có thử nghiệm hoặc commit tối ưu concurrency.
 
 ---
 
@@ -224,5 +228,13 @@ Sau khi script kết thúc thành công, mở Web UI và đối chiếu footer v
 
 ## 7. Walkthrough Video (≤ 10 phút)
 
-- **Link video (quay 1 mạch không cắt sau khi gắn tag `pa5`):** `<link-video-unlisted-hoac-drive>`
+- **Link video (quay 1 mạch không cắt sau khi gắn tag `pa5`):** `https://drive.google.com/drive/u/1/folders/1ynFemlzQF6kdP4dElDZdfmtRhkBfuAB8`
 - **Nội dung:** Thực hiện đủ 6 bước end-to-end trên public HTTPS URL `https://172.198.70.170.sslip.io` (tạo lab → nộp bài & thấy SSE tự cập nhật → TA duyệt & Publish → xem điểm → gửi appeal → từ chối/chấp nhận).
+
+## 8. Submission preparation status (T17/T18)
+
+- [SELF_ASSESSMENT_REPORT.md](SELF_ASSESSMENT_REPORT.md): tự đánh giá **86/100** theo bằng chứng hiện có; bản personal được đồng bộ.
+- Đã tạo ACCESS.md (Git-ignore, chỉ trong zip) và xác minh login đủ admin, 2 TA, 2 student, observer; observer đọc overview 200, submit bị chặn 403. Không đưa credential vào tài liệu public.
+- Gói rà soát: `23120190-23120202-23120242_86.zip` trong thư mục `submission-packages/` cạnh repository; gồm `.git`, SELF_ASSESSMENT_REPORT.md và ACCESS.md, loại `.env`, marking.env, khóa riêng và node_modules.
+- T17 chưa hoàn tất: remote main/dev phân kỳ, chưa có Git tag pa5, endpoint đang trả SHA 1707f5d…, bundle chưa xác nhận cùng SHA. Link Drive ở mục 7 được giữ nguyên theo yêu cầu; chưa xác minh nội dung/thời lượng.
+- T18 đã chuẩn bị artifact; chưa nộp Classroom. Cần đóng lại zip sau khi release/tag/tài liệu cuối được chốt. Chi tiết: [RELEASE-STATUS.md](docs/tasks/PA5/submission/RELEASE-STATUS.md).

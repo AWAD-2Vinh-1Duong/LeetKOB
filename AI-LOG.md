@@ -2,6 +2,14 @@
 
 Khi ghi AI Log thì phải ghi ở trên cùng.
 
+## 2026-12-23 — PA#5: Rà soát T16 và cập nhật self-assessment (Dương)
+
+Tool: Codex
+Asked for: Kiểm tra PA5/AI-LOG/load results theo T16 và cập nhật `personal/PA5-SELF_ASSESSMENT_REPORT.md` từ bằng chứng hiện có.
+Kept: Sáu tiêu chí tối đa 100 điểm; URL mới, Option C/observer, FAQ/Appeals/SSE, post-mortem, Run #2 80/80 judged, 0 duplicate/5xx, drain 628.909s, model production `ocg/deepseek-v4.1-flash` và cost thực một lab $0.0433824/80 bài (~$0.00054228/bài). Đối chiếu export production: 20/20 alert history khớp log, SLO 7/320 (2.19%) không đạt.
+Changed: Cập nhật self-assessment khỏi IP cũ/Azure Monitor và placeholder bằng chứng; ghi SHA sau run `1707f5d7475703d52bb15f5441fbbbd282801c88` riêng với Git tag cuối. Sửa câu cũ trong RESULT nói không ghi SHA thành thiếu capture lúc bắt đầu run, vì metadata sau run đã tồn tại. Ghi rõ các entry cũ còn trống Changed/Rejected để chủ task bổ sung trung thực.
+Rejected: Không tự chốt điểm/tổng, không đánh dấu T16/T17/T18 hoàn tất, không coi APP_TAG là tag Git hoặc k6 pass là đạt SLO. Không đọc ACCESS/secret, không tạo video/tag/zip, không thay code, commit hoặc push.
+
 ## 2026-12-23 — PA#5: Bằng chứng alert firing T12 và chốt số liệu T16 (Thế Vinh)
 
 Tool: OpenCode
