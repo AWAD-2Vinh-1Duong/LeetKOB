@@ -1,6 +1,6 @@
 # Review queue
 
-Revision 2. Source of truth for the content of `GET /labs/{labId}/review-queue` and for `PUT /labs/{labId}/review-queue/{verdictId}`. Who may open the queue, and the order of the checks, is in `auth-and-lab-access.md` section 4. Errors are RFC 9457 problem details with `type` = `https://leettkob.dev/problems/<slug>`; a slug used in another contract keeps its status there.
+Revision 3. Source of truth for the content of `GET /labs/{labId}/review-queue` and for `PUT /labs/{labId}/review-queue/{verdictId}`. Who may open the queue, and the order of the checks, is in `auth-and-lab-access.md` section 4. Errors are RFC 9457 problem details with `type` = `https://leettkob.dev/problems/<slug>`; a slug used in another contract keeps its status there.
 
 A verdict is one (submission, constraint) pair. The hard rules or the model write a **proposal** (`pass`, `violation` or `unsure`). Only a TA's **decision** (`pass` or `violation`) can become a deduction, and the Publish endpoint freezes the reviewed deductions for student access. Students never see a proposal or a decision before publishing (product owners' FAQ-08).
 
@@ -64,3 +64,4 @@ Body (no other field):
 | 400    | `validation-error`       | Malformed JSON, a missing or wrong field, an unknown field, `violation` with no line, `pass` with lines; `errors[]` lists the paths. |
 | 404    | `verdict-not-found`      | No verdict with this id belongs to this lab.                                                                                         |
 | 422    | `evidence-not-in-source` | An evidence line is outside the source or is blank.                                                                                  |
+| 409    | `lab-published`          | The lab is published, so its decisions are frozen. Use an appeal or a correction (`appeals.md`).                                     |

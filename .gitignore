@@ -8,3 +8,6 @@ CLAUDE.local.md
 
 # VPS access notes and SSH key, never committed
 vps/
+
+# Marking credentials belong only in the submission zip
+ACCESS.md

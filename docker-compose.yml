@@ -28,8 +28,12 @@ services:
   migrate:
     build:
       context: .
-      dockerfile: Dockerfile.app
+      dockerfile: backend/Dockerfile.app
       target: api
+      args:
+        APP_COMMIT_SHA: ${APP_COMMIT_SHA:-dev}
+        APP_VERSION: ${APP_VERSION:-}
+        APP_TAG: ${APP_TAG:-}
     restart: 'no'
     logging: *default-logging
     env_file:
@@ -37,7 +41,8 @@ services:
         required: false
     environment:
       DATABASE_URL: postgresql://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgres}@postgres:5432/${POSTGRES_DB:-leetkob}
-    command: ['./node_modules/.bin/node-pg-migrate', 'up']
+    # npm workspaces hoist the binary to /app/node_modules; the cwd is /app/backend.
+    command: ['/app/node_modules/.bin/node-pg-migrate', 'up']
     depends_on:
       postgres:
         condition: service_healthy
@@ -45,8 +50,12 @@ services:
   api:
     build:
       context: .
-      dockerfile: Dockerfile.app
+      dockerfile: backend/Dockerfile.app
       target: api
+      args:
+        APP_COMMIT_SHA: ${APP_COMMIT_SHA:-dev}
+        APP_VERSION: ${APP_VERSION:-}
+        APP_TAG: ${APP_TAG:-}
     restart: unless-stopped
     logging: *default-logging
     env_file:
@@ -54,6 +63,9 @@ services:
         required: false
     environment:
       NODE_ENV: production
+      APP_COMMIT_SHA: ${APP_COMMIT_SHA:-dev}
+      APP_VERSION: ${APP_VERSION:-}
+      APP_TAG: ${APP_TAG:-}
       PORT: 3000
       DATABASE_URL: postgresql://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgres}@postgres:5432/${POSTGRES_DB:-leetkob}
     ports:
@@ -67,8 +79,12 @@ services:
   worker:
     build:
       context: .
-      dockerfile: Dockerfile.app
+      dockerfile: backend/Dockerfile.app
       target: worker
+      args:
+        APP_COMMIT_SHA: ${APP_COMMIT_SHA:-dev}
+        APP_VERSION: ${APP_VERSION:-}
+        APP_TAG: ${APP_TAG:-}
     restart: unless-stopped
     logging: *default-logging
     env_file:
@@ -76,6 +92,9 @@ services:
         required: false
     environment:
       NODE_ENV: production
+      APP_COMMIT_SHA: ${APP_COMMIT_SHA:-dev}
+      APP_VERSION: ${APP_VERSION:-}
+      APP_TAG: ${APP_TAG:-}
       DATABASE_URL: postgresql://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgres}@postgres:5432/${POSTGRES_DB:-leetkob}
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
@@ -86,7 +105,14 @@ services:
         condition: service_completed_successfully
 
   caddy:
-    image: caddy:2-alpine
+    # caddy:2-alpine with the built frontend in /srv/web
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+      args:
+        APP_COMMIT_SHA: ${APP_COMMIT_SHA:-dev}
+        APP_VERSION: ${APP_VERSION:-}
+        APP_TAG: ${APP_TAG:-}
     restart: unless-stopped
     logging: *default-logging
     environment:
