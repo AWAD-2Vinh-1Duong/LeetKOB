@@ -2,6 +2,14 @@
 
 Khi ghi AI Log thì phải ghi ở trên cùng.
 
+## 2026-12-23 — PA#5: Bằng chứng alert firing T12 và chốt số liệu T16 (Thế Vinh)
+
+Tool: OpenCode
+Asked for: Kiểm tra T13/T14 Dương vừa merge, lấy bằng chứng alert firing thật khớp log, rồi điền T12/T16 vào `PA5.md`, `load/RESULT.md` và AI-LOG.
+Kept: Đọc read-only observer API trên `https://172.198.70.170.sslip.io/api/observability` lúc 19:22–19:25 +07, lưu `docs/tasks/PA5/submission/assets/observability-evidence-2026-12-23.json` (overview, 28 dòng `obs_logs` event `alert.fired`, 6 mẫu `model.call` lab `loadtest-sorting` model `ocg/deepseek-v4.1-flash`); **20/20** mục `alert.history` khớp đúng timestamp + value với log (Run #2 queue-age alerts 17:18:56–17:27:56, p95 alerts 17:28:56–17:42:57 +07). Cập nhật `load/RESULT.md`: post-run `GET /api/version` trả commit `1707f5d7475703d52bb15f5441fbbbd282801c88`, version `0.1.0`, tag `pa5` lúc 19:22:14 +07 (sau Run #2, ghi rõ không phải run-start capture); alert log khớp ảnh; model production là `ocg/deepseek-v4.1-flash`. Cập nhật `PA5.md` mục 4: SLO attainment thực 2.19% (7/320, `met:false`, p50 321.281s/p95 598.885s), lịch sử firing kèm link log/ảnh; chi phí thực Run #2 **$0.0433824** cho 80 bài (**~$0.000542/bài**). Tick T12; ghi T16 còn chờ T17/T18 và `SELF_ASSESSMENT_REPORT.md`.
+Changed:
+Rejected:
+
 ## 2026-12-23 — PA#5: Báo cáo T14 và ảnh Run #2 (Dương)
 
 Tool: Codex

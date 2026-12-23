@@ -18,6 +18,14 @@ Run #1 failed because the VM lacked the sandbox image; that failure is retained 
   tag was tested. The T13 implementation commit is `2a3d351`; this identifies harness
   source in repository history, not proof of the VM's deployed revision. Retain a
   timestamped `/api/version` response with future runs.
+- Post-run observation (2026-12-23 19:22:14 +07:00 / 12:22:14 UTC): public `GET /api/version`
+  and `/version` returned
+  `{"commit":"1707f5d7475703d52bb15f5441fbbbd282801c88","version":"0.1.0","tag":"pa5"}`
+  (HTTP 200 through Caddy). This was captured after Run #2, so it records the revision the
+  VM served at that check, not a run-start capture. Code-wise `1707f5d` and `49554d5` are
+  identical: `git diff 1707f5d..49554d5` only adds docs, `load/RESULT.md` and its assets.
+  The git tag `pa5` is still created in T17; the tag field above is the `APP_TAG` build
+  argument the operator passed to Compose.
 - Container: [`Dockerfile`](./Dockerfile), based on `grafana/k6:1.4.2`;
   [`submit-burst.js`](./submit-burst.js), `LOADTEST_COUNT=80`, `POLL_TIMEOUT_SEC=900`.
   Fixture: [`fixtures/sort.cpp`](./fixtures/sort.cpp), language `cpp`, dedicated lab
@@ -27,6 +35,11 @@ Run #1 failed because the VM lacked the sandbox image; that failure is retained 
   All **nine sandbox constraints remained enabled**, including network isolation,
   CPU/wall time, memory, PID/output limits, non-root execution, no host/socket access,
   and no secrets inside the sandbox. Run #1 never got as far as executing that image.
+- Post-run observability sample (`docs/tasks/PA5/submission/assets/observability-evidence-2026-12-23.json`,
+  `modelCallLogs`, newest 200 info logs at 19:23 +07) contains 6 `model.call` rows for lab
+  `loadtest-sorting` with `model: "ocg/deepseek-v4.1-flash"`, `outcome: "ok"` (e.g.
+  17:27:46 +07, 2480 input / 963 output tokens, $0.00075984, 9037 ms), alongside overview
+  `model.count: 80`, `model.errors: 0`, `model.timeouts: 0`, `spend.totalUsd: 0.043382`.
 - Provenance: numeric k6 summaries, Run #1 worker error and SQL result were supplied by
   the operator with this reporting task. The Run #2 images below were inspected directly.
   The local notes `personal/pa5/what-i-ve-done/T14-lets-test.md` describe the procedure;
@@ -158,8 +171,15 @@ per student for this burst and zero duplicates.
   `max(recent successful judge p95, oldest queued age)`, so a drained queue does not
   immediately clear a recent latency breach. The current card's p95 598.88s and
   historic alert's 613.678s reflect different evaluation times/windows.
-- Images demonstrate real alert history, but no per-event `obs_logs` export was
-  supplied here to independently check exact log/alert timestamp equality.
+- Images demonstrate real alert history. A post-run read-only export of
+  `GET /observability/overview` and `GET /observability/logs?level=error&limit=200` at
+  19:23 +07 (`docs/tasks/PA5/submission/assets/observability-evidence-2026-12-23.json`)
+  contains 28 `obs_logs` rows with `event: "alert.fired"` (17:02:11–17:42:57 +07) and
+  **20/20** entries retained in `alert.history` match exactly on timestamp and value
+  (including every Run #2 firing from 17:23:56 onward). The earlier Run #2 log rows
+  (17:18:56–17:22:56, values 61.668s–301.313s) are in the same export and match the
+  screenshots; the 17:01 row is older than the 200-row query window and remains shown in
+  the Run #1 alert-history screenshot only.
 
 ## Bottleneck and next steps
 

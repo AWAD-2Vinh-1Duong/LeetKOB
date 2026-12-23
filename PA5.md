@@ -178,9 +178,15 @@ Sau khi script kết thúc thành công, mở Web UI và đối chiếu footer v
   - Tỷ lệ `unsure` & chi phí model so với cap
 - **SLO Definition:**
   - **SLO `judge-within-60s`**: 95% bài nộp nhận kết quả chấm cuối cùng trong vòng **≤ 60 giây** kể từ lúc nhận HTTP 202 (đo bằng span `judge.total`: từ lúc enqueue đến lúc lưu verdict; span `judge.total` có `status: error` coi như không đạt SLO và không tính vào p50/p95; ngưỡng đổi được bằng `OBS_SLO_THRESHOLD_SECONDS`).
+  - Trong T14 Run #2 (80 bài đồng thời trên 1 VPS, giữ nguyên 9 chuẩn sandbox và gọi model thật), SLO **không đạt**: dashboard lúc 19:23 +07 ngày 23/12 báo `samples: 320` (cửa sổ 24h tích luỹ, gồm cả các run trước), `withinThreshold: 7`, `attainment: 0.0219` (2.19%), `met: false`; judge p50 **321.281s**, p95 **598.885s**. Đây là số liệu thực làm alert firing bên dưới, không phải SLO đạt.
 - **Alert Rule & Bằng chứng đã kích hoạt:**
   - Ngưỡng Alert: rule **`judge-slo-breach`** — API kiểm tra mỗi 5 giây; firing khi `max(p95 judge time 15 phút gần nhất, tuổi job queued cũ nhất) > 60 giây` (cooldown 60 giây; ghi 1 dòng `obs_alerts` + 1 log `error` service `api` event `alert.fired` cùng timestamp, hiển thị trong mục Alert của `/observability`).
-  - Lần kích hoạt thực tế: **chờ T14 (load test 80 bài của Dương)** — điền thời điểm `YYYY-MM-DD HH:MM +07:00` và ảnh/log `alert.fired` khớp thời điểm sau khi chạy load test; chưa bịa số.
+  - **Đã kích hoạt thực tế ngày 23/12 trên public deployment:**
+    - Run #1 (17:02–17:04 +07): fired khi queue age tăng vì thiếu sandbox image — value 119.896s → 179.607s → 239.47s (p95 0s; log `alert.fired` trong file bằng chứng), ảnh trong `load/RESULT.md`.
+    - Run #2 (17:18:56–17:27:56 +07): fired mỗi ~60s trong lúc 80 bài xếp hàng — value **61.668s** (17:18:56, queue 72) → 121.547s → 181.336s → 241.331s → 301.313s → 361.305s → 421.093s → 481.083s → 541.081s → 601.082s (17:27:56); ảnh lịch sử alert: [`load/assets/run2-first-alert-queue-67.png`](load/assets/run2-first-alert-queue-67.png) … [`load/assets/run2-request-rate-1577-queue-24.png`](load/assets/run2-request-rate-1577-queue-24.png).
+    - Sau khi queue rỗng, alert tiếp tục firing theo p95 (17:28:56–17:42:57 +07): value 598.885s → 605.98s → **613.678s** → 620.974s → **628.008s**; ảnh cuối: [`load/assets/run2-final-judge-spend-alert-history.png`](load/assets/run2-final-judge-spend-alert-history.png).
+    - **Bằng chứng log khớp thời điểm:** file [`docs/tasks/PA5/submission/assets/observability-evidence-2026-12-23.json`](docs/tasks/PA5/submission/assets/observability-evidence-2026-12-23.json) chụp read-only từ `GET /observability/overview` + `GET /observability/logs?level=error&limit=200` lúc 19:23 +07: **20/20** mục trong `alert.history` khớp đúng timestamp và value với 20 dòng `obs_logs` event `alert.fired`; toàn bộ 28 dòng `alert.fired` trả về (17:02:11–17:42:57 +07) có `fields.p95Seconds`, `fields.oldestAgeSeconds`, `fields.queueDepth`. File cũng ghi 6 dòng `model.call` mẫu trên production (model `ocg/deepseek-v4.1-flash`, outcome `ok`) và ảnh hưởng chi phí model của Run #2: 80 calls, **$0.0433824** (~$0.000542/bài).
+    - Giới hạn ghi nhận: `logs?limit=200` chỉ trả 200 dòng mới nhất mỗi level nên dòng fired 17:01 +07 không nằm trong export (được ghi trong bảng Run #1 của `load/RESULT.md`); export không chứa credential/token.
 
 ---
 
