@@ -99,8 +99,6 @@ burst [ 99% ] 80 VUs 10m28.9s/15m0s 79/80 iters, 1 per VU
 
 }
 
-
-
 running (10m33.0s), 00/80 VUs, 80 complete and 0 interrupted iterations
 
 burst ✓ [ 100% ] 80 VUs 10m28.9s/15m0s 80/80 iters, 1 per VU
