@@ -111,7 +111,7 @@
   - **Chi tiết:** Tích hợp OpenTelemetry / Application Insights SDK cho cả `api` và `worker`. Bọc span xuyên suốt: HTTP request → enqueue `judge_jobs` → worker dequeue → sandbox run → hard rules → từng lần gọi LLM (gắn attribute: tên model, `input_tokens`, `output_tokens`, `cost_usd`, timeout/error) → save verdict. Xuất telemetry về Azure Monitor (hoặc backend đã chốt ở `T02`).
   - **Tiêu chí xong:** Xem được 1 trace liền mạch (không đứt đoạn ở hàng đợi DB) của một bài nộp C++ có gọi LLM.
 
-- [ ] **T12** — **Dashboard Metrics, định nghĩa SLO & kích hoạt Alert thực tế** _(code xong 22/12: dashboard `/observability`, SLO `judge-within-60s`, alert `judge-slo-breach`; đã sửa alert kiểm tra định kỳ ở API và loại span lỗi khỏi SLO; còn chờ T14 load test để kích hoạt thật + chụp bằng chứng)_
+- [x] **T12** — **Dashboard Metrics, định nghĩa SLO & kích hoạt Alert thực tế** _(code xong 22/12: dashboard `/observability`, SLO `judge-within-60s`, alert `judge-slo-breach`; đã sửa alert kiểm tra định kỳ ở API và loại span lỗi khỏi SLO)_
   - **Phụ trách:** `@Thế Vinh`
   - **Phụ thuộc:** `T11`
   - **Chi tiết:** Dựng Dashboard (Azure Monitor Workbook/Dashboard) hiển thị đủ chỉ số:
@@ -123,6 +123,7 @@
     - Định nghĩa ít nhất **1 SLO** rõ ràng (vd: _95% bài nộp có kết quả chấm trong ≤ 60 giây_).
     - Tạo **1 Alert rule** gắn với SLO đó và **chủ động kích hoạt ít nhất 1 lần** (lúc load test hoặc hạ ngưỡng tạm), chụp màn hình lịch sử alert khớp thời điểm trong log.
   - **Tiêu chí xong:** Có link dashboard (read-only vào `ACCESS.md`), định nghĩa SLO, và bằng chứng alert đã firing ít nhất 1 lần.
+  - **Kết quả 23/12:** alert `judge-slo-breach` fired thật trong T14 Run #2: 17:18:56–17:27:56 +07 theo queue age (61.668s → 601.082s), 17:28:56–17:42:57 +07 theo p95 (598.885s → 628.008s); Run #1 fired 17:02–17:04 +07. Log `obs_logs` event `alert.fired` khớp **20/20** mục `alert.history` cùng timestamp/value trong `docs/tasks/PA5/submission/assets/observability-evidence-2026-12-23.json` (28 dòng log, kèm 6 mẫu `model.call` `ocg/deepseek-v4.1-flash`); ảnh lịch sử ở `load/assets/`; dashboard lúc 19:23 +07 báo SLO attainment 2.19% (`met: false`), judge p95 598.885s.
 
 ---
 
@@ -164,7 +165,7 @@
     7. _Follow-up_ (mỗi mục có người phụ trách + trạng thái; tối thiểu **1 mục đã xong** và **1 mục cải thiện khả năng phát hiện**).
   - **Tiêu chí xong:** Đủ 7 mục, không đổ lỗi chung chung, mọi dẫn chứng khớp timestamp.
 
-- [ ] **T16** — **Cập nhật `PA5.md`, `AI-LOG.md` và `SELF_ASSESSMENT_REPORT.md`** _(đã điền observability/postmortem/FAQ/CI/version/deploy 23/12; chờ T13/T14/T17/T18 để chốt số liệu)_
+- [ ] **T16** — **Cập nhật `PA5.md`, `AI-LOG.md` và `SELF_ASSESSMENT_REPORT.md`** _(đã điền observability/postmortem/FAQ/CI/version/deploy/alert evidence/load results 23/12; còn chờ T17 gắn tag `pa5` + deploy + video, T18 `ACCESS.md` + zip, và tạo `SELF_ASSESSMENT_REPORT.md` trong zip)_
   - **Phụ trách:** `@Thế Vinh` (phối hợp `@Dương`, `@Quang Vinh`)
   - **Phụ thuộc:** `T05`, `T08`, `T09`, `T12`, `T14`, `T15`
   - **Chi tiết:**

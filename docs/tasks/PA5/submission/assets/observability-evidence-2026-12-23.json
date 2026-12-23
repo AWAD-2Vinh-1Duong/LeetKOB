@@ -1,0 +1,876 @@
+{
+  "capturedAt": "2026-12-23T12:23:06.612Z",
+  "source": "https://172.198.70.170.sslip.io/api/observability (read-only GET /overview and /logs with the observer account; credentials/tokens omitted)",
+  "note": "obs_logs was queried with level=error&limit=200 and level=info&limit=200, so this is the newest 200 rows of each level at capture time, not the full history.",
+  "versionAtCapture": {
+    "checkedAt": "2026-12-23T12:22:14Z",
+    "url": "https://172.198.70.170.sslip.io/api/version",
+    "body": {
+      "commit": "1707f5d7475703d52bb15f5441fbbbd282801c88",
+      "version": "0.1.0",
+      "tag": "pa5"
+    }
+  },
+  "overview": {
+    "generatedAt": "2026-12-23T12:23:06.612Z",
+    "windows": {
+      "requestsMinutes": 15,
+      "historyHours": 24
+    },
+    "requests": {
+      "total": 5,
+      "perMinute": 0.33,
+      "clientErrors": 0,
+      "serverErrors": 0
+    },
+    "queue": {
+      "depth": 0,
+      "oldestAgeSeconds": 0
+    },
+    "judge": {
+      "count": 320,
+      "p50Seconds": 321.281,
+      "p95Seconds": 598.885
+    },
+    "model": {
+      "count": 80,
+      "errors": 0,
+      "timeouts": 0,
+      "p50Seconds": 5.138,
+      "p95Seconds": 7.809
+    },
+    "unsure": {
+      "total": 160,
+      "unsure": 0,
+      "share": 0
+    },
+    "spend": {
+      "totalUsd": 0.043382,
+      "maxLabUsd": 0.043382,
+      "capPerLabUsd": null,
+      "overCap": false
+    },
+    "slo": {
+      "id": "judge-within-60s",
+      "description": "95% of submissions receive a final judge result within 60 seconds of acceptance.",
+      "target": 0.95,
+      "thresholdSeconds": 60,
+      "samples": 320,
+      "withinThreshold": 7,
+      "attainment": 0.0219,
+      "met": false
+    },
+    "alert": {
+      "rule": "judge-slo-breach",
+      "description": "Fires when judge p95 latency or the oldest queued job age exceeds the SLO threshold.",
+      "thresholdSeconds": 60,
+      "comparison": ">",
+      "breached": false,
+      "lastFiredAt": "2026-12-23T10:42:57.137Z",
+      "history": [
+        {
+          "id": "29",
+          "rule": "judge-slo-breach",
+          "firedAt": "2026-12-23T10:42:57.137Z",
+          "value": 628.008,
+          "threshold": 60,
+          "message": "SLO alert: judge p95 628.008s and oldest queued job 0s exceed 60s."
+        },
+        {
+          "id": "28",
+          "rule": "judge-slo-breach",
+          "firedAt": "2026-12-23T10:41:57.114Z",
+          "value": 628.008,
+          "threshold": 60,
+          "message": "SLO alert: judge p95 628.008s and oldest queued job 0s exceed 60s."
+        },
+        {
+          "id": "27",
+          "rule": "judge-slo-breach",
+          "firedAt": "2026-12-23T10:40:57.077Z",
+          "value": 620.974,
+          "threshold": 60,
+          "message": "SLO alert: judge p95 620.974s and oldest queued job 0s exceed 60s."
+        },
+        {
+          "id": "26",
+          "rule": "judge-slo-breach",
+          "firedAt": "2026-12-23T10:39:57.055Z",
+          "value": 620.974,
+          "threshold": 60,
+          "message": "SLO alert: judge p95 620.974s and oldest queued job 0s exceed 60s."
+        },
+        {
+          "id": "25",
+          "rule": "judge-slo-breach",
+          "firedAt": "2026-12-23T10:38:57.045Z",
+          "value": 620.974,
+          "threshold": 60,
+          "message": "SLO alert: judge p95 620.974s and oldest queued job 0s exceed 60s."
+        },
+        {
+          "id": "24",
+          "rule": "judge-slo-breach",
+          "firedAt": "2026-12-23T10:37:57.039Z",
+          "value": 613.678,
+          "threshold": 60,
+          "message": "SLO alert: judge p95 613.678s and oldest queued job 0s exceed 60s."
+        },
+        {
+          "id": "23",
+          "rule": "judge-slo-breach",
+          "firedAt": "2026-12-23T10:36:57.022Z",
+          "value": 613.678,
+          "threshold": 60,
+          "message": "SLO alert: judge p95 613.678s and oldest queued job 0s exceed 60s."
+        },
+        {
+          "id": "22",
+          "rule": "judge-slo-breach",
+          "firedAt": "2026-12-23T10:35:56.996Z",
+          "value": 613.678,
+          "threshold": 60,
+          "message": "SLO alert: judge p95 613.678s and oldest queued job 0s exceed 60s."
+        },
+        {
+          "id": "21",
+          "rule": "judge-slo-breach",
+          "firedAt": "2026-12-23T10:34:56.991Z",
+          "value": 605.98,
+          "threshold": 60,
+          "message": "SLO alert: judge p95 605.98s and oldest queued job 0s exceed 60s."
+        },
+        {
+          "id": "20",
+          "rule": "judge-slo-breach",
+          "firedAt": "2026-12-23T10:33:56.983Z",
+          "value": 605.98,
+          "threshold": 60,
+          "message": "SLO alert: judge p95 605.98s and oldest queued job 0s exceed 60s."
+        },
+        {
+          "id": "19",
+          "rule": "judge-slo-breach",
+          "firedAt": "2026-12-23T10:32:56.968Z",
+          "value": 598.885,
+          "threshold": 60,
+          "message": "SLO alert: judge p95 598.885s and oldest queued job 0s exceed 60s."
+        },
+        {
+          "id": "18",
+          "rule": "judge-slo-breach",
+          "firedAt": "2026-12-23T10:31:56.943Z",
+          "value": 598.885,
+          "threshold": 60,
+          "message": "SLO alert: judge p95 598.885s and oldest queued job 0s exceed 60s."
+        },
+        {
+          "id": "17",
+          "rule": "judge-slo-breach",
+          "firedAt": "2026-12-23T10:30:56.912Z",
+          "value": 598.885,
+          "threshold": 60,
+          "message": "SLO alert: judge p95 598.885s and oldest queued job 0s exceed 60s."
+        },
+        {
+          "id": "16",
+          "rule": "judge-slo-breach",
+          "firedAt": "2026-12-23T10:29:56.903Z",
+          "value": 598.885,
+          "threshold": 60,
+          "message": "SLO alert: judge p95 598.885s and oldest queued job 0s exceed 60s."
+        },
+        {
+          "id": "15",
+          "rule": "judge-slo-breach",
+          "firedAt": "2026-12-23T10:28:56.893Z",
+          "value": 598.885,
+          "threshold": 60,
+          "message": "SLO alert: judge p95 598.885s and oldest queued job 0s exceed 60s."
+        },
+        {
+          "id": "14",
+          "rule": "judge-slo-breach",
+          "firedAt": "2026-12-23T10:27:56.881Z",
+          "value": 601.082,
+          "threshold": 60,
+          "message": "SLO alert: judge p95 570.877s and oldest queued job 601.082s exceed 60s."
+        },
+        {
+          "id": "13",
+          "rule": "judge-slo-breach",
+          "firedAt": "2026-12-23T10:26:56.876Z",
+          "value": 541.081,
+          "threshold": 60,
+          "message": "SLO alert: judge p95 515.331s and oldest queued job 541.081s exceed 60s."
+        },
+        {
+          "id": "12",
+          "rule": "judge-slo-breach",
+          "firedAt": "2026-12-23T10:25:56.870Z",
+          "value": 481.083,
+          "threshold": 60,
+          "message": "SLO alert: judge p95 451.063s and oldest queued job 481.083s exceed 60s."
+        },
+        {
+          "id": "11",
+          "rule": "judge-slo-breach",
+          "firedAt": "2026-12-23T10:24:56.866Z",
+          "value": 421.093,
+          "threshold": 60,
+          "message": "SLO alert: judge p95 397.53s and oldest queued job 421.093s exceed 60s."
+        },
+        {
+          "id": "10",
+          "rule": "judge-slo-breach",
+          "firedAt": "2026-12-23T10:23:56.865Z",
+          "value": 361.305,
+          "threshold": 60,
+          "message": "SLO alert: judge p95 345.413s and oldest queued job 361.305s exceed 60s."
+        }
+      ]
+    }
+  },
+  "alertHistoryWithLogMatch": [
+    {
+      "firedAt": "2026-12-23T10:42:57.137Z",
+      "value": 628.008,
+      "threshold": 60,
+      "logMatches": true
+    },
+    {
+      "firedAt": "2026-12-23T10:41:57.114Z",
+      "value": 628.008,
+      "threshold": 60,
+      "logMatches": true
+    },
+    {
+      "firedAt": "2026-12-23T10:40:57.077Z",
+      "value": 620.974,
+      "threshold": 60,
+      "logMatches": true
+    },
+    {
+      "firedAt": "2026-12-23T10:39:57.055Z",
+      "value": 620.974,
+      "threshold": 60,
+      "logMatches": true
+    },
+    {
+      "firedAt": "2026-12-23T10:38:57.045Z",
+      "value": 620.974,
+      "threshold": 60,
+      "logMatches": true
+    },
+    {
+      "firedAt": "2026-12-23T10:37:57.039Z",
+      "value": 613.678,
+      "threshold": 60,
+      "logMatches": true
+    },
+    {
+      "firedAt": "2026-12-23T10:36:57.022Z",
+      "value": 613.678,
+      "threshold": 60,
+      "logMatches": true
+    },
+    {
+      "firedAt": "2026-12-23T10:35:56.996Z",
+      "value": 613.678,
+      "threshold": 60,
+      "logMatches": true
+    },
+    {
+      "firedAt": "2026-12-23T10:34:56.991Z",
+      "value": 605.98,
+      "threshold": 60,
+      "logMatches": true
+    },
+    {
+      "firedAt": "2026-12-23T10:33:56.983Z",
+      "value": 605.98,
+      "threshold": 60,
+      "logMatches": true
+    },
+    {
+      "firedAt": "2026-12-23T10:32:56.968Z",
+      "value": 598.885,
+      "threshold": 60,
+      "logMatches": true
+    },
+    {
+      "firedAt": "2026-12-23T10:31:56.943Z",
+      "value": 598.885,
+      "threshold": 60,
+      "logMatches": true
+    },
+    {
+      "firedAt": "2026-12-23T10:30:56.912Z",
+      "value": 598.885,
+      "threshold": 60,
+      "logMatches": true
+    },
+    {
+      "firedAt": "2026-12-23T10:29:56.903Z",
+      "value": 598.885,
+      "threshold": 60,
+      "logMatches": true
+    },
+    {
+      "firedAt": "2026-12-23T10:28:56.893Z",
+      "value": 598.885,
+      "threshold": 60,
+      "logMatches": true
+    },
+    {
+      "firedAt": "2026-12-23T10:27:56.881Z",
+      "value": 601.082,
+      "threshold": 60,
+      "logMatches": true
+    },
+    {
+      "firedAt": "2026-12-23T10:26:56.876Z",
+      "value": 541.081,
+      "threshold": 60,
+      "logMatches": true
+    },
+    {
+      "firedAt": "2026-12-23T10:25:56.870Z",
+      "value": 481.083,
+      "threshold": 60,
+      "logMatches": true
+    },
+    {
+      "firedAt": "2026-12-23T10:24:56.866Z",
+      "value": 421.093,
+      "threshold": 60,
+      "logMatches": true
+    },
+    {
+      "firedAt": "2026-12-23T10:23:56.865Z",
+      "value": 361.305,
+      "threshold": 60,
+      "logMatches": true
+    }
+  ],
+  "alertLogs": [
+    {
+      "time": "2026-12-23T10:02:11.479Z",
+      "level": "error",
+      "service": "api",
+      "event": "alert.fired",
+      "message": "SLO alert: judge p95 0s and oldest queued job 119.896s exceed 60s.",
+      "fields": {
+        "rule": "judge-slo-breach",
+        "value": 119.896,
+        "threshold": 60,
+        "p95Seconds": 0,
+        "oldestAgeSeconds": 119.896,
+        "queueDepth": 43
+      }
+    },
+    {
+      "time": "2026-12-23T10:03:11.487Z",
+      "level": "error",
+      "service": "api",
+      "event": "alert.fired",
+      "message": "SLO alert: judge p95 0s and oldest queued job 179.607s exceed 60s.",
+      "fields": {
+        "rule": "judge-slo-breach",
+        "value": 179.607,
+        "threshold": 60,
+        "p95Seconds": 0,
+        "oldestAgeSeconds": 179.607,
+        "queueDepth": 25
+      }
+    },
+    {
+      "time": "2026-12-23T10:04:11.487Z",
+      "level": "error",
+      "service": "api",
+      "event": "alert.fired",
+      "message": "SLO alert: judge p95 0s and oldest queued job 239.47s exceed 60s.",
+      "fields": {
+        "rule": "judge-slo-breach",
+        "value": 239.47,
+        "threshold": 60,
+        "p95Seconds": 0,
+        "oldestAgeSeconds": 239.47,
+        "queueDepth": 7
+      }
+    },
+    {
+      "time": "2026-12-23T10:18:56.854Z",
+      "level": "error",
+      "service": "api",
+      "event": "alert.fired",
+      "message": "SLO alert: judge p95 55.315s and oldest queued job 61.668s exceed 60s.",
+      "fields": {
+        "rule": "judge-slo-breach",
+        "value": 61.668,
+        "threshold": 60,
+        "p95Seconds": 55.315,
+        "oldestAgeSeconds": 61.668,
+        "queueDepth": 72
+      }
+    },
+    {
+      "time": "2026-12-23T10:19:56.855Z",
+      "level": "error",
+      "service": "api",
+      "event": "alert.fired",
+      "message": "SLO alert: judge p95 118.671s and oldest queued job 121.547s exceed 60s.",
+      "fields": {
+        "rule": "judge-slo-breach",
+        "value": 121.547,
+        "threshold": 60,
+        "p95Seconds": 118.671,
+        "oldestAgeSeconds": 121.547,
+        "queueDepth": 65
+      }
+    },
+    {
+      "time": "2026-12-23T10:20:56.856Z",
+      "level": "error",
+      "service": "api",
+      "event": "alert.fired",
+      "message": "SLO alert: judge p95 168.125s and oldest queued job 181.336s exceed 60s.",
+      "fields": {
+        "rule": "judge-slo-breach",
+        "value": 181.336,
+        "threshold": 60,
+        "p95Seconds": 168.125,
+        "oldestAgeSeconds": 181.336,
+        "queueDepth": 57
+      }
+    },
+    {
+      "time": "2026-12-23T10:21:56.858Z",
+      "level": "error",
+      "service": "api",
+      "event": "alert.fired",
+      "message": "SLO alert: judge p95 224.048s and oldest queued job 241.331s exceed 60s.",
+      "fields": {
+        "rule": "judge-slo-breach",
+        "value": 241.331,
+        "threshold": 60,
+        "p95Seconds": 224.048,
+        "oldestAgeSeconds": 241.331,
+        "queueDepth": 50
+      }
+    },
+    {
+      "time": "2026-12-23T10:22:56.861Z",
+      "level": "error",
+      "service": "api",
+      "event": "alert.fired",
+      "message": "SLO alert: judge p95 288.647s and oldest queued job 301.313s exceed 60s.",
+      "fields": {
+        "rule": "judge-slo-breach",
+        "value": 301.313,
+        "threshold": 60,
+        "p95Seconds": 288.647,
+        "oldestAgeSeconds": 301.313,
+        "queueDepth": 42
+      }
+    },
+    {
+      "time": "2026-12-23T10:23:56.865Z",
+      "level": "error",
+      "service": "api",
+      "event": "alert.fired",
+      "message": "SLO alert: judge p95 345.413s and oldest queued job 361.305s exceed 60s.",
+      "fields": {
+        "rule": "judge-slo-breach",
+        "value": 361.305,
+        "threshold": 60,
+        "p95Seconds": 345.413,
+        "oldestAgeSeconds": 361.305,
+        "queueDepth": 34
+      }
+    },
+    {
+      "time": "2026-12-23T10:24:56.866Z",
+      "level": "error",
+      "service": "api",
+      "event": "alert.fired",
+      "message": "SLO alert: judge p95 397.53s and oldest queued job 421.093s exceed 60s.",
+      "fields": {
+        "rule": "judge-slo-breach",
+        "value": 421.093,
+        "threshold": 60,
+        "p95Seconds": 397.53,
+        "oldestAgeSeconds": 421.093,
+        "queueDepth": 27
+      }
+    },
+    {
+      "time": "2026-12-23T10:25:56.870Z",
+      "level": "error",
+      "service": "api",
+      "event": "alert.fired",
+      "message": "SLO alert: judge p95 451.063s and oldest queued job 481.083s exceed 60s.",
+      "fields": {
+        "rule": "judge-slo-breach",
+        "value": 481.083,
+        "threshold": 60,
+        "p95Seconds": 451.063,
+        "oldestAgeSeconds": 481.083,
+        "queueDepth": 19
+      }
+    },
+    {
+      "time": "2026-12-23T10:26:56.876Z",
+      "level": "error",
+      "service": "api",
+      "event": "alert.fired",
+      "message": "SLO alert: judge p95 515.331s and oldest queued job 541.081s exceed 60s.",
+      "fields": {
+        "rule": "judge-slo-breach",
+        "value": 541.081,
+        "threshold": 60,
+        "p95Seconds": 515.331,
+        "oldestAgeSeconds": 541.081,
+        "queueDepth": 10
+      }
+    },
+    {
+      "time": "2026-12-23T10:27:56.881Z",
+      "level": "error",
+      "service": "api",
+      "event": "alert.fired",
+      "message": "SLO alert: judge p95 570.877s and oldest queued job 601.082s exceed 60s.",
+      "fields": {
+        "rule": "judge-slo-breach",
+        "value": 601.082,
+        "threshold": 60,
+        "p95Seconds": 570.877,
+        "oldestAgeSeconds": 601.082,
+        "queueDepth": 3
+      }
+    },
+    {
+      "time": "2026-12-23T10:28:56.893Z",
+      "level": "error",
+      "service": "api",
+      "event": "alert.fired",
+      "message": "SLO alert: judge p95 598.885s and oldest queued job 0s exceed 60s.",
+      "fields": {
+        "rule": "judge-slo-breach",
+        "value": 598.885,
+        "threshold": 60,
+        "p95Seconds": 598.885,
+        "oldestAgeSeconds": 0,
+        "queueDepth": 0
+      }
+    },
+    {
+      "time": "2026-12-23T10:29:56.903Z",
+      "level": "error",
+      "service": "api",
+      "event": "alert.fired",
+      "message": "SLO alert: judge p95 598.885s and oldest queued job 0s exceed 60s.",
+      "fields": {
+        "rule": "judge-slo-breach",
+        "value": 598.885,
+        "threshold": 60,
+        "p95Seconds": 598.885,
+        "oldestAgeSeconds": 0,
+        "queueDepth": 0
+      }
+    },
+    {
+      "time": "2026-12-23T10:30:56.912Z",
+      "level": "error",
+      "service": "api",
+      "event": "alert.fired",
+      "message": "SLO alert: judge p95 598.885s and oldest queued job 0s exceed 60s.",
+      "fields": {
+        "rule": "judge-slo-breach",
+        "value": 598.885,
+        "threshold": 60,
+        "p95Seconds": 598.885,
+        "oldestAgeSeconds": 0,
+        "queueDepth": 0
+      }
+    },
+    {
+      "time": "2026-12-23T10:31:56.943Z",
+      "level": "error",
+      "service": "api",
+      "event": "alert.fired",
+      "message": "SLO alert: judge p95 598.885s and oldest queued job 0s exceed 60s.",
+      "fields": {
+        "rule": "judge-slo-breach",
+        "value": 598.885,
+        "threshold": 60,
+        "p95Seconds": 598.885,
+        "oldestAgeSeconds": 0,
+        "queueDepth": 0
+      }
+    },
+    {
+      "time": "2026-12-23T10:32:56.968Z",
+      "level": "error",
+      "service": "api",
+      "event": "alert.fired",
+      "message": "SLO alert: judge p95 598.885s and oldest queued job 0s exceed 60s.",
+      "fields": {
+        "rule": "judge-slo-breach",
+        "value": 598.885,
+        "threshold": 60,
+        "p95Seconds": 598.885,
+        "oldestAgeSeconds": 0,
+        "queueDepth": 0
+      }
+    },
+    {
+      "time": "2026-12-23T10:33:56.983Z",
+      "level": "error",
+      "service": "api",
+      "event": "alert.fired",
+      "message": "SLO alert: judge p95 605.98s and oldest queued job 0s exceed 60s.",
+      "fields": {
+        "rule": "judge-slo-breach",
+        "value": 605.98,
+        "threshold": 60,
+        "p95Seconds": 605.98,
+        "oldestAgeSeconds": 0,
+        "queueDepth": 0
+      }
+    },
+    {
+      "time": "2026-12-23T10:34:56.991Z",
+      "level": "error",
+      "service": "api",
+      "event": "alert.fired",
+      "message": "SLO alert: judge p95 605.98s and oldest queued job 0s exceed 60s.",
+      "fields": {
+        "rule": "judge-slo-breach",
+        "value": 605.98,
+        "threshold": 60,
+        "p95Seconds": 605.98,
+        "oldestAgeSeconds": 0,
+        "queueDepth": 0
+      }
+    },
+    {
+      "time": "2026-12-23T10:35:56.996Z",
+      "level": "error",
+      "service": "api",
+      "event": "alert.fired",
+      "message": "SLO alert: judge p95 613.678s and oldest queued job 0s exceed 60s.",
+      "fields": {
+        "rule": "judge-slo-breach",
+        "value": 613.678,
+        "threshold": 60,
+        "p95Seconds": 613.678,
+        "oldestAgeSeconds": 0,
+        "queueDepth": 0
+      }
+    },
+    {
+      "time": "2026-12-23T10:36:57.022Z",
+      "level": "error",
+      "service": "api",
+      "event": "alert.fired",
+      "message": "SLO alert: judge p95 613.678s and oldest queued job 0s exceed 60s.",
+      "fields": {
+        "rule": "judge-slo-breach",
+        "value": 613.678,
+        "threshold": 60,
+        "p95Seconds": 613.678,
+        "oldestAgeSeconds": 0,
+        "queueDepth": 0
+      }
+    },
+    {
+      "time": "2026-12-23T10:37:57.039Z",
+      "level": "error",
+      "service": "api",
+      "event": "alert.fired",
+      "message": "SLO alert: judge p95 613.678s and oldest queued job 0s exceed 60s.",
+      "fields": {
+        "rule": "judge-slo-breach",
+        "value": 613.678,
+        "threshold": 60,
+        "p95Seconds": 613.678,
+        "oldestAgeSeconds": 0,
+        "queueDepth": 0
+      }
+    },
+    {
+      "time": "2026-12-23T10:38:57.045Z",
+      "level": "error",
+      "service": "api",
+      "event": "alert.fired",
+      "message": "SLO alert: judge p95 620.974s and oldest queued job 0s exceed 60s.",
+      "fields": {
+        "rule": "judge-slo-breach",
+        "value": 620.974,
+        "threshold": 60,
+        "p95Seconds": 620.974,
+        "oldestAgeSeconds": 0,
+        "queueDepth": 0
+      }
+    },
+    {
+      "time": "2026-12-23T10:39:57.055Z",
+      "level": "error",
+      "service": "api",
+      "event": "alert.fired",
+      "message": "SLO alert: judge p95 620.974s and oldest queued job 0s exceed 60s.",
+      "fields": {
+        "rule": "judge-slo-breach",
+        "value": 620.974,
+        "threshold": 60,
+        "p95Seconds": 620.974,
+        "oldestAgeSeconds": 0,
+        "queueDepth": 0
+      }
+    },
+    {
+      "time": "2026-12-23T10:40:57.077Z",
+      "level": "error",
+      "service": "api",
+      "event": "alert.fired",
+      "message": "SLO alert: judge p95 620.974s and oldest queued job 0s exceed 60s.",
+      "fields": {
+        "rule": "judge-slo-breach",
+        "value": 620.974,
+        "threshold": 60,
+        "p95Seconds": 620.974,
+        "oldestAgeSeconds": 0,
+        "queueDepth": 0
+      }
+    },
+    {
+      "time": "2026-12-23T10:41:57.114Z",
+      "level": "error",
+      "service": "api",
+      "event": "alert.fired",
+      "message": "SLO alert: judge p95 628.008s and oldest queued job 0s exceed 60s.",
+      "fields": {
+        "rule": "judge-slo-breach",
+        "value": 628.008,
+        "threshold": 60,
+        "p95Seconds": 628.008,
+        "oldestAgeSeconds": 0,
+        "queueDepth": 0
+      }
+    },
+    {
+      "time": "2026-12-23T10:42:57.137Z",
+      "level": "error",
+      "service": "api",
+      "event": "alert.fired",
+      "message": "SLO alert: judge p95 628.008s and oldest queued job 0s exceed 60s.",
+      "fields": {
+        "rule": "judge-slo-breach",
+        "value": 628.008,
+        "threshold": 60,
+        "p95Seconds": 628.008,
+        "oldestAgeSeconds": 0,
+        "queueDepth": 0
+      }
+    }
+  ],
+  "modelCallLogs": [
+    {
+      "time": "2026-12-23T10:27:46.887Z",
+      "level": "info",
+      "service": "worker",
+      "event": "model.call",
+      "message": "Model call finished with outcome ok",
+      "fields": {
+        "model": "ocg/deepseek-v4.1-flash",
+        "outcome": "ok",
+        "inputTokens": 2480,
+        "outputTokens": 963,
+        "costUsd": 0.0007598399999999999,
+        "latencyMs": 9037,
+        "labId": "loadtest-sorting"
+      }
+    },
+    {
+      "time": "2026-12-23T10:27:54.671Z",
+      "level": "info",
+      "service": "worker",
+      "event": "model.call",
+      "message": "Model call finished with outcome ok",
+      "fields": {
+        "model": "ocg/deepseek-v4.1-flash",
+        "outcome": "ok",
+        "inputTokens": 2480,
+        "outputTokens": 555,
+        "costUsd": 0.000564,
+        "latencyMs": 5645,
+        "labId": "loadtest-sorting"
+      }
+    },
+    {
+      "time": "2026-12-23T10:28:01.765Z",
+      "level": "info",
+      "service": "worker",
+      "event": "model.call",
+      "message": "Model call finished with outcome ok",
+      "fields": {
+        "model": "ocg/deepseek-v4.1-flash",
+        "outcome": "ok",
+        "inputTokens": 2480,
+        "outputTokens": 489,
+        "costUsd": 0.00053232,
+        "latencyMs": 4906,
+        "labId": "loadtest-sorting"
+      }
+    },
+    {
+      "time": "2026-12-23T10:28:09.466Z",
+      "level": "info",
+      "service": "worker",
+      "event": "model.call",
+      "message": "Model call finished with outcome ok",
+      "fields": {
+        "model": "ocg/deepseek-v4.1-flash",
+        "outcome": "ok",
+        "inputTokens": 2480,
+        "outputTokens": 568,
+        "costUsd": 0.00057024,
+        "latencyMs": 5556,
+        "labId": "loadtest-sorting"
+      }
+    },
+    {
+      "time": "2026-12-23T10:28:16.763Z",
+      "level": "info",
+      "service": "worker",
+      "event": "model.call",
+      "message": "Model call finished with outcome ok",
+      "fields": {
+        "model": "ocg/deepseek-v4.1-flash",
+        "outcome": "ok",
+        "inputTokens": 2480,
+        "outputTokens": 442,
+        "costUsd": 0.0005097599999999999,
+        "latencyMs": 5124,
+        "labId": "loadtest-sorting"
+      }
+    },
+    {
+      "time": "2026-12-23T10:28:23.800Z",
+      "level": "info",
+      "service": "worker",
+      "event": "model.call",
+      "message": "Model call finished with outcome ok",
+      "fields": {
+        "model": "ocg/deepseek-v4.1-flash",
+        "outcome": "ok",
+        "inputTokens": 2480,
+        "outputTokens": 455,
+        "costUsd": 0.000516,
+        "latencyMs": 4837,
+        "labId": "loadtest-sorting"
+      }
+    }
+  ]
+}
