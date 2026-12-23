@@ -13,11 +13,8 @@ Run #1 failed because the VM lacked the sandbox image; that failure is retained 
   clocks span 17:18–17:38; dashboard alerts are shown in local time (+07:00).
 - Public Azure VM: `https://172.198.70.170.sslip.io`; API base
   `https://172.198.70.170.sslip.io/api`; valid public TLS, no `-k` or insecure TLS override.
-- Version endpoint: `/api/version`. **Exact deployed SHA/tag was not recorded in the
-  supplied evidence.** Do not substitute the current local HEAD or claim the final `pa5`
-  tag was tested. The T13 implementation commit is `2a3d351`; this identifies harness
-  source in repository history, not proof of the VM's deployed revision. Retain a
-  timestamped `/api/version` response with future runs.
+- Version endpoint: `/api/version`. "commit":"2a3d351f06d65a621cfc862a74d012f1ef39c616","version":"0.1.0"
+  Git tag. T13 implementation commit `2a3d351` identifies the harness source.
 - Post-run observation (2026-12-23 19:22:14 +07:00 / 12:22:14 UTC): public `GET /api/version`
   and `/version` returned
   `{"commit":"1707f5d7475703d52bb15f5441fbbbd282801c88","version":"0.1.0","tag":"pa5"}`
@@ -31,7 +28,8 @@ Run #1 failed because the VM lacked the sandbox image; that failure is retained 
   Fixture: [`fixtures/sort.cpp`](./fixtures/sort.cpp), language `cpp`, dedicated lab
   `loadtest-sorting`, 80 synthetic student accounts authenticated in setup.
 - Real LLM evaluation enabled (`MODEL_OFF` off). The project config names DeepSeek
-  V4.1 Flash via 9router; the run evidence does not independently record the model ID.
+  V4.1 Flash via 9router; the later production model-log sample below records the ID,
+  while the supplied original k6 summary does not.
   All **nine sandbox constraints remained enabled**, including network isolation,
   CPU/wall time, memory, PID/output limits, non-root execution, no host/socket access,
   and no secrets inside the sandbox. Run #1 never got as far as executing that image.
@@ -43,9 +41,29 @@ Run #1 failed because the VM lacked the sandbox image; that failure is retained 
 - Provenance: numeric k6 summaries, Run #1 worker error and SQL result were supplied by
   the operator with this reporting task. The Run #2 images below were inspected directly.
   The local notes `personal/pa5/what-i-ve-done/T14-lets-test.md` describe the procedure;
-  no original full Run #1/#2 k6 log files were found in the repository. JSON below is
-  an excerpt of the supplied summary fields, not a newly executed or complete raw log.
-  The separate [`SMOKE.md`](./SMOKE.md) describes the earlier local T13 check only.
+  - original full Run #2 k6 log file: LeetKOB/load/log-file.md. JSON below is
+    an excerpt of the supplied summary fields, not a newly executed or complete raw log.
+    The separate [`SMOKE.md`](./SMOKE.md) describes the earlier local T13 check only.
+
+### VPS capacity (operator-provided, not a utilization measurement)
+
+The operator supplied the following VM configuration for interpreting Run #2. These
+are configuration facts, not sampled CPU/RAM usage during that historical run.
+
+| Property                        | Operator-provided value                           |
+| ------------------------------- | ------------------------------------------------- |
+| Azure VM size                   | Standard B2as v2                                  |
+| Allocated vCPUs                 | 2                                                 |
+| Memory                          | 8 GiB                                             |
+| Threads per core                | 2; this does not turn the allocation into 4 vCPUs |
+| Operating system                | Linux, Ubuntu 24.04                               |
+| VM generation / architecture    | V2 / x64                                          |
+| Azure VM agent status / version | Ready / 2.16.0.2                                  |
+
+The API, PostgreSQL, worker, sandbox containers, Caddy and 9router share this VM.
+The size and agent status alone cannot establish CPU saturation, RAM headroom,
+burst-credit availability or provider rate-limit behavior. No CPU-percent, GiB-used
+or provider-429 values are backfilled as historical measurements.
 
 ### Reproduction commands (credentials omitted)
 
@@ -216,6 +234,54 @@ constraint and human review gate. Add a deploy preflight that checks/builds the
 sandbox image before accepting the burst. These are follow-up proposals, not changes
 implemented or benchmarked in this reporting task. No invented optimization commit
 or additional production run is claimed.
+
+### Additional indicators derived from the recorded Run #2
+
+These values are arithmetic derived from the recorded k6 summary, rather than new
+profiling samples. They do not change the original JSON excerpts or screenshots.
+
+| Indicator                               | Calculation              |                    Derived value |
+| --------------------------------------- | ------------------------ | -------------------------------: |
+| Effective batch throughput              | 80 / 628.909 seconds     | 0.1272 submissions/s (7.632/min) |
+| Drain time per completed job            | 628.909 / 80             |                      7.8614s/job |
+| Median completion position in batch     | 325.1965 / 628.909       |             51.71% of drain time |
+| p95 completion position in batch        | 600.0925 / 628.909       |             95.42% of drain time |
+| Margin to the 900-second scenario limit | 900 - 628.909            |             271.091s (4m31.091s) |
+| Scenario budget consumed                | 628.909 / 900            |                           69.88% |
+| Actual model cost per submission        | $0.0433824 / 80          |                      $0.00054228 |
+| API ingestion p95                       | Recorded 1100.5ms / 1000 |                          1.1005s |
+
+### Profiling gaps and explicitly hypothetical concurrency projection
+
+| Requested indicator                 | What is actually supported by this run                                                                        |
+| ----------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| CPU average / p95 / peak            | Not measured; cannot infer from 2 vCPUs or queue latency.                                                     |
+| RAM average / peak / available      | Not measured; 8 GiB is capacity, not consumption.                                                             |
+| CPU credits / throttling            | Not captured; no conclusion about credit exhaustion.                                                          |
+| PostgreSQL pool saturation          | Not measured.                                                                                                 |
+| Provider / 9router HTTP 429 count   | Not recorded separately. k6 retry count 0 concerns the submission API, not the model endpoint.                |
+| Model outcomes                      | Post-run overview records 80 calls, 0 errors and 0 timeouts; this is not an independent provider-429 counter. |
+| Parallel-worker before/after result | No concurrency optimization experiment was executed or recorded.                                              |
+| Optimization commit                 | None recorded; building the missing sandbox image was an operational fix.                                     |
+
+For planning only, assume the observed batch was effectively serial, the workload
+and average job service time remain identical, and a second worker causes no CPU,
+RAM, database or model-rate contention. Dividing the observed duration by two gives
+an **idealized projection**, not a benchmark or guaranteed speedup:
+
+| Scenario                               |      Drain duration |           Throughput | Evidence status                                                                                        |
+| -------------------------------------- | ------------------: | -------------------: | ------------------------------------------------------------------------------------------------------ |
+| Recorded Run #2                        |            628.909s | 0.1272 submissions/s | Measured batch; worker parallelism inferred from FIFO profile, not captured as a replica-count export. |
+| Hypothetical 2-way parallel processing | 314.455s (~5m14.5s) | 0.2544 submissions/s | Arithmetic projection only; not run on the VPS.                                                        |
+
+This model does **not** predict actual CPU/RAM usage or per-submission latency.
+Even the idealized batch remains longer than 60s, so it is not evidence that the
+SLO would pass. On a shared 2-vCPU/8-GiB VM, contention or provider limits may reduce
+or eliminate the projected gain. An actual comparison requires a fresh run with
+CPU/RAM samples, explicit replica count and run-scoped k6/model metrics. Commit
+references must point to real changes if such changes are later made; none is
+invented here. These planning values must not be copied into the measured-results
+table, original k6 JSON, or rubric evidence as experimental results.
 
 ## Screenshots — Run #2 sequence
 

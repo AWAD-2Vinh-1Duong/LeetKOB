@@ -76,3 +76,24 @@ config -q` hợp lệ. Không đổi code trong commit T05 này (chỉ tài li�
   - Dashboard lúc 19:23 +07: `slo.samples=320` (24h tích luỹ), `withinThreshold=7`, `attainment=0.0219`, `met=false`; `judge p50=321.281s`, `p95=598.885s`; `model.count=80`, errors/timeouts 0; `spend.totalUsd=0.043382`, `maxLabUsd=0.043382`; cap null. Run #2 cost thực **$0.0433824 / 80 bài ≈ $0.000542/bài**.
 - **Cập nhật tài liệu:** `PA5.md` mục 4 (SLO attainment thực, lịch sử alert firing kèm timestamp + link ảnh/log, chi phí thực, model production); `load/RESULT.md` (post-run `/api/version`, model sample, log khớp ảnh); checklist tick T12 + ghi chú T16 còn chờ T17/T18/`SELF_ASSESSMENT_REPORT.md`; AI-LOG thêm entry 23/12 của Thế Vinh (Changed/Rejected để trống cho người viết).
 - **Còn lại (không tự làm được/không thuộc quyền):** T17 (merge `dev` → `main` qua PR, tag `pa5`, deploy đúng tag trên VM, quay video 1 mạch 6 bước ≤10 phút, điền SHA tag + link video vào `PA5.md`); T18 (`ACCESS.md` đủ account + observer, tạo `SELF_ASSESSMENT_REPORT.md` trong zip, đóng zip `23120190-23120202-23120242_<total>.zip` kèm `.git`, nộp Classroom trước 22:00 23/12). Chưa có `load/` commit tối ưu — RESULT.md giải thích không cần sửa code, chỉ build image sandbox trên VM; đây là follow-up hợp lệ.
+
+## T16 — Document audit and personal self-assessment
+
+- Reviewed PA5, AI-LOG, checklist, RESULT, observability JSON and post-mortem; updated `personal/PA5-SELF_ASSESSMENT_REPORT.md` outside the LeetKOB repository with six criteria, evidence links, real metrics, task status and limitations. Scores/total remain unfinalized.
+- Clarified post-run version capture in PA5/RESULT: `1707f5d7475703d52bb15f5441fbbbd282801c88` at 19:22:14 +07; no run-start capture or verified final Git tag. Endpoint APP_TAG does not prove tagging.
+- Recorded true Run #2 cost $0.0433824, 80 model calls, drain 628.909s and failed SLO 7/320; retained T16 open for final scores/report, T17 tag/deploy/video and T18 ACCESS/zip. Historical empty Changed/Rejected entries are not invented retroactively.
+- No code, secrets, production services, tag, video, zip, commit or push changed.
+- Validation passed: repository Prettier and personal-report formatting, whitespace, 29 local self-assessment links, six criteria and consistent Run #2 metrics; independently matched 20/20 history timestamp/value pairs against alertLogs in the stored export. No live endpoint was queried in this audit.
+
+## T14 — VPS capacity and derived metrics supplement
+
+- Added operator-provided Standard B2as v2 configuration (2 vCPU, 8 GiB, Ubuntu 24.04, x64/V2, threads/core 2, agent Ready/2.16.0.2) to RESULT and PA5 section 5; identified this as capacity metadata, not historical utilization.
+- Derived throughput, mean drain/job, completion-position ratios, budget margin and cost/job directly from existing Run #2 figures. Added a separately labelled idealized 2-way concurrency projection, not a measured optimization or evidence of a new run.
+- Left CPU/RAM/provider-rate-limit measurements and optimization commit explicitly unrecorded; no invented measurements, altered k6 JSON/screenshots or application/sandbox changes. T16 and personal self-assessment were not edited. AI-LOG.md was deliberately left unchanged at the user's instruction.
+
+## T17/T18 — Release checks and submission preparation
+
+- Preserved the user's Drive folder link without claiming to inspect the video. Verified public repo and HTTPS version (1707f5d…), six synthetic logins and observer 200/403 permissions; created Git-ignored submission-only ACCESS.md without printing credentials.
+- Remote main 8abf375 and dev 4768353 diverge; no pa5 Git tag exists. Frontend bundle did not confirm the endpoint SHA. Recorded machine-readable checks and release blockers; no main merge/tag/deployment/push was performed.
+- Set self-assessment to 86/100 (5+17+19+18+18+9), synchronized personal and canonical root reports with explicit limitations. Prepared a review zip including .git, ACCESS and canonical report; excludes secret env/private keys/node_modules. T17/T18 remain unchecked pending actual release/video verification and Classroom submission.
+- AI-LOG.md deliberately unchanged per the user's instruction.

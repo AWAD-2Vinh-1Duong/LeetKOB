@@ -1,0 +1,63 @@
+{
+  "checkedAt": "2026-12-23T14:50:51.118305+00:00",
+  "publicRepository": true,
+  "remoteMain": "8abf375e8726018e8081754fa7a7af3715760a62",
+  "remoteDev": "4768353b316454d4ec57b5df76fa67ffeba8cd50",
+  "gitTagPa5Present": false,
+  "mainDevComparison": {
+    "status": "diverged",
+    "aheadBy": 75,
+    "behindBy": 3
+  },
+  "version": {
+    "commit": "1707f5d7475703d52bb15f5441fbbbd282801c88",
+    "version": "0.1.0",
+    "tag": "pa5"
+  },
+  "frontendBundleShaMatch": false,
+  "accountChecks": [
+    {
+      "role": "admin",
+      "account": "admin-1",
+      "loginStatus": 200,
+      "roleMatches": true
+    },
+    {
+      "role": "ta",
+      "account": "ta-1",
+      "loginStatus": 200,
+      "roleMatches": true
+    },
+    {
+      "role": "ta",
+      "account": "ta-2",
+      "loginStatus": 200,
+      "roleMatches": true
+    },
+    {
+      "role": "student",
+      "account": "student-1",
+      "loginStatus": 200,
+      "roleMatches": true
+    },
+    {
+      "role": "student",
+      "account": "student-2",
+      "loginStatus": 200,
+      "roleMatches": true
+    },
+    {
+      "role": "observer",
+      "account": "observer-1",
+      "loginStatus": 200,
+      "roleMatches": true
+    },
+    {
+      "observerOverviewStatus": 200,
+      "observerSubmitStatus": 403
+    }
+  ],
+  "videoLinkPreserved": true,
+  "videoContentVerified": false,
+  "note": "No credentials or tokens. Live checks do not prove final release/tag alignment or future availability."
+}
