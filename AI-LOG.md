@@ -2,6 +2,32 @@
 
 Khi ghi AI Log thì phải ghi ở trên cùng.
 
+## 2026-12-30 — Các tác vụ không dùng AI assistant (PA#4–PA#6, cả nhóm)
+
+### 1. Tạo/xoay `LLM_API_KEY` và file `marking.env` ngoài repo (Dương & Thế Vinh)
+
+Tool: none
+Asked for: Không giao cho AI.
+Kept: Tự tạo/xoay `LLM_API_KEY` và quản lý file `marking.env` nằm ngoài repository/Git (chỉ đính kèm rời trên Classroom khi nộp PA#4). Lý do: `AGENTS.md` mục 5 (Tier 3) nghiêm cấm đưa API key, secret hoặc nội dung `.env`/`marking.env` vào chat, commit, log hay cho bất kỳ coding agent nào đọc/chỉnh sửa.
+Changed: None
+Rejected: None
+
+### 2. Kiểm tra trực tiếp 9router dashboard ngày 2026-12-02 (Thế Vinh)
+
+Tool: none
+Asked for: Không giao cho AI.
+Kept: Sau khi assistant kết luận nhầm Gemini 3.8 Flash không còn khả dụng (404) và đề xuất chuyển sang `ag/claude-sonnet-5-5` (PR #38), Thế Vinh tự đăng nhập dashboard 9router ngày `2026-12-02`, kiểm tra danh sách model thực tế và phát hiện 9router 0.5.123 đã đổi tên model id sang `ag/gemini-3.8-flash-tiered`. Lý do: dashboard nằm sau xác thực nội bộ trên VPS/local và cần con người xác minh sự thật thay vì tin suy luận từ lỗi 404 của assistant.
+Changed: None
+Rejected: None
+
+### 3. Quay video walkthrough E2E, chụp ảnh Branch Protection và nộp Classroom (Quang Vinh và Dương)
+
+Tool: none
+Asked for: Không giao cho AI.
+Kept: Tự thực hiện thao tác trình duyệt/màn hình để quay video walkthrough E2E không cắt, chụp ảnh minh chứng cấu hình Branch Protection trên GitHub UI và nộp bài trên Google Classroom bằng tài khoản sinh viên chính chủ. Lý do: các thao tác xác thực tài khoản thật, ghi hình live và nộp bài thuộc trách nhiệm con người, không giao cho coding agent.
+Changed: None
+Rejected: None
+
 ## 2026-12-23 — PA#5: Rà soát T16 và cập nhật self-assessment (Dương)
 
 Tool: Codex
@@ -15,8 +41,8 @@ Rejected: Không tự chốt điểm/tổng, không đánh dấu T16/T17/T18 ho�
 Tool: OpenCode
 Asked for: Kiểm tra T13/T14 Dương vừa merge, lấy bằng chứng alert firing thật khớp log, rồi điền T12/T16 vào `PA5.md`, `load/RESULT.md` và AI-LOG.
 Kept: Đọc read-only observer API trên `https://172.198.70.170.sslip.io/api/observability` lúc 19:22–19:25 +07, lưu `docs/tasks/PA5/submission/assets/observability-evidence-2026-12-23.json` (overview, 28 dòng `obs_logs` event `alert.fired`, 6 mẫu `model.call` lab `loadtest-sorting` model `ocg/deepseek-v4.1-flash`); **20/20** mục `alert.history` khớp đúng timestamp + value với log (Run #2 queue-age alerts 17:18:56–17:27:56, p95 alerts 17:28:56–17:42:57 +07). Cập nhật `load/RESULT.md`: post-run `GET /api/version` trả commit `1707f5d7475703d52bb15f5441fbbbd282801c88`, version `0.1.0`, tag `pa5` lúc 19:22:14 +07 (sau Run #2, ghi rõ không phải run-start capture); alert log khớp ảnh; model production là `ocg/deepseek-v4.1-flash`. Cập nhật `PA5.md` mục 4: SLO attainment thực 2.19% (7/320, `met:false`, p50 321.281s/p95 598.885s), lịch sử firing kèm link log/ảnh; chi phí thực Run #2 **$0.0433824** cho 80 bài (**~$0.000542/bài**). Tick T12; ghi T16 còn chờ T17/T18 và `SELF_ASSESSMENT_REPORT.md`.
-Changed:
-Rejected:
+Changed: None
+Rejected: None
 
 ## 2026-12-23 — PA#5: Báo cáo T14 và ảnh Run #2 (Dương)
 
@@ -47,8 +73,8 @@ Rejected: Không chạy deploy/migration, không tự tạo merge commit hoặc 
 Tool: OpenCode
 Asked for: Sau khi PR #60 bị conflict do Dương đã merge T04 (PR #61) vào `dev`, xử lý conflict: bỏ bản T04 trùng, giữ lại T05 (tài liệu deploy/rollback) trên nền `dev` mới.
 Kept: `PA5.md` mục 1 ghi `~/LeetKOB/.env`, nơi lưu cấu hình local/CI, lệnh deploy/rollback với `APP_COMMIT_SHA`/`APP_TAG` khớp implementation T04 của Dương, kiểm tra `/version` + footer, seed DB mới và lùi migration bằng `node-pg-migrate down`; tick T04/T05 trong checklist; `context-23-12.md`. Nhánh `feat/pa5-version` reset về `origin/dev` (bỏ 3 commit T04 trùng) rồi force-push cập nhật PR #60 thành PR T05; `npm run check` xanh (326 backend + 44 frontend).
-Changed:
-Rejected:
+Changed: None
+Rejected: None
 
 ## 2026-12-23 — PA#5: Deploy, rollback và kiểm chứng phục hồi (T05, Dương)
 
@@ -71,24 +97,24 @@ Rejected: Không trả env dump hoặc secret qua endpoint; không gọi API ph�
 Tool: Claude Code
 Asked for: Đọc dự án, giải thích phần việc PA5 của Quang Vinh, giải thích và làm lần lượt từng task.
 Kept: Contract `docs/contract/appeals.md`, migration `1796400000000_appeals.sql`, module `backend/src/modules/appeals/`, SSE `GET /submissions/:id/events` (trigger `NOTIFY` + `LISTEN`), giao diện `frontend/src/features/appeals/` và hook `use-live-submission`. Publish kiểm tra hạn nộp và bài đang chấm, mỗi lab một lần. Bài không Accepted được 0 điểm. Sửa lỗi trace đứt ở `judge_jobs` trên PostgreSQL và lỗi `getTrace` chọn nhầm trace. Bộ test `backend/tests/appeals/` chạy trên cả in-memory và PostgreSQL. Đi đủ 6 bước bằng Chrome qua Caddy HTTPS ở local, sandbox Docker thật, model tắt. Chi tiết ở `docs/tasks/PA5/context/context-22-12.md`.
-Changed:
-Rejected:
+Changed: None
+Rejected: None
 
 ## 2026-12-22 — PA#5: In-app observability (T02, T10–T12) và post-mortem (Thế Vinh)
 
 Tool: OpenCode
 Asked for: Chốt phương án observability sau khi Azure Monitor không cấp được quyền read-only, rồi làm hết phần T10–T12 (log correlation, trace xuyên queue, dashboard/SLO/alert, role `observer` read-only) và T15 post-mortem; dừng ở chỗ bị chặn bởi task của thành viên khác.
 Kept: Chọn phương án C (rubric cho phép "pages you built"): contract `docs/contract/observability.md`, migration `1796300000000_observability.sql` (role `observer`, `judge_jobs.request_id`/`traceparent`, `obs_logs`/`obs_spans`/`obs_alerts`), `ObservabilityService` + repo memory/Postgres, middleware ghi log/span mỗi HTTP request, W3C `traceparent` từ API qua `judge_jobs` sang worker, span `http.request` → `queue.enqueue` → `judge.total` → `queue.claim`/`judge.sandbox`/`judge.hard-rules`/`model.call` (model, outcome, tokens, cost) → `judge.save`, guardrail chống lộ secret/PII/prompt/source (`log-redaction.js` + test), SLO `judge-within-60s` (95% ≤ 60s, `OBS_SLO_THRESHOLD_SECONDS`) và alert `judge-slo-breach` ghi `obs_alerts` + log `alert.fired` cùng timestamp, trang `/observability` lazy cho `observer`/`admin`, seed `observer@leettkob.dev`, post-mortem 7 mục `docs/postmortem/2026-12-02-9router-model-id-change.md`, cập nhật `PA5.md` (URL thật `172.198.70.170.sslip.io`, FAQ, CI PR #55/run 50514297223). `npm run check` xanh: 283 test backend + 37 frontend; backend với PostgreSQL 16 tạm đạt 311/311. Không tự deploy/seed/load test production (Tier 3 + chờ T13/T14 của Dương); chi phí thực 1 lab và bằng chứng alert firing thật chờ metrics sau T14; build frontend lỗi trong đường dẫn chứa `#` (lỗi có sẵn của Vite/PostCSS) nhưng đã build thành công khi copy sang `/tmp/opencode/leetkob-build-check` (`ObservabilityPage` chunk 17.41 kB). Rà soát lại: validate `OBS_SLO_THRESHOLD_SECONDS` trong `loadConfig`, cắt `x-request-id` >255 ký tự, `getTrace` chọn trace mới nhất; migration up/down/up và 315 test PostgreSQL pass.
-Changed:
-Rejected:
+Changed: None
+Rejected: None
 
 ## 2026-12-19 — PA#5: 9router trên VPS mới và đổi model sang DeepSeek V4.1 Flash (Thế Vinh)
 
 Tool: Claude Code
 Asked for: Sửa lỗi `API key required for remote API access` của 9router trên VPS mới (172.198.70.170), rồi khi Gemini bị 403 thì chọn một model OpenCode Go và cấu hình lại, cập nhật tài liệu cho khớp.
 Kept: Chẩn đoán chỉ đọc qua SSH: service `9router` của compose chạy trên volume mới, backup 02/12 trong `~/.9router` chưa được nạp; người dùng tự khôi phục backup vào `leetkob_9router-data`, `/v1/models` trả 200. Mọi model `ag/` bị Google trả 403 trên VPS, trên laptop, với 9router 0.5.123 và 0.6.3 chạy tạm (đã xoá), nên lỗi nằm ở tài khoản Google. Thử 5 model `ocg/` với một câu hỏi JSON; chọn `ocg/deepseek-v4.1-flash` (200, JSON đúng, ~3,5 s). Cập nhật `AGENTS.md`, `.env.example`, `README.md` (model, spending cap, chi phí một lab với giá Zen 0,12/0,48 USD mỗi 1M token); `recordLlmCall` ghi `provider = '9router'` thay cho `'gemini'` cố định. `npm run check` xanh: 270 test backend và 32 test frontend.
-Changed:
-Rejected:
+Changed: None
+Rejected: None
 
 ## 2026-12-09 — PA#4: Red-Team và đồng bộ tài liệu nộp bài (T15–T18, Dương)
 
@@ -114,24 +140,24 @@ Công cụ theo ghi chép nhóm: **Codex** hỗ trợ đọc mã `pa3`, kế ho�
 Tool: Codex
 Asked for: “Ok bây giờ tôi cần bạn tạo 1 (hoặc nhiều hơn 1) file kế hoạch cá nhân của tôi cho T14 và T15, bao gồm cả scripts để test hoặc màn hình nào đó (của blue team) để test hoặc prompt để nhờ Coding Agent check những đoạn code có thể bị tấn công được.” The request identified the blue team's `PA3.md` and `docs/pa3` as references and specified `personal/pa4/GD5` as the destination. The preceding instruction selected the blue team's `pa3` tag for source review and testing.
 Kept: Created `personal/pa4/GD5/red-team/duong-t14-t15-plan.md` with D-01–D-03, UI observation steps, two existing local pytest commands and a defensive code-review prompt. Created `personal/pa4/GD5/red-team/check-pa3-baseline.sh` to verify the `pa3` commit and referenced paths. The script passed; the pytest commands and UI steps were not run, so no `held` or `broke` result was claimed. The files are currently in the `red-team` subdirectory.
-Changed:
-Rejected:
+Changed: None
+Rejected: None
 
 ## 2026-12-07 — Web UI for students and TAs (PA#5, Quang Vinh)
 
 Tool: Claude Code
 Asked for: Build the UI now, after researching modern, youthful web design, and apply the installed design skills (`frontend-design`, `ui-ux-pro-max`, `shadcn`, `web-design-guidelines`).
 Kept: Design tokens in `frontend/src/index.css` (lilac paper, grape action colour, mint/coral/lemon only for verdicts, highlighter `.marker` stroke, dark mode); shadcn primitives on Base UI rewritten in JSDoc under `frontend/src/shared/ui/`; shared `CodeView`, `VerdictTag`, `ProblemNotice`, `Wordmark`; pages for sign in, home, lab, submit, submission status, create lab, review queue (keyboard J/K/P/V, URL state) and publish dialog; staff routes lazy-loaded. Added dependencies `@base-ui/react`, `class-variance-authority`, `cn`, `lucide-react`, three `@fontsource-variable` fonts and `tw-animate-css`. Root `npm run check` passed (backend 270, frontend 32 tests). Details in `docs/tasks/PA5/context/context-07-12.md` item 3.
-Changed:
-Rejected:
+Changed: None
+Rejected: None
 
 ## 2026-12-07 — Frontend scaffold and backend/frontend split (PA#5, Quang Vinh)
 
 Tool: Claude Code
 Asked for: Find current, well-rated UI design skills and propose a frontend architecture; install the recommended skills; scaffold the web client; then split the repository into `backend/` and `frontend/`.
 Kept: Installed `web-design-guidelines` and `ui-ux-pro-max` at user level. Added `frontend/` (Vite 8, React 19, JS + JSDoc with strict `checkJs`, React Router 8, TanStack Query 5, Tailwind CSS 4) with an API client that sends the bearer token and `Idempotency-Key` and maps RFC 9457 bodies to `ProblemError`, one API module per contract endpoint, skeleton pages for login, lab, submit, submission status (polling), review queue and publish, and 12 offline `node:test` tests. Moved the backend (`src`, `tests`, `migrations`, `scripts`, `eval`, configs, Dockerfiles) into `backend/` with `git mv`; the root is now npm workspaces, so `npm ci` and `npm run check` cover both. Updated Docker builds, `docker-compose.yml`, `Caddyfile` (`/api/*` to the API, pages to the frontend, root API paths kept), CI paths, `CODEOWNERS` and living docs. Root `npm run check` passed (backend 270, frontend 12 tests); all images built, sandbox attacks 21/21, Caddy routes checked locally. Details in `docs/tasks/PA5/context/context-07-12.md`.
-Changed:
-Rejected:
+Changed: None
+Rejected: None
 
 ## 2026-12-02 — Public model endpoint, guardrails G2/G4/G5, injection tests, Gemini dev-set run, eval gate and PA4.md (PA#4 T03–T07, T11–T13, T17)
 
@@ -170,8 +196,8 @@ Rejected: Taking the first 10% of pass verdicts would follow submission order. T
 Tool: Antigravity
 Asked for: Run pre-flight checks on branch and existing config, then execute task T02 for PA#4 (prepare for PA4): update `AGENTS.md` (allow real model calls only in the CI `eval-gate` job via secrets, keep unit/contract/`quality` offline, add PA#4 eval/guardrail/`marking.env` rules in `## 4. Never` and `marking.env` in `## 5. Permissions` Tier 3), ensure `LLM_COST_CAP_PER_LAB_USD=` is in `.env.example`, add `marking.env` to `.gitignore`, add `CODEOWNERS` protecting `/tests/`, `/eval/`, and `/.github/`, log in `docs/tasks/PA4/context/context-28-11.md`, verify `npm run check`, and commit locally as `chore(rules): update AGENTS.md and env config for PA4` without pushing.
 Kept: Verified `feat/pa4-prototype` branch and `LLM_COST_CAP_PER_LAB_USD=` already present in `.env.example`; updated `AGENTS.md` and `.gitignore` (verified `git check-ignore -v marking.env`); created `.github/CODEOWNERS` (`@AWAD-2Vinh-1Duong`); updated `docs/tasks/PA4/context/context-28-11.md`; ran `npm run format && npm run check` (lint, format:check, typecheck, 234/234 tests pass) and committed `f8d5c79` locally. Note: prepare for PA4.
-Changed:
-Rejected:
+Changed: None
+Rejected: None
 
 ## 2026-11-28 — PA#3 Submission Docs & E2E Recording Link Sync (PA#3 T22, Dương)
 
@@ -227,8 +253,8 @@ Tool: Claude Code (Claude Opus 5.5)
 Asked for: T12, T14, T15, T17, T18, T13 and T19: strip comments and identity, schema and timeout guardrails tested with a fake model, the checker command with `MODEL_OFF=1` and its Docker image, our own eval cases, Gemini 3.8 Flash through 9router, and the real dev-set run with its cost per lab.
 Kept: Tests before code for every part (`sanitize`, `constraint-judge`, `checker`, `custom-cases`, `openai-compatible-model`); `ConstraintJudge` turns every schema failure, model error and time-out into `unsure` with `decidedBy: 'guardrail'`; the checker works from `statement.md` and `constraints.json` alone and gives 0 wrongful deductions with the model off; the real run on the dev set (`docs/tasks/PA3/submission/dev-run/`) gives wrongful 0, recall 94.6% (35/37), unsure 1.0%.
 Model and cost: `ag/gemini-3.8-flash` through 9router, a free provider ($0 cap, no payment method). Measured on the dev set: 47 submissions, 39 calls, 117,330 input and 1,906 output tokens, so 2,496.4 input and 40.6 output tokens per submission. One lab of 80 submissions ≈ 80 × 2,496.4 = 199,711 input and 80 × 40.6 = 3,244 output tokens; cost = 199,711 × 0 / 10⁶ + 3,244 × 0 / 10⁶ = $0.
-Changed:
-Rejected:
+Changed: None
+Rejected: None
 
 ## 2026-11-24 — Architecture, refactor prompts, Prisma check, review and PR #16 (Quang Vinh)
 
