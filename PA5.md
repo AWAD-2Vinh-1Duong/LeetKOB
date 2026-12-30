@@ -6,7 +6,7 @@
   - `23120202` — Phạm Quang Vinh
   - `23120242` — Nguyễn Văn Bình Dương
 - **Repository:** https://github.com/AWAD-2Vinh-1Duong/LeetKOB
-- **Submitted Tag:** `pa5` (commit: `<commit-sha-cua-tag-pa5>`) _(Git tag release chưa được tạo/xác minh; xem trạng thái T17/T18 bên dưới.)_
+- **Submitted Tag:** `pa5` (commit: `0f78dd9`)
 - **Due Date:** Wednesday, December 23, 2026, 22:00
 - **Marking Window:** Thursday, December 24 – Wednesday, December 30, 2026, 22:00
 
@@ -15,7 +15,7 @@
 ## 1. Public Deployment, Versioning & Rollback
 
 - **Public Deployment URL (HTTPS):** `https://172.198.70.170.sslip.io`
-- **Version Endpoint:** `https://172.198.70.170.sslip.io/api/version` — trả JSON `{ commit, version, tag }` (ba chuỗi): `commit` là SHA đang chạy, đối chiếu tag `pa5`: `<commit-sha-cua-tag-pa5>`; `version` mặc định từ `backend/package.json` (có thể ghi đè bằng `APP_VERSION`); `tag` từ `APP_TAG` (rỗng nếu không truyền). Footer Web UI hiển thị 7 ký tự đầu của build-time `VITE_APP_COMMIT_SHA`. Contract: [`docs/contract/version.md`](docs/contract/version.md).
+- **Version Endpoint:** `https://172.198.70.170.sslip.io/api/version` — trả JSON `{ commit, version, tag }` (ba chuỗi): `commit` là SHA đang chạy, đối chiếu tag `pa5`: `0f78dd9`; `version` mặc định từ `backend/package.json` (có thể ghi đè bằng `APP_VERSION`); `tag` từ `APP_TAG` (rỗng nếu không truyền). Footer Web UI hiển thị 7 ký tự đầu của build-time `VITE_APP_COMMIT_SHA`. Contract: [`docs/contract/version.md`](docs/contract/version.md).
 - **Metadata production đã ghi nhận (sau Run #2):** export [`observability-evidence-2026-12-23.json`](docs/tasks/PA5/submission/assets/observability-evidence-2026-12-23.json), `versionAtCapture`, lúc **19:22:14 +07 ngày 23/12** trả commit `1707f5d7475703d52bb15f5441fbbbd282801c88`, version `0.1.0`, tag field `pa5`. `tag` là `APP_TAG` cấu hình, chưa thay thế việc xác minh Git tag cuối ở T17; giữ placeholder SHA bản nộp phía trên tới khi đối chiếu tag/endpoint/footer. Không dùng metadata sau run làm bằng chứng SHA lúc bắt đầu run.
 - **Access Credentials:** Xem file `ACCESS.md` đi kèm trong file `.zip` nộp trên Classroom _(đã thêm vào `.gitignore`, tuyệt đối không commit lên Git)_. Bao gồm: tài khoản mọi role (Admin, TA 1, TA 2, Student 1, Student 2) và quyền **read-only** vào Observability dashboard.
 
