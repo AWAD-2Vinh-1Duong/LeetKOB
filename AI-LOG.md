@@ -2,6 +2,14 @@
 
 Khi ghi AI Log thì phải ghi ở trên cùng.
 
+## 2026-12-31 — PA#6: đối chiếu báo cáo và kiểm tra G4 offline (Thế Vinh)
+
+Tool: Codex
+Asked for: Đọc handoff và báo cáo, đối chiếu phần của Thế Vinh, chuẩn bị hướng dẫn demo G4 và kiểm chứng offline.
+Kept: 41/41 test guardrail đạt. Kiểm tra riêng bằng worker in-memory với model giả cho thấy bài A3 có model.skipped và lý do cost cap trùng Review Queue, B1 vẫn gọi model. Ghi kết quả và cách kiểm tra live trong [g4-demo.md](docs/tasks/PA-6/g4-demo.md).
+Changed: Bổ sung dẫn chứng commit, phân biệt trạng thái tag pa5 với nhánh chuẩn bị và giới hạn kết luận về VPS theo thời điểm snapshot.
+Rejected: Không nâng điểm F7 khi chưa có bằng chứng live. Không dựng lại brief gốc PR #16 từ bản tóm tắt.
+
 ## 2026-12-30 — Các tác vụ không dùng AI assistant (PA#4–PA#6, cả nhóm)
 
 ### 1. Tạo/xoay `LLM_API_KEY` và file `marking.env` ngoài repo (Dương & Thế Vinh)
