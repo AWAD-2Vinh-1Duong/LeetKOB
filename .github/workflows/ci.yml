@@ -10,6 +10,7 @@ on:
       - pa2
       - pa3
       - pa4
+      - pa5
   workflow_dispatch:
 
 permissions:
