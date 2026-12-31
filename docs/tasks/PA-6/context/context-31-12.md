@@ -7,4 +7,4 @@
 ## Kiểm chứng G4 trên VPS
 
 - Dùng tài khoản demo và nộp thêm 3 bài vào lab V2. Đối chiếu log Observer với Review Queue của TA1, không quyết định hoặc Publish. Lưu 6 ảnh tại `submission/assets/g4/` và cập nhật `g4-demo.md`, `AI-LOG.md`, `SELF_ASSESSMENT_REPORT.md`.
-- F7 lên 6/6, Build 60/60, Workflow 38/40, tổng tự đánh giá 98/100. Chưa xác nhận việc khôi phục ngưỡng 0.25 USD/lab.
+- F7 lên 6/6, Build 60/60, Workflow 38/40, tổng tự đánh giá 98/100. Sau khi Thế Vinh khôi phục ngưỡng, Observer xác nhận API hiển thị 0.25 USD/lab. Đã thêm ảnh `08-production-cap-restored.jpg`, dẫn từ báo cáo và hướng dẫn G4, cập nhật AI log và chuẩn bị PR vào `dev`. Chưa kiểm tra lại worker ở ngưỡng mới.

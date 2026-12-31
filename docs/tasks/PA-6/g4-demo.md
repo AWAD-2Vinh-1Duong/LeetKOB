@@ -13,6 +13,8 @@ Bản `0f78dd9`, lab **PA6 - G4 Cost Cap Demo V2** (`ee0ad109-c4df-4b15-a98b-760
 
 Bài `0667c04f-efa1-48e5-83e8-0a863c3b5c8d` qua sandbox. Worker lưu một verdict `unsure`, không có sự kiện `model.call` cho bài đó. [Review Queue](submission/assets/g4/06-review-queue.jpg) hiển thị cùng lý do `cost cap: lab spent 0.0010 of 0.001 USD` (tổng được làm tròn đến bốn chữ số thập phân). TA chưa quyết định và chưa Publish. Kiểm tra cách ly hai lab bên dưới chỉ chạy offline.
 
+Sau demo, [Dashboard Observer](submission/assets/g4/08-production-cap-restored.jpg) trên bản `0f78dd9` hiển thị `max lab $0.129274 vs cap $0.25`. Ảnh xác nhận API đã nhận ngưỡng 0.25 USD/lab. Chưa nộp thêm bài để kiểm tra worker ở ngưỡng mới.
+
 ## Giải thích khi vấn đáp
 
 [Worker](../../../backend/src/modules/grading/service/judge-worker.service.js) chạy hard rules trước. Với các ràng buộc còn lại, worker kiểm tra tổng chi phí đã ghi cho đúng lab trước khi gọi model. [Truy vấn PostgreSQL](../../../backend/src/modules/grading/repository/judge-jobs.repository.postgres.js) cộng `llm_call_logs.cost_usd` qua `submissions.lab_id` từ đầu lab. Dashboard chỉ thống kê chi phí 24 giờ gần nhất.

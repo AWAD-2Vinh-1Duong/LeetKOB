@@ -2,6 +2,14 @@
 
 Khi ghi AI Log thì phải ghi ở trên cùng.
 
+## 2026-12-31 — PA#6: xác nhận ngưỡng sau demo (Thế Vinh)
+
+Tool: Codex
+Asked for: Kiểm tra Dashboard và chụp ảnh sau khi người vận hành đặt lại cap, đưa thay đổi vào dev qua PR.
+Kept: [Ảnh Observer](docs/tasks/PA-6/submission/assets/g4/08-production-cap-restored.jpg) hiển thị cap 0.25 USD/lab.
+Changed: Liên kết ảnh trong hướng dẫn G4 và báo cáo tự đánh giá.
+Rejected: Không suy ra trạng thái worker từ cấu hình hiển thị trên API.
+
 ## 2026-12-31 — PA#6: demo G4 trên VPS (Thế Vinh)
 
 Tool: Codex
