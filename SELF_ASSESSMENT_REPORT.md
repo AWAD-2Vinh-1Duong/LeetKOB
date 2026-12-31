@@ -1,6 +1,6 @@
 # Self-assessment — PA#6 — 23120190-23120202-23120242
 
-Team total we claim: **95 / 100** (build + workflow)
+Team total we claim: **98 / 100** (build + workflow)
 
 > **Draft verified against repository `dev` (`b0b0afc`), `main` (`09faa30`, PR #67), and tag `pa5` (`0f78dd9`) on 2026-12-30.** Before exporting to `SELF_ASSESSMENT_REPORT.pdf` at the repository root (due **Tuesday, January 5, 2027, 22:00**), confirm Section 1 with all three members, update any rows you improve before the slot, and remove this callout line.
 
@@ -26,12 +26,12 @@ Total: **100**. Team sign-off pending.
 | F4  | The sandbox                               |      8 |      8 |
 | F5  | Hard rules first                          |      6 |      6 |
 | F6  | The model judges the semantic constraints |      6 |      6 |
-| F7  | Guardrails on the model's output          |      6 |      3 |
+| F7  | Guardrails on the model's output          |      6 |      6 |
 | F8  | The review queue and Publish              |      6 |      6 |
 | F9  | Published marks and appeals               |      4 |      4 |
 | F10 | The checker command and the eval gate     |      5 |      5 |
 | F11 | Logs, metrics and traces                  |      4 |      4 |
-|     | **Build total**                           | **60** | **57** |
+|     | **Build total**                           | **60** | **60** |
 
 ### Build evidence pointers (for live demo)
 
@@ -41,7 +41,7 @@ Total: **100**. Team sign-off pending.
 - **F4 (8/8 — `M1–M9`):** `backend/Dockerfile.sandbox`, `backend/src/modules/grading/service/sandbox-runner.js` (`--network none`, `--ulimit cpu`, wall `docker rm -f`, `--memory == --memory-swap`, `--pids-limit`, output byte cap, `--user 10001:10001`, `--read-only`, `--cap-drop ALL`, stdin base64 without host mount/`docker.sock`, `SANDBOX_*`-only env); 9 attacks in `backend/tests/sandbox/attacks/m1`–`m9`; CI job `sandbox` (`.github/workflows/ci.yml`).
 - **F5 (6/6 — `D1`):** `backend/src/modules/grading/service/cpp-tokens.js`, `hard-rules.js` (syntax-aware tokenizer; handles own-function traps even with `using namespace std`, comments/strings, member calls, `<algorithm>` for `std::swap`); tests `backend/tests/grading/hard-rules.test.js`.
 - **F6 (6/6 — `G5`):** `backend/src/modules/grading/service/sanitize.js` (`stripComments`, `redactIdentity`), `constraint-judge.js` (`z.strictObject`), `openai-compatible-model.js` (`ocg/deepseek-v4.1-flash` via 9router), `judge-worker.service.js` (always stores `deduction: 0`); tests `backend/tests/grading/sanitize.test.js`, `no-model-deduction.test.js` (`7a019af`).
-- **F7 (3/6 Partial — `G1–G4`):** Code and offline fake-model tests exist for all four guardrails (`G1`/`G3`: `constraint-judge-guardrails.test.js`, `69faaca` → `f178f77`; `G2`: `evidence-guardrail.test.js`, `a50a09f` → `da4d2b1` → `be6114e`; `G4`: `cost-cap.test.js`, `ce5ec94` → `2ab842d` → `973206f`; injection test `d501a32`), and unsure reasons persist via `1796100000001_verdict-unsure-reason.sql`. The [offline checks](docs/tasks/PA-6/g4-demo.md) passed 41/41, including five G4 tests. In a separate in-memory run, the worker skipped the next call for a capped lab, recorded `unsure` with a `cost cap:` reason and still called the fake model for a second lab. Live G4 verification remains pending.
+- **F7 (6/6 — `G1–G4`):** Code and offline fake-model tests exist for all four guardrails (`G1`/`G3`: `constraint-judge-guardrails.test.js`, `69faaca` → `f178f77`; `G2`: `evidence-guardrail.test.js`, `a50a09f` → `da4d2b1` → `be6114e`; `G4`: `cost-cap.test.js`, `ce5ec94` → `2ab842d` → `973206f`; injection test `d501a32`), and unsure reasons persist via `1796100000001_verdict-unsure-reason.sql`. The [offline checks](docs/tasks/PA-6/g4-demo.md) passed 41/41, including five G4 tests. On December 31, the [live G4 demo](docs/tasks/PA-6/g4-demo.md) on build `0f78dd9` recorded $0.00103296 across three successful calls against a $0.001 lab cap. The [next submission](docs/tasks/PA-6/submission/assets/g4/05-model-skipped.jpg) passed sandbox tests. The worker logged `model.skipped` and the [TA Review Queue](docs/tasks/PA-6/submission/assets/g4/06-review-queue.jpg) showed `Unsure` with the same cost-cap reason.
 - **F8 (6/6 — `H1–H3`):** `backend/src/modules/labs/service/labs.service.js` (`selectReviewRows` seeded `sha256(labId + "\0" + id)` taking `ceil(pass/10)`, `publish` refusing `lab-still-open`, `judging-pending`, `review-pending`), `labs.routes.js` (`requireAuth`, `requirePublishAccess`, `requireIdempotencyKey`), `frontend/src/features/review-queue/`, `frontend/src/features/publish/`; tests `backend/tests/labs/review-queue*.test.js` (`7a8083b`).
 - **F9 (4/4 — `A1–A3`):** `backend/src/modules/appeals/` (`409 lab-not-published`, `404 submission-not-found`, `409 appeal-exists` via `UNIQUE (verdict_id)`, `409 appeal-window-closed` 7-day window, mandatory `decisionReason` with `decidedBy`/`decidedAt`, post-publish mark corrections logged in `mark_changes`), `frontend/src/features/appeals/`; contract `docs/contract/appeals.md`; tests `backend/tests/appeals/`.
 - **F10 (5/5):** `backend/src/checker.js` (`MODEL_OFF=1`), `backend/Dockerfile.checker`, `backend/eval/dev-set/` (SHA-256 verified by `dev-set-integrity.test.js`), `backend/eval/custom-cases/` (10 `.cpp` solutions, 20 pairs), `.github/workflows/ci.yml` job `eval-gate` (real model via secrets, runs `eval.mjs`, no `continue-on-error`/`|| true`), required on `main` and `dev` (`branch-protection-{main,dev}.json`); blocked PR #40 → fix `1e3eb09`; PR #55 run `50514297223` green on DeepSeek.
@@ -87,13 +87,12 @@ The change we present: **Submission 403 check-order bug fix and modular monolith
 
 | Part                   |     Max | Points |
 | ---------------------- | ------: | -----: |
-| Build total            |      60 |     57 |
+| Build total            |      60 |     60 |
 | Workflow total (W1–W4) |      40 |     38 |
-| **Team total**         | **100** | **95** |
+| **Team total**         | **100** | **98** |
 
 ## 4. What does not work yet
 
-- **G4 on the VPS:** The [December 23 snapshot](docs/tasks/PA5/submission/assets/observability-evidence-2026-12-23.json) showed `spend.capPerLabUsd: null`. We still need a current cap reading and a matching worker `model.skipped` event and Review Queue `unsure` reason beginning with `cost cap:` for the same submission.
 - **Hard-rule miss on `reverse-words/s05 C1`:** recorded in `PA4.md` — hard rules decide it `pass`, so it never reaches the model (dev-set recall 97.3%, 36/37 with Gemini).
 - **Prompt injection inside string literals & identity redaction limit:** `stripComments` removes comments, not string literals, so string-based instructions still reach the model (fake-model test `d501a32` passes; human review + Publish remain the final gate). `sanitize.js` carries a `shortcut:` note that `redactIdentity` matches exact strings only (not folded identifiers like `NguyenVanA`), and the `users` table stores `id`/`email` without a `name` column.
 - **Pre-Publish TA decision history (`FAQ-10`):** `labs.service.js` (`shortcut:` at lines 154–155) overwrites a previous decision when a TA re-decides before Publish without recording a change history table (post-Publish mark changes are audited in `mark_changes`).

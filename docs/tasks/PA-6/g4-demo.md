@@ -1,6 +1,17 @@
 # PA#6 · F7 — Kiểm chứng giới hạn chi phí theo lab (Thế Vinh)
 
-**Trạng thái ngày 31/12/2026** — Đã kiểm chứng offline trên `0ca8fb3`. [Ảnh chụp dữ liệu PA#5 ngày 23/12](../PA5/submission/assets/observability-evidence-2026-12-23.json) ghi `spend.capPerLabUsd: null`. Chưa có bằng chứng mới từ VPS.
+## Bằng chứng VPS ngày 31/12/2026
+
+Bản `0f78dd9`, lab **PA6 - G4 Cost Cap Demo V2** (`ee0ad109-c4df-4b15-a98b-760d4c803b4f`). [Dashboard](submission/assets/g4/00-cap.jpg) ghi ngưỡng 0.001 USD/lab. Bảng dưới cộng riêng các lần gọi thành công của lab này từ log worker. Lượt lỗi xác thực trước đó ghi chi phí 0 USD.
+
+| Giờ UTC  | Bài nộp (đầu ID)                                      | Sự kiện         | Tổng lũy kế (USD) |
+| -------- | ----------------------------------------------------- | --------------- | ----------------: |
+| 04:13:19 | [bcdd08c6](submission/assets/g4/01-model-call.jpg)    | model.call · ok |        0.00033696 |
+| 04:16:26 | [2c763f12](submission/assets/g4/02-model-call.jpg)    | model.call · ok |        0.00067680 |
+| 04:16:56 | [217f273e](submission/assets/g4/03-model-call.jpg)    | model.call · ok |        0.00103296 |
+| 04:17:07 | [0667c04f](submission/assets/g4/05-model-skipped.jpg) | model.skipped   |        0.00103296 |
+
+Bài `0667c04f-efa1-48e5-83e8-0a863c3b5c8d` qua sandbox. Worker lưu một verdict `unsure`, không có sự kiện `model.call` cho bài đó. [Review Queue](submission/assets/g4/06-review-queue.jpg) hiển thị cùng lý do `cost cap: lab spent 0.0010 of 0.001 USD` (tổng được làm tròn đến bốn chữ số thập phân). TA chưa quyết định và chưa Publish. Kiểm tra cách ly hai lab bên dưới chỉ chạy offline.
 
 ## Giải thích khi vấn đáp
 
@@ -36,4 +47,4 @@ Trong lần kiểm tra bổ sung bằng worker và repository trong bộ nhớ, 
 5. Nộp thêm một bài cùng lab. Lọc `GET /api/observability/logs?submissionId=<id>` theo ID mới. Kiểm tra có `model.skipped` với `fields.reason` bắt đầu bằng `cost cap:`, không có `model.call` cho bài đó. TA mở Review Queue và đối chiếu cùng ID, `unsure` và cùng lý do. Trường hợp `model unavailable` cũng ghi `model.skipped` nhưng không chứng minh G4.
 6. Thử một bài tương tự ở lab B mới để xác nhận `model.call` vẫn chạy. Khôi phục ngưỡng đã thống nhất cho cả API và worker, kiểm tra lại overview, phiên bản và một bài dưới ngưỡng, kể cả khi demo bị gián đoạn.
 
-Chỉ lưu bằng chứng đã lọc gồm thời gian, SHA, ngưỡng, bí danh lab và bài, sự kiện, chi phí, verdict và lý do tương ứng. Không chia sẻ thông tin đăng nhập, header, mã nguồn sinh viên hoặc toàn bộ phản hồi. Khi có bằng chứng live, cập nhật đồng thời dòng F7, tổng Build, tổng nhóm ở cả hai vị trí và mục 4 của báo cáo.
+Chỉ lưu bằng chứng đã lọc gồm thời gian, SHA, ngưỡng, bí danh lab và bài, sự kiện, chi phí, verdict và lý do tương ứng. Không chia sẻ thông tin đăng nhập, header, mã nguồn sinh viên hoặc toàn bộ phản hồi.

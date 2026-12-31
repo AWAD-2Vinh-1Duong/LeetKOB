@@ -2,6 +2,14 @@
 
 Khi ghi AI Log thì phải ghi ở trên cùng.
 
+## 2026-12-31 — PA#6: demo G4 trên VPS (Thế Vinh)
+
+Tool: Codex
+Asked for: Đăng nhập bằng tài khoản demo, nộp bài trong lab V2 và chụp bằng chứng G4.
+Kept: [Log và Review Queue](docs/tasks/PA-6/g4-demo.md) xác nhận worker chặn bài 0667c04f sau ba lần gọi thành công với tổng 0.00103296 USD.
+Changed: F7 từ 3 lên 6, tổng tự đánh giá từ 95 lên 98.
+Rejected: Loại verdict model-error khỏi bằng chứng chặn vì cap. Giữ nguyên mọi quyết định TA và cấu hình VPS.
+
 ## 2026-12-31 — PA#6: đối chiếu báo cáo và kiểm tra G4 offline (Thế Vinh)
 
 Tool: Codex
