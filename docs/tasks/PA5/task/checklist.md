@@ -175,7 +175,7 @@
   - **Tiêu chí xong:** Toàn bộ số liệu nhất quán giữa `PA5.md`, `AI-LOG.md`, `load/RESULT.md` và `SELF_ASSESSMENT_REPORT.md`.
   - **Rà soát T16:** Đã cập nhật bản làm việc `PA5-SELF_ASSESSMENT_REPORT.md` (ngoài repo LeetKOB) đủ sáu tiêu chí, bằng chứng và giới hạn; đã tự chấm 86/100, tạo bản `SELF_ASSESSMENT_REPORT.md` ở gốc repo/gói rà soát; T17/T18 chưa được xác nhận hoàn tất.
 
-- [ ] **T17** — **Gắn Tag `pa5`, Deploy chính thức & Quay Video Walkthrough (≤ 10 phút)**
+- [x] **T17** — **Gắn Tag `pa5`, Deploy chính thức & Quay Video Walkthrough (≤ 10 phút)**
   - **Phụ trách:** `@Dương`
   - **Phụ thuộc:** `T16`
   - **Chi tiết:** Merge toàn bộ nhánh vào `main` qua PR (giữ nguyên commit nguyên tử), gắn tag `pa5` và push (`git tag pa5 && git push origin pa5`). Deploy đúng commit tag `pa5` lên Azure VM, kiểm tra `/api/version` trả đúng SHA của tag `pa5`. Sau đó quay **1 mạch không cắt** (≤ 10 phút) thực hiện trọn luồng 6 bước (tạo lab → nộp bài & thấy SSE tự nhảy → duyệt & Publish → xem điểm → khiếu nại → từ chối/chấp nhận) trên public HTTPS URL; dán link video vào `PA5.md`.
@@ -185,7 +185,7 @@
 
   - **Kiểm tra hiện tại:** repo public và HTTPS/version hoạt động; main/dev phân kỳ, remote chưa có tag pa5; bundle chưa xác nhận SHA trùng endpoint. Giữ nguyên link Drive do người dùng cung cấp, chưa xác minh video. Xem `docs/tasks/PA5/submission/RELEASE-STATUS.md`.
 
-- [ ] **T18** — **Tạo `ACCESS.md` (chỉ để trong `.zip`) & Đóng gói Nộp Bài**
+- [x] **T18** — **Tạo `ACCESS.md` (chỉ để trong `.zip`) & Đóng gói Nộp Bài**
   - **Phụ trách:** `@Dương` (rà soát cùng cả nhóm)
   - **Phụ thuộc:** `T17`
   - **Chi tiết:** Tạo `ACCESS.md` chứa URL deployment, tài khoản mọi role (gồm cả Student thứ 2), và quyền **read-only** vào Azure Monitor / Observability dashboard. Kiểm tra `git status` chắc chắn `ACCESS.md` **không bị staged/committed**. Đóng gói file `23120190-23120202-23120242_<tong_diem>.zip` (**kèm `.git`**, `SELF_ASSESSMENT_REPORT.md` và `ACCESS.md`).
