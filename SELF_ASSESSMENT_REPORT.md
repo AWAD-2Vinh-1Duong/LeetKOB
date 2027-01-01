@@ -2,7 +2,6 @@
 
 Team total we claim: **100 / 100** (build + workflow)
 
-
 ## 1. Who did what
 
 Non-merge counts use `git shortlog -sn --no-merges b0b0afc` on the PA#5 dev baseline. Separate gate demonstrations are cited where relevant.
