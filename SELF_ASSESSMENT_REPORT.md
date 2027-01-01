@@ -2,8 +2,6 @@
 
 Team total we claim: **100 / 100** (build + workflow)
 
-> **Draft verified against repository `dev` (`b0b0afc`), `main` (`09faa30`, PR #67), and tag `pa5` (`0f78dd9`) on 2026-12-30.** Before exporting to `SELF_ASSESSMENT_REPORT.pdf` at the repository root (due **Tuesday, January 5, 2027, 22:00**), confirm Section 1 with all three members, update any rows you improve before the slot, and remove this callout line.
-
 ## 1. Who did what
 
 Non-merge counts use `git shortlog -sn --no-merges b0b0afc` on the PA#5 dev baseline. Separate gate demonstrations are cited where relevant.
