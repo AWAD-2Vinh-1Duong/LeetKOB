@@ -90,8 +90,9 @@ export class InMemoryObservabilityRepository {
   }
 
   /** @type {ObservabilityRepository['recentAlerts']} */
-  async recentAlerts(limit) {
-    return [...this.alerts]
+  async recentAlerts(limit, rule) {
+    return this.alerts
+      .filter((a) => rule === undefined || a.rule === rule)
       .sort(
         (a, b) =>
           b.firedAt.localeCompare(a.firedAt) || Number(b.id) - Number(a.id),
@@ -135,6 +136,30 @@ export class InMemoryObservabilityRepository {
       summary.violations += Number(span.attributes.violations ?? 0);
     }
     return summary;
+  }
+
+  /** @type {ObservabilityRepository['modelFailureStats']} */
+  async modelFailureStats(since, now) {
+    const from = since.toISOString();
+    const to = now.toISOString();
+    let calls = 0;
+    let failures = 0;
+    for (const span of this.spans.values()) {
+      if (
+        span.name !== 'model.call' ||
+        span.startedAt < from ||
+        span.startedAt > to
+      )
+        continue;
+      calls++;
+      if (
+        ['timeout', 'schema', 'model-error'].includes(
+          String(span.attributes.outcome),
+        )
+      )
+        failures++;
+    }
+    return { calls, failures };
   }
 
   /** @type {ObservabilityRepository['modelCallStats']} */

@@ -27,3 +27,6 @@
 ## Thế Vinh · Task 3 (F11)
 
 - Viết hợp đồng `modelAlert` và probe, thêm test tại `backend/tests/observability/` trước code. Bốn test mới đỏ khi chưa triển khai. Các ca probe dùng HTTP stub trên loopback.
+- API đếm `schema`, `timeout`, `model-error` trong span `model.call`, mặc định báo khi tỷ lệ vượt 20% trong 15 phút. Dùng lại bảng `obs_alerts`, tách lịch sử và giới hạn tần suất theo rule. Thẻ Observer đọc `modelAlert` từ overview.
+- Thêm `backend/src/probe-model.js` kiểm tra danh sách model và JSON của completion. Chạy qua stdin trên worker VPS với ID sai trả 1, cấu hình thật trả 0. Không đổi cấu hình hay deploy.
+- `npm run check` đạt 335 test backend, 44 frontend. Backend trên PostgreSQL 16 tạm đạt 398/398. Build Vite thành công từ bản sao tạm cùng dependency vì đường dẫn gốc có ký tự `#`. Observer local hiện Breached 75% và một bản ghi lịch sử khi mô phỏng 3 lỗi trên 4 lượt gọi.

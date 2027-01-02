@@ -229,6 +229,46 @@ describe('observability repository (PostgreSQL)', { skip: !hasDb }, () => {
     assert.equal(spend.maxLabUsd, 0.00002);
   });
 
+  test('model failures persist a separate alert and leave judge history empty', async () => {
+    const now = new Date('2027-01-02T15:00:00Z');
+    const app = createApp({
+      pool,
+      jwtSecret: 'x'.repeat(32),
+      now: () => now,
+      modelWindowMinutes: 1,
+      modelFailureThreshold: 0.6,
+    });
+    const service =
+      /** @type {import('../../src/modules/observability/service/observability.service.js').ObservabilityService} */ (
+        app.locals.observability
+      );
+    for (const outcome of ['ok', 'timeout', 'schema', 'model-error']) {
+      await service.recordSpan({
+        name: 'model.call',
+        service: 'worker',
+        traceId: TRACE_ID,
+        startedAt: now.toISOString(),
+        endedAt: now.toISOString(),
+        durationMs: 0,
+        attributes: { outcome },
+      });
+    }
+    const firing = await service.checkModelAlert();
+    assert.equal(firing?.value, 0.75);
+    const observer = await new SignJWT({ sub: 'observer-1', role: 'observer' })
+      .setProtectedHeader({ alg: 'HS256' })
+      .setExpirationTime(Math.floor(now.getTime() / 1000) + 3600)
+      .sign(new TextEncoder().encode('x'.repeat(32)));
+    const { body } = await request(app)
+      .get('/observability/overview')
+      .set('Authorization', 'Bearer ' + observer)
+      .expect(200);
+    assert.equal(body.modelAlert.threshold, 0.6);
+    assert.equal(body.modelAlert.windowMinutes, 1);
+    assert.deepEqual(body.modelAlert.history, [firing]);
+    assert.deepEqual(body.alert.history, []);
+  });
+
   test('alerts insert, latest per rule and recent history', async () => {
     const first = await repo.insertAlert({
       rule: 'judge-slo-breach',

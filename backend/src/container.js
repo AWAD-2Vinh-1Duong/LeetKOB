@@ -42,6 +42,8 @@ import { InMemoryObservabilityRepository } from './modules/observability/reposit
  *   observabilityRepository?: import('./modules/observability/repository/observability.repository.js').ObservabilityRepository,
  *   submissionEvents?: import('./modules/submissions/repository/submission-events.repository.js').SubmissionEventsRepository,
  *   sloThresholdSeconds?: number,
+ *   modelWindowMinutes?: number,
+ *   modelFailureThreshold?: number,
  *   costCapPerLabUsd?: number | null,
  * }} deps
  */
@@ -61,6 +63,8 @@ export function createContainer({
     ? new PostgresSubmissionEventsRepository({ pool })
     : new InMemorySubmissionEventsRepository(),
   sloThresholdSeconds = 60,
+  modelWindowMinutes,
+  modelFailureThreshold,
   costCapPerLabUsd = null,
 }) {
   if (!labRepository || !submissionRepository) {
@@ -75,6 +79,8 @@ export function createContainer({
     logger,
     now,
     sloThresholdSeconds,
+    modelWindowMinutes,
+    modelFailureThreshold,
     costCapPerLabUsd,
   });
 

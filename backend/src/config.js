@@ -17,7 +17,7 @@ export function loadVersion(env) {
  * Reads the settings the server needs from the environment, once, at start-up.
  * Everything else receives its settings through the container, never from `process.env`.
  * @param {Record<string, string | undefined>} env
- * @returns {{ jwtSecret: string, databaseUrl: string, port: number, logLevel: string, obsSloThresholdSeconds: number, versionInfo: { commit: string, version: string, tag: string } }}
+ * @returns {{ jwtSecret: string, databaseUrl: string, port: number, logLevel: string, obsSloThresholdSeconds: number, obsModelWindowMinutes: number, obsModelFailureThreshold: number, versionInfo: { commit: string, version: string, tag: string } }}
  */
 export function loadConfig(env) {
   const jwtSecret = env.JWT_SECRET;
@@ -38,7 +38,33 @@ export function loadConfig(env) {
   if (!Number.isFinite(obsSloThresholdSeconds) || obsSloThresholdSeconds <= 0) {
     throw new Error('OBS_SLO_THRESHOLD_SECONDS must be a positive number.');
   }
+  const obsModelWindowMinutes = Number(
+    env.OBS_MODEL_WINDOW_MINUTES?.trim() || 15,
+  );
+  const obsModelFailureThreshold = Number(
+    env.OBS_MODEL_FAILURE_THRESHOLD?.trim() || 0.2,
+  );
+  if (
+    !Number.isInteger(obsModelWindowMinutes) ||
+    obsModelWindowMinutes < 1 ||
+    obsModelWindowMinutes > 1440
+  ) {
+    throw new Error(
+      'OBS_MODEL_WINDOW_MINUTES must be an integer from 1 to 1440.',
+    );
+  }
+  if (
+    !Number.isFinite(obsModelFailureThreshold) ||
+    obsModelFailureThreshold < 0 ||
+    obsModelFailureThreshold > 1
+  ) {
+    throw new Error(
+      'OBS_MODEL_FAILURE_THRESHOLD must be a fraction from 0 to 1.',
+    );
+  }
   return {
+    obsModelWindowMinutes,
+    obsModelFailureThreshold,
     versionInfo: loadVersion(env),
     jwtSecret,
     databaseUrl,

@@ -78,6 +78,17 @@
  *   lastFiredAt: string | null,
  *   history: ObsAlert[],
  * }} alert
+ * @property {{
+ *   rule: string,
+ *   windowMinutes: number,
+ *   threshold: number,
+ *   calls: number,
+ *   failures: number,
+ *   rate: number | null,
+ *   breached: boolean,
+ *   lastFiredAt: string | null,
+ *   history: ObsAlert[]
+ * }} [modelAlert]
  */
 
 /**
