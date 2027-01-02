@@ -30,3 +30,4 @@
 - API đếm `schema`, `timeout`, `model-error` trong span `model.call`, mặc định báo khi tỷ lệ vượt 20% trong 15 phút. Dùng lại bảng `obs_alerts`, tách lịch sử và giới hạn tần suất theo rule. Thẻ Observer đọc `modelAlert` từ overview.
 - Thêm `backend/src/probe-model.js` kiểm tra danh sách model và JSON của completion. Chạy qua stdin trên worker VPS với ID sai trả 1, cấu hình thật trả 0. Không đổi cấu hình hay deploy.
 - `npm run check` đạt 335 test backend, 44 frontend. Backend trên PostgreSQL 16 tạm đạt 398/398. Build Vite thành công từ bản sao tạm cùng dependency vì đường dẫn gốc có ký tự `#`. Observer local hiện Breached 75% và một bản ghi lịch sử khi mô phỏng 3 lỗi trên 4 lượt gọi.
+- Cập nhật AI-LOG, mục 7 postmortem và `model-checks.md` kèm ảnh mô phỏng, hướng dẫn chạy sau deploy và commit `f13964b`. Cần review trước khi merge. GitHub báo Unknown owner ở dòng 2–4 của CODEOWNERS trên dev, cần nhóm xác nhận người duyệt.
