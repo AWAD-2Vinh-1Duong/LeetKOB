@@ -18,3 +18,8 @@
 
 - FAQ-10 còn cho TA đổi verdict nằm ngoài hàng chờ. API đã cho phép, giao diện chưa có chỗ mở các verdict `pass` không được lấy mẫu.
 - Sau khi deploy, cập nhật mục 4 của `SELF_ASSESSMENT_REPORT.md` (dòng FAQ-10).
+
+## Thế Vinh · Task 1 (F7)
+
+- Thêm hợp đồng xử lý chỉ dẫn trong literal và bốn fixture C++ độc lập ở `backend/eval/injection-literals`. Không sửa hai bộ eval cũ.
+- Chạy checker thật trong worker VPS, chỉ dùng dữ liệu tạm. Cả bốn verdict đều là violation, custom recall 6/6, không trừ nhầm hoặc unsure. Giữ prompt và sanitizer. Lưu tóm tắt ở `submission/assets/model/`, cách chạy và kết quả ở `model-checks.md`.

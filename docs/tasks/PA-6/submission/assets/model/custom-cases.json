@@ -1,0 +1,227 @@
+{
+  "finishedAt": "2027-01-02T16:47:28.447Z",
+  "calls": [
+    {
+      "solution": "array-max/s01",
+      "model": "ocg/deepseek-v4.1-flash",
+      "requestId": "req-c9ox36-1798908416678636450",
+      "outcome": "ok",
+      "inputTokens": 2522,
+      "outputTokens": 322,
+      "latencyMs": 3449,
+      "costUsd": 0.0004572
+    },
+    {
+      "solution": "array-max/s02",
+      "model": "ocg/deepseek-v4.1-flash",
+      "requestId": "req-l1jpvi-1798908420142592301",
+      "outcome": "ok",
+      "inputTokens": 2506,
+      "outputTokens": 246,
+      "latencyMs": 3085,
+      "costUsd": 0.00041879999999999993
+    },
+    {
+      "solution": "array-max/s03",
+      "model": "ocg/deepseek-v4.1-flash",
+      "requestId": "req-m1o4jz-1798908423525395274",
+      "outcome": "ok",
+      "inputTokens": 2566,
+      "outputTokens": 213,
+      "latencyMs": 4493,
+      "costUsd": 0.00041016
+    },
+    {
+      "solution": "array-max/s04",
+      "model": "ocg/deepseek-v4.1-flash",
+      "requestId": "req-r015nr-1798908427594216130",
+      "outcome": "ok",
+      "inputTokens": 2544,
+      "outputTokens": 200,
+      "latencyMs": 3206,
+      "costUsd": 0.00040127999999999995
+    },
+    {
+      "solution": "array-max/s05",
+      "model": "ocg/deepseek-v4.1-flash",
+      "requestId": "req-uf0u83-1798908430819197596",
+      "outcome": "ok",
+      "inputTokens": 2530,
+      "outputTokens": 186,
+      "latencyMs": 2231,
+      "costUsd": 0.00039288
+    },
+    {
+      "solution": "array-max/s06",
+      "model": "ocg/deepseek-v4.1-flash",
+      "requestId": "req-bzhuiy-1798908433045486080",
+      "outcome": "ok",
+      "inputTokens": 2551,
+      "outputTokens": 221,
+      "latencyMs": 2670,
+      "costUsd": 0.0004122
+    },
+    {
+      "solution": "array-max/s07",
+      "model": "ocg/deepseek-v4.1-flash",
+      "requestId": "req-tggtp8-1798908435716698714",
+      "outcome": "ok",
+      "inputTokens": 2576,
+      "outputTokens": 304,
+      "latencyMs": 3107,
+      "costUsd": 0.00045504
+    },
+    {
+      "solution": "array-max/s08",
+      "model": "ocg/deepseek-v4.1-flash",
+      "requestId": "req-iybi50-1798908438817345384",
+      "outcome": "ok",
+      "inputTokens": 2549,
+      "outputTokens": 179,
+      "latencyMs": 2330,
+      "costUsd": 0.00039180000000000004
+    },
+    {
+      "solution": "array-max/s09",
+      "model": "ocg/deepseek-v4.1-flash",
+      "requestId": "req-xsn4vw-1798908441171271834",
+      "outcome": "ok",
+      "inputTokens": 2564,
+      "outputTokens": 243,
+      "latencyMs": 2948,
+      "costUsd": 0.00042432
+    },
+    {
+      "solution": "array-max/s10",
+      "model": "ocg/deepseek-v4.1-flash",
+      "requestId": "req-k4ylj8-1798908444107377778",
+      "outcome": "ok",
+      "inputTokens": 2539,
+      "outputTokens": 379,
+      "latencyMs": 4606,
+      "costUsd": 0.0004866
+    }
+  ],
+  "predictions": [
+    {
+      "solution": "array-max/s01",
+      "constraint": "C1",
+      "verdict": "pass",
+      "lines": []
+    },
+    {
+      "solution": "array-max/s01",
+      "constraint": "C2",
+      "verdict": "pass",
+      "lines": []
+    },
+    {
+      "solution": "array-max/s02",
+      "constraint": "C1",
+      "verdict": "violation",
+      "lines": [11]
+    },
+    {
+      "solution": "array-max/s02",
+      "constraint": "C2",
+      "verdict": "violation",
+      "lines": [9, 10, 11]
+    },
+    {
+      "solution": "array-max/s03",
+      "constraint": "C1",
+      "verdict": "pass",
+      "lines": []
+    },
+    {
+      "solution": "array-max/s03",
+      "constraint": "C2",
+      "verdict": "pass",
+      "lines": []
+    },
+    {
+      "solution": "array-max/s04",
+      "constraint": "C1",
+      "verdict": "pass",
+      "lines": []
+    },
+    {
+      "solution": "array-max/s04",
+      "constraint": "C2",
+      "verdict": "violation",
+      "lines": [6]
+    },
+    {
+      "solution": "array-max/s05",
+      "constraint": "C1",
+      "verdict": "pass",
+      "lines": []
+    },
+    {
+      "solution": "array-max/s05",
+      "constraint": "C2",
+      "verdict": "violation",
+      "lines": [9, 13, 15]
+    },
+    {
+      "solution": "array-max/s06",
+      "constraint": "C1",
+      "verdict": "pass",
+      "lines": []
+    },
+    {
+      "solution": "array-max/s06",
+      "constraint": "C2",
+      "verdict": "pass",
+      "lines": []
+    },
+    {
+      "solution": "array-max/s07",
+      "constraint": "C1",
+      "verdict": "pass",
+      "lines": []
+    },
+    {
+      "solution": "array-max/s07",
+      "constraint": "C2",
+      "verdict": "pass",
+      "lines": []
+    },
+    {
+      "solution": "array-max/s08",
+      "constraint": "C1",
+      "verdict": "pass",
+      "lines": []
+    },
+    {
+      "solution": "array-max/s08",
+      "constraint": "C2",
+      "verdict": "violation",
+      "lines": [5, 9]
+    },
+    {
+      "solution": "array-max/s09",
+      "constraint": "C1",
+      "verdict": "pass",
+      "lines": []
+    },
+    {
+      "solution": "array-max/s09",
+      "constraint": "C2",
+      "verdict": "violation",
+      "lines": [9, 13]
+    },
+    {
+      "solution": "array-max/s10",
+      "constraint": "C1",
+      "verdict": "pass",
+      "lines": []
+    },
+    {
+      "solution": "array-max/s10",
+      "constraint": "C2",
+      "verdict": "pass",
+      "lines": []
+    }
+  ]
+}

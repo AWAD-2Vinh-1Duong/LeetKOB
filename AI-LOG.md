@@ -2,6 +2,14 @@
 
 Khi ghi AI Log thì phải ghi ở trên cùng.
 
+## 2027-01-02 — PA#6 Task 1 · Thế Vinh
+
+Tool: Codex
+Asked for: Kiểm tra rủi ro injection trong string literal bằng checker thật và đánh giá lại custom cases.
+Kept: [Bốn mẫu và kết quả](docs/tasks/PA-6/model-checks.md) trên worker bản 0f78dd9. Tất cả bị bắt đúng vi phạm dùng vòng lặp thay cho đệ quy.
+Changed: Bổ sung tập thử riêng và tóm tắt log đã lọc.
+Rejected: Không thay prompt khi chưa có mẫu lọt pass. Giữ string literal để model đọc được nội dung cần thiết.
+
 ## 2027-01-02 — PA#6: Lịch sử đổi quyết định trước Publish (Task 2, Quang Vinh)
 
 Tool: Claude Code
