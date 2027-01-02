@@ -3,12 +3,14 @@ import { ProblemNotice } from '@/shared/components/Notice.jsx';
 import { VerdictTag } from '@/shared/components/VerdictTag.jsx';
 import { Button } from '@/shared/ui/button.jsx';
 import { Kbd } from '@/shared/ui/kbd.jsx';
+import { DecisionHistory } from './DecisionHistory.jsx';
 
 /** @typedef {import('../api/review-queue.api.js').ReviewItem} ReviewItem */
 
 /** The open verdict: constraint, checker's reason, code with evidence lines, decision bar. */
 /**
  * @param {{
+ *   labId: string,
  *   item: ReviewItem,
  *   picked: number[],
  *   onToggleLine: (line: number) => void,
@@ -18,6 +20,7 @@ import { Kbd } from '@/shared/ui/kbd.jsx';
  * }} props
  */
 export function VerdictDetail({
+  labId,
   item,
   picked,
   onToggleLine,
@@ -79,6 +82,8 @@ export function VerdictDetail({
           onToggleLine={onToggleLine}
         />
       </div>
+
+      {decided && <DecisionHistory labId={labId} verdictId={item.id} />}
 
       <div className="sticky bottom-0 -mx-2 flex flex-col gap-3 rounded-2xl border border-line bg-card/95 p-4 shadow-[0_-12px_30px_-24px_rgb(26_21_48/0.5)] backdrop-blur sm:flex-row sm:items-center sm:justify-between">
         <p className="text-sm" aria-live="polite">
