@@ -46,6 +46,15 @@
  * }} Decision
  * @typedef {{
  *   id: string,
+ *   oldVerdict: 'pass' | 'violation' | 'unsure',
+ *   oldEvidence: Array<{ line: number, text: string }>,
+ *   newVerdict: 'pass' | 'violation',
+ *   newEvidence: Array<{ line: number, text: string }>,
+ *   changedBy: string,
+ *   changedAt: string,
+ * }} DecisionChange
+ * @typedef {{
+ *   id: string,
  *   submissionId: string,
  *   studentId: string,
  *   source: string,
@@ -80,11 +89,47 @@
  *   publish(labId:string,key:string,now:Date,snapshot:(rows:ReviewRow[],unjudged:number)=>Record<string,number>):Promise<{publishedAt:string,replayed:boolean}>,
  *   findPublishedAt(labId: string): Promise<string | undefined>,
  *   saveDecision(verdictId: string, decision: Decision): Promise<boolean>,
+ *   findDecisionChanges(verdictId: string): Promise<DecisionChange[]>,
  * }} JudgeJobsRepository
  *
  * `publish` stores one publication per lab: once there is one, it returns that one.
- * `saveDecision` returns false, and stores nothing, once the lab is published.
+ * `saveDecision` returns false, and stores nothing, once the lab is published. It stores the
+ * decision and its `DecisionChange` together or not at all.
+ * `findDecisionChanges` lists the newest change first.
  */
+
+/**
+ * The history entry for a decision (FAQ-10), or null when the same person sends the same
+ * decision again, as a retried request does.
+ * @param {ReviewRow['proposal']} proposal what the first decision replaces
+ * @param {Decision | null} previous
+ * @param {Decision} next
+ * @returns {Omit<DecisionChange, 'id'> | null}
+ */
+export function decisionChange(proposal, previous, next) {
+  const lines = (/** @type {Decision} */ d) =>
+    d.evidence
+      .map((e) => e.line)
+      .sort((a, b) => a - b)
+      .join();
+  if (
+    previous &&
+    previous.verdict === next.verdict &&
+    previous.reviewedBy === next.reviewedBy &&
+    lines(previous) === lines(next)
+  ) {
+    return null;
+  }
+  const old = previous ?? proposal;
+  return {
+    oldVerdict: old.verdict,
+    oldEvidence: old.evidence,
+    newVerdict: next.verdict,
+    newEvidence: next.evidence,
+    changedBy: next.reviewedBy,
+    changedAt: next.reviewedAt,
+  };
+}
 
 /**
  * How long a `running` job may go without `renewJob` before another worker may take it:

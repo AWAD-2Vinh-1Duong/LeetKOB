@@ -24,6 +24,11 @@ export function createLabsRouter({ controller, requireAuth }) {
     express.json({ limit: '16kb', strict: false }),
     controller.decide,
   );
+  router.get(
+    '/:labId/review-queue/:verdictId/history',
+    requireAuth,
+    controller.decisionHistory,
+  );
   router.post(
     '/:labId/publish',
     requireAuth,

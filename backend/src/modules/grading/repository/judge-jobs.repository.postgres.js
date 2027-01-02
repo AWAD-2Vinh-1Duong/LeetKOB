@@ -1,5 +1,5 @@
 import { createHash, randomUUID } from 'node:crypto';
-import { JOB_LEASE_MS } from './judge-jobs.repository.js';
+import { decisionChange, JOB_LEASE_MS } from './judge-jobs.repository.js';
 
 /** @typedef {import('./judge-jobs.repository.js').JudgeJob} JudgeJob */
 /** @typedef {import('./judge-jobs.repository.js').VerdictInput} VerdictInput */
@@ -7,6 +7,7 @@ import { JOB_LEASE_MS } from './judge-jobs.repository.js';
 /** @typedef {import('./judge-jobs.repository.js').JobSubmissionContext} JobSubmissionContext */
 /** @typedef {import('./judge-jobs.repository.js').ReviewRow} ReviewRow */
 /** @typedef {import('./judge-jobs.repository.js').Decision} Decision */
+/** @typedef {import('./judge-jobs.repository.js').DecisionChange} DecisionChange */
 
 const REVIEW_SELECT = `SELECT v.id, v.submission_id AS "submissionId", s.student_id AS "studentId",
          s.source, v.constraint_id AS "constraintId", v.verdict, v.evidence, v.unsure_reason,
@@ -620,6 +621,12 @@ export class PostgresJudgeJobsRepository {
          WHERE v.id = $1 FOR SHARE OF l`,
         [verdictId],
       );
+      // Locks the verdict before reading the old decision, so two people deciding at the
+      // same moment leave two entries, the second starting where the first ended.
+      const current = await client.query(
+        `${REVIEW_SELECT} WHERE v.id = $1 FOR UPDATE OF v`,
+        [verdictId],
+      );
       const { rowCount } = await client.query(
         `UPDATE verdicts v
          SET decision = $2, decision_evidence = $3::jsonb, deduction = $4,
@@ -638,6 +645,26 @@ export class PostgresJudgeJobsRepository {
           decision.reviewedAt,
         ],
       );
+      if (rowCount === 1) {
+        const row = mapReviewRow(current.rows[0]);
+        const change = decisionChange(row.proposal, row.decision, decision);
+        if (change) {
+          await client.query(
+            `INSERT INTO decision_changes
+               (verdict_id, old_verdict, old_evidence, new_verdict, new_evidence, changed_by, changed_at)
+             VALUES ($1, $2, $3::jsonb, $4, $5::jsonb, $6, $7)`,
+            [
+              verdictId,
+              change.oldVerdict,
+              JSON.stringify(change.oldEvidence),
+              change.newVerdict,
+              JSON.stringify(change.newEvidence),
+              change.changedBy,
+              change.changedAt,
+            ],
+          );
+        }
+      }
       await client.query('COMMIT');
       return rowCount === 1;
     } catch (err) {
@@ -646,5 +673,26 @@ export class PostgresJudgeJobsRepository {
     } finally {
       client.release();
     }
+  }
+
+  /**
+   * @param {string} verdictId
+   * @returns {Promise<DecisionChange[]>}
+   */
+  async findDecisionChanges(verdictId) {
+    const { rows } = await this.pool.query(
+      `SELECT id, old_verdict, old_evidence, new_verdict, new_evidence, changed_by, changed_at
+       FROM decision_changes WHERE verdict_id = $1 ORDER BY id DESC`,
+      [verdictId],
+    );
+    return rows.map((row) => ({
+      id: String(row.id),
+      oldVerdict: row.old_verdict,
+      oldEvidence: row.old_evidence,
+      newVerdict: row.new_verdict,
+      newEvidence: row.new_evidence,
+      changedBy: row.changed_by,
+      changedAt: row.changed_at.toISOString(),
+    }));
   }
 }

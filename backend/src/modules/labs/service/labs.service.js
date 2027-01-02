@@ -154,8 +154,7 @@ export class LabService {
 
   /**
    * Records a TA decision. Only a decision carries a deduction, always the constraint's own.
-   * shortcut: before publishing, a new decision replaces the old one with no history; FAQ-10
-   * asks for a log of who changed what, which needs its own table.
+   * The repository logs the change with the decision (FAQ-10), see `decisionHistory`.
    * @param {Viewer} user
    * @param {Lab} lab a lab from `getReviewable`
    * @param {string} verdictId
@@ -202,6 +201,30 @@ export class LabService {
       );
     }
     return toItem(lab, { ...row, decision });
+  }
+
+  /**
+   * A page of the changes of one verdict's decision, newest first (FAQ-10).
+   * @param {Viewer} user
+   * @param {string} labId
+   * @param {string} verdictId
+   * @param {unknown} [cursor]
+   */
+  async decisionHistory(user, labId, verdictId, cursor) {
+    const lab = await this.getReviewable(user, labId);
+    // The verdict must be in this lab: the access check above is only about the lab.
+    const row = await this.judgeJobsRepository?.findReviewRow(
+      lab.id,
+      verdictId,
+    );
+    if (!row || !this.judgeJobsRepository) {
+      throw new ProblemError(
+        'verdict-not-found',
+        `No verdict "${verdictId}" in lab "${lab.id}".`,
+      );
+    }
+    const changes = await this.judgeJobsRepository.findDecisionChanges(row.id);
+    return paginate(changes, cursor, (change) => change.id);
   }
 }
 
