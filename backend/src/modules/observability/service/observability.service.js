@@ -12,6 +12,7 @@ import { msToSeconds, percentile, round } from './observability-metrics.js';
 
 export const SLO_ID = 'judge-within-60s';
 export const ALERT_RULE = 'judge-slo-breach';
+const MODEL_RULE = 'model-failure-rate';
 const SLO_TARGET = 0.95;
 const REQUESTS_WINDOW_MS = 15 * 60_000;
 const HISTORY_WINDOW_MS = 24 * 60 * 60_000;
@@ -54,6 +55,8 @@ export class ObservabilityService {
    *   logger?: import('pino').Logger | null,
    *   now?: () => Date,
    *   sloThresholdSeconds?: number,
+   *   modelFailureThreshold?: number,
+   *   modelWindowMinutes?: number,
    *   costCapPerLabUsd?: number | null,
    *   alertCooldownMs?: number,
    * }} deps
@@ -64,6 +67,8 @@ export class ObservabilityService {
     logger = null,
     now = () => new Date(),
     sloThresholdSeconds = 60,
+    modelWindowMinutes = 15,
+    modelFailureThreshold = 0.2,
     costCapPerLabUsd = null,
     alertCooldownMs = 60_000,
   }) {
@@ -71,6 +76,8 @@ export class ObservabilityService {
     this.judgeJobsRepository = judgeJobsRepository;
     this.logger = logger;
     this.now = now;
+    this.modelWindowMinutes = modelWindowMinutes;
+    this.modelFailureThreshold = modelFailureThreshold;
     this.sloThresholdSeconds = sloThresholdSeconds;
     this.costCapPerLabUsd = costCapPerLabUsd;
     this.alertCooldownMs = alertCooldownMs;
@@ -237,6 +244,8 @@ export class ObservabilityService {
       model,
       spend,
       history,
+      modelHistory,
+      modelStatus,
     ] = await Promise.all([
       this.repository.requestStats(sinceRequests),
       this.judgeJobsRepository
@@ -247,7 +256,9 @@ export class ObservabilityService {
       this.repository.verdictSummary(sinceHistory),
       this.repository.modelCallStats(sinceHistory),
       this.repository.spendStats(),
-      this.repository.recentAlerts(RECENT_ALERTS_LIMIT),
+      this.repository.recentAlerts(RECENT_ALERTS_LIMIT, ALERT_RULE),
+      this.repository.recentAlerts(RECENT_ALERTS_LIMIT, MODEL_RULE),
+      this.#modelStatus(now),
     ]);
 
     const judgeDurations = judgeSamples
@@ -320,6 +331,11 @@ export class ObservabilityService {
         attainment,
         met: attainment === null ? null : attainment >= SLO_TARGET,
       },
+      modelAlert: {
+        ...modelStatus,
+        lastFiredAt: modelHistory[0]?.firedAt ?? null,
+        history: modelHistory,
+      },
       alert: {
         rule: ALERT_RULE,
         description:
@@ -355,20 +371,72 @@ export class ObservabilityService {
     const value = round(Math.max(p95Seconds, oldestAgeSeconds), 3);
     if (value <= this.sloThresholdSeconds) return null;
 
-    const last = await this.repository.lastAlertByRule(ALERT_RULE);
+    const message = `SLO alert: judge p95 ${p95Seconds}s and oldest queued job ${oldestAgeSeconds}s exceed ${this.sloThresholdSeconds}s.`;
+    return this.#fire(
+      now,
+      ALERT_RULE,
+      value,
+      this.sloThresholdSeconds,
+      message,
+      { p95Seconds, oldestAgeSeconds, queueDepth: queue.depth },
+    );
+  }
+
+  /** @param {Date} now */
+  async #modelStatus(now) {
+    const windowMinutes = this.modelWindowMinutes;
+    const threshold = this.modelFailureThreshold;
+    const since = new Date(now.getTime() - windowMinutes * 60000);
+    const { calls, failures } = await this.repository.modelFailureStats(
+      since,
+      now,
+    );
+    const rate = calls ? failures / calls : null;
+    return {
+      rule: MODEL_RULE,
+      windowMinutes,
+      threshold,
+      calls,
+      failures,
+      rate,
+      breached: rate !== null && rate > threshold,
+    };
+  }
+
+  async checkModelAlert() {
+    const now = this.now();
+    const { rule, windowMinutes, threshold, calls, failures, rate, breached } =
+      await this.#modelStatus(now);
+    if (!breached || rate === null) return null;
+    const message = `Model failures: ${failures} of ${calls} calls in the last ${windowMinutes} min exceeded the ${round(threshold * 100)}% failure threshold.`;
+    return this.#fire(now, rule, rate, threshold, message, {
+      windowMinutes,
+      calls,
+      failures,
+    });
+  }
+
+  /**
+   * @param {Date} now
+   * @param {string} rule
+   * @param {number} value
+   * @param {number} threshold
+   * @param {string} message
+   * @param {Record<string,number>} fields
+   */
+  async #fire(now, rule, value, threshold, message, fields) {
+    const last = await this.repository.lastAlertByRule(rule);
     if (
       last &&
       now.getTime() - new Date(last.firedAt).getTime() < this.alertCooldownMs
-    ) {
+    )
       return null;
-    }
     const firedAt = now.toISOString();
-    const message = `SLO alert: judge p95 ${p95Seconds}s and oldest queued job ${oldestAgeSeconds}s exceed ${this.sloThresholdSeconds}s.`;
     const alert = await this.repository.insertAlert({
-      rule: ALERT_RULE,
+      rule,
       firedAt,
       value,
-      threshold: this.sloThresholdSeconds,
+      threshold,
       message,
     });
     await this.recordLog({
@@ -377,36 +445,31 @@ export class ObservabilityService {
       service: 'api',
       event: 'alert.fired',
       message,
-      fields: {
-        rule: ALERT_RULE,
-        value,
-        threshold: this.sloThresholdSeconds,
-        p95Seconds,
-        oldestAgeSeconds,
-        queueDepth: queue.depth,
-      },
+      fields: { rule, value, threshold, ...fields },
     });
     return alert;
   }
 
   /**
-   * Runs the SLO alert check on a timer, independent of worker jobs, so a dead or busy
+   * Runs both alert checks on a timer, independent of worker jobs, so a dead or busy
    * worker still fires the queue-age alert. Returns the stop function.
    * @param {number} [intervalMs]
    */
   startAlertMonitor(intervalMs = 5_000) {
     const timer = setInterval(() => {
-      this.checkSloAlert().catch((err) => {
-        this.#emitPino(
-          'warn',
-          {
-            service: 'observability',
-            event: 'alert.check-failed',
-            error: err instanceof Error ? err.message : 'unknown',
-          },
-          'Could not evaluate the SLO alert',
-        );
-      });
+      Promise.all([this.checkSloAlert(), this.checkModelAlert()]).catch(
+        (err) => {
+          this.#emitPino(
+            'warn',
+            {
+              service: 'observability',
+              event: 'alert.check-failed',
+              error: err instanceof Error ? err.message : 'unknown',
+            },
+            'Could not evaluate an alert',
+          );
+        },
+      );
     }, intervalMs);
     timer.unref?.();
     return () => clearInterval(timer);

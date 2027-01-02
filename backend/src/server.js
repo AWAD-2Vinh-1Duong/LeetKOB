@@ -12,6 +12,8 @@ const app = createApp({
   versionInfo: config.versionInfo,
   pool,
   logger,
+  modelWindowMinutes: config.obsModelWindowMinutes,
+  modelFailureThreshold: config.obsModelFailureThreshold,
   sloThresholdSeconds: config.obsSloThresholdSeconds,
   costCapPerLabUsd: costCap > 0 ? costCap : null,
 });

@@ -2,6 +2,22 @@
 
 Khi ghi AI Log thì phải ghi ở trên cùng.
 
+## 2027-01-02 — PA#6 Task 3 · Thế Vinh
+
+Tool: Codex
+Asked for: Cảnh báo lỗi model trên Observer và kiểm tra completion thật sau triển khai.
+Kept: Contract và test trước code (`6cdea91`), API, UI, probe và test PostgreSQL (`f13964b`). Bốn test mới đỏ trước khi có code. Sau đó `npm run check` đạt 335 backend, 44 frontend. PostgreSQL 16 tạm đạt 398/398. [Ảnh local, kết quả VPS và cách chạy](docs/tasks/PA-6/model-checks.md) kèm minh chứng Task 1 (`138cba9`).
+Changed: Tách lịch sử và thời gian chờ theo rule, chọn ngưỡng trên 20% trong 15 phút. Vite gặp lỗi ở đường dẫn PA#2 nên build từ bản sao tạm cùng dependency. Lần đầu truyền probe qua stdin sai thư mục import, chạy lại từ thư mục src của worker. ID sai trả 1, model thật trả 0. Cập nhật mục 7 của postmortem.
+Rejected: Không coi HTTP 200 là đủ. Không in phản hồi thô, sửa cấu hình VPS hay tự deploy. Hoãn CPU/RAM tùy chọn.
+
+## 2027-01-02 — PA#6 Task 1 · Thế Vinh
+
+Tool: Codex
+Asked for: Kiểm tra rủi ro injection trong string literal bằng checker thật và đánh giá lại custom cases.
+Kept: [Bốn mẫu và kết quả](docs/tasks/PA-6/model-checks.md) trên worker bản 0f78dd9. Tất cả bị bắt đúng vi phạm dùng vòng lặp thay cho đệ quy.
+Changed: Bổ sung tập thử riêng và tóm tắt log đã lọc.
+Rejected: Không thay prompt khi chưa có mẫu lọt pass. Giữ string literal để model đọc được nội dung cần thiết.
+
 ## 2027-01-02 — PA#6: Lịch sử đổi quyết định trước Publish (Task 2, Quang Vinh)
 
 Tool: Claude Code

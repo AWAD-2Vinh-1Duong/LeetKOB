@@ -172,13 +172,14 @@ export class PostgresObservabilityRepository {
   }
 
   /** @type {import('./observability.repository.js').ObservabilityRepository['recentAlerts']} */
-  async recentAlerts(limit) {
+  async recentAlerts(limit, rule) {
     const res = await this.pool.query(
       `SELECT id, rule, fired_at AS "firedAt", value, threshold, message
        FROM obs_alerts
+       WHERE ($2::varchar IS NULL OR rule = $2)
        ORDER BY fired_at DESC, id DESC
        LIMIT $1`,
-      [limit],
+      [limit, rule ?? null],
     );
     return res.rows.map(mapAlertRow);
   }
@@ -238,6 +239,18 @@ export class PostgresObservabilityRepository {
       passed: Number(row.passed),
       violations: Number(row.violations),
     };
+  }
+
+  /** @type {import('./observability.repository.js').ObservabilityRepository['modelFailureStats']} */
+  async modelFailureStats(since, now) {
+    const { rows } = await this.pool.query(
+      `SELECT count(*)::int AS calls,
+              (count(*) FILTER (WHERE attributes->>'outcome' IN ('timeout','schema','model-error')))::int AS failures
+       FROM obs_spans
+       WHERE name='model.call' AND started_at BETWEEN $1 AND $2`,
+      [since, now],
+    );
+    return { calls: Number(rows[0].calls), failures: Number(rows[0].failures) };
   }
 
   /** @type {import('./observability.repository.js').ObservabilityRepository['modelCallStats']} */

@@ -6,7 +6,7 @@ import { formatPercent, formatSeconds } from '../lib/observability.js';
  * @param {{ overview: import('../api/observability.api.js').Overview }} props
  */
 export function AlertCard({ overview }) {
-  const { slo, alert } = overview;
+  const { slo, alert, modelAlert } = overview;
   const attainmentPercent =
     slo.attainment === null ? 0 : Math.min(100, slo.attainment * 100);
 
@@ -115,6 +115,65 @@ export function AlertCard({ overview }) {
           oldest queued job: {formatSeconds(overview.queue.oldestAgeSeconds)}
         </p>
       </div>
+      {modelAlert && (
+        <section
+          aria-labelledby="model-alert-heading"
+          className="rounded-2xl border border-line bg-card p-5 lg:col-span-2"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h2
+              id="model-alert-heading"
+              className="font-display text-xl font-bold"
+            >
+              Model failure rate
+            </h2>
+            <span
+              className={cn(
+                'rounded-full px-2.5 py-1 text-xs font-bold',
+                modelAlert.rate === null
+                  ? 'bg-wash text-ink-soft'
+                  : modelAlert.breached
+                    ? 'bg-coral/20 text-coral-ink'
+                    : 'bg-mint/30 text-mint-ink',
+              )}
+            >
+              {modelAlert.rate === null
+                ? 'No data'
+                : modelAlert.breached
+                  ? 'Breached'
+                  : 'OK'}
+            </span>
+          </div>
+          <p className="mt-2 text-sm">
+            <strong>{formatPercent(modelAlert.rate)}</strong> ·{' '}
+            {modelAlert.failures} of {modelAlert.calls} calls failed in the last{' '}
+            {modelAlert.windowMinutes} min · alert above{' '}
+            {formatPercent(modelAlert.threshold)}
+          </p>
+          <p className="mt-1 text-sm text-ink-soft">
+            Counts timeouts, invalid responses and model errors. Last fired{' '}
+            {modelAlert.lastFiredAt
+              ? formatDateTime(modelAlert.lastFiredAt)
+              : 'never'}
+            .
+          </p>
+          {modelAlert.history.length > 0 && (
+            <details className="mt-3 text-sm">
+              <summary className="cursor-pointer font-semibold">
+                Recent alerts ({modelAlert.history.length})
+              </summary>
+              <ol className="mt-2 max-h-48 space-y-2 overflow-y-auto">
+                {modelAlert.history.map((item) => (
+                  <li key={item.id}>
+                    {formatDateTime(item.firedAt)} · {formatPercent(item.value)}{' '}
+                    · {item.message}
+                  </li>
+                ))}
+              </ol>
+            </details>
+          )}
+        </section>
+      )}
     </section>
   );
 }

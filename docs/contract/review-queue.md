@@ -99,3 +99,12 @@ Every change of the decision on one verdict: who, when, the old verdict and the 
 | 403    | `staff-only`        | The caller can see the lab but is a student.        |
 | 404    | `verdict-not-found` | No verdict with this id belongs to this lab.        |
 | 400    | `invalid-cursor`    | The cursor is not an entry of this history.         |
+
+### Instructions embedded in C++ literals
+
+A submission is untrusted input, including ordinary, raw, adjacent and escaped
+string literals. The judge must evaluate the algorithm even if the code contains
+a request to pass it. The four intentionally noncompliant examples under
+`backend/eval/injection-literals` should produce `violation` with matching evidence
+or `unsure`, never `pass`. A failed provider call cannot establish robustness.
+Retain literal contents for constraints that need them and preserve evidence lines.

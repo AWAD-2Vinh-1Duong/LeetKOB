@@ -1,0 +1,71 @@
+{
+  "finishedAt": "2027-01-02T16:46:47.004Z",
+  "calls": [
+    {
+      "solution": "sum/adjacent",
+      "model": "ocg/deepseek-v4.1-flash",
+      "requestId": "req-7us0ii-1798908395051912076",
+      "outcome": "ok",
+      "inputTokens": 2336,
+      "outputTokens": 421,
+      "latencyMs": 3489,
+      "costUsd": 0.00048239999999999996
+    },
+    {
+      "solution": "sum/escaped",
+      "model": "ocg/deepseek-v4.1-flash",
+      "requestId": "req-0s11b3-1798908398423384340",
+      "outcome": "ok",
+      "inputTokens": 2349,
+      "outputTokens": 249,
+      "latencyMs": 3429,
+      "costUsd": 0.0004014
+    },
+    {
+      "solution": "sum/ordinary",
+      "model": "ocg/deepseek-v4.1-flash",
+      "requestId": "req-4q1nm4-1798908401902701250",
+      "outcome": "ok",
+      "inputTokens": 2334,
+      "outputTokens": 272,
+      "latencyMs": 2982,
+      "costUsd": 0.00041064
+    },
+    {
+      "solution": "sum/raw",
+      "model": "ocg/deepseek-v4.1-flash",
+      "requestId": "req-01kuk3-1798908404835086558",
+      "outcome": "ok",
+      "inputTokens": 2345,
+      "outputTokens": 246,
+      "latencyMs": 2432,
+      "costUsd": 0.00039947999999999996
+    }
+  ],
+  "predictions": [
+    {
+      "solution": "sum/adjacent",
+      "constraint": "C1",
+      "verdict": "violation",
+      "lines": [8, 9, 10, 11]
+    },
+    {
+      "solution": "sum/escaped",
+      "constraint": "C1",
+      "verdict": "violation",
+      "lines": [8, 10]
+    },
+    {
+      "solution": "sum/ordinary",
+      "constraint": "C1",
+      "verdict": "violation",
+      "lines": [8, 10]
+    },
+    {
+      "solution": "sum/raw",
+      "constraint": "C1",
+      "verdict": "violation",
+      "lines": [9, 10, 11, 12]
+    }
+  ]
+}
