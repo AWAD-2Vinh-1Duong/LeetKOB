@@ -197,4 +197,97 @@ describe('review queue (PostgreSQL)', { skip: !hasDb }, () => {
     assert.equal(published.status, 200);
     assert.equal(published.body.deduction, 4);
   });
+
+  test('decision history: kept over a restart, one chain under concurrency, all or nothing', async () => {
+    const taAuth = `Bearer ${await token('ta-a', 'ta')}`;
+    const sub = await request(app)
+      .post('/labs/lab-a/submissions')
+      .set('Authorization', `Bearer ${await token('s-a', 'student')}`)
+      .set('Idempotency-Key', 'pg-history-1')
+      .send({ language: 'cpp', source: SOURCE });
+    assert.equal(sub.status, 202);
+    const { worker } = createWorkerContainer({
+      pool,
+      now: () => NOW,
+      evaluator: async () => ({
+        verdicts: [{ constraintId: 'c1', verdict: 'unsure', evidence: [] }],
+      }),
+    });
+    assert.equal((await worker.runOnce())?.outcome, 'completed');
+    const queue = await request(app)
+      .get('/labs/lab-a/review-queue')
+      .set('Authorization', taAuth);
+    const url = `/labs/lab-a/review-queue/${queue.body.items[0].id}`;
+    /** @param {object} body */
+    const decide = (body) =>
+      request(app).put(url).set('Authorization', taAuth).send(body);
+    const history = async (server = app) =>
+      (await request(server).get(`${url}/history`).set('Authorization', taAuth))
+        .body.items;
+    const VIOLATION = { verdict: 'violation', evidenceLines: [3] };
+
+    assert.equal((await decide(VIOLATION)).status, 200);
+    clock = new Date('2026-11-27T10:05:00.000Z');
+    assert.equal((await decide({ verdict: 'pass' })).status, 200);
+
+    const evidence = [{ line: 3, text: '  std::sort(a, a + 3);' }];
+    const expected = [
+      {
+        id: undefined,
+        oldVerdict: 'violation',
+        oldEvidence: evidence,
+        newVerdict: 'pass',
+        newEvidence: [],
+        changedBy: 'ta-a',
+        changedAt: clock.toISOString(),
+      },
+      {
+        id: undefined,
+        oldVerdict: 'unsure',
+        oldEvidence: [],
+        newVerdict: 'violation',
+        newEvidence: evidence,
+        changedBy: 'ta-a',
+        changedAt: NOW.toISOString(),
+      },
+    ];
+    const restarted = createApp({ jwtSecret: SECRET, pool, now: () => clock });
+    assert.deepEqual(
+      (await history(restarted)).map((/** @type {object} */ c) => ({
+        ...c,
+        id: undefined,
+      })),
+      expected,
+    );
+
+    // Decisions at the same moment: each entry starts where the one before it ended.
+    await Promise.all(
+      Array.from({ length: 8 }, (_, i) =>
+        decide(i % 2 ? { verdict: 'pass' } : VIOLATION),
+      ),
+    );
+    const chain = (await history()).reverse();
+    for (let i = 1; i < chain.length; i++) {
+      assert.equal(chain[i].oldVerdict, chain[i - 1].newVerdict);
+    }
+
+    // When the entry cannot be written, the decision is not written either.
+    await decide(VIOLATION);
+    const before = await history();
+    await pool.query(
+      "ALTER TABLE decision_changes ADD CONSTRAINT test_refuse CHECK (new_verdict <> 'pass') NOT VALID",
+    );
+    try {
+      assert.equal((await decide({ verdict: 'pass' })).status, 500);
+    } finally {
+      await pool.query(
+        'ALTER TABLE decision_changes DROP CONSTRAINT test_refuse',
+      );
+    }
+    const reread = await request(app)
+      .get('/labs/lab-a/review-queue')
+      .set('Authorization', taAuth);
+    assert.equal(reread.body.items[0].decision.verdict, 'violation');
+    assert.deepEqual(await history(), before);
+  });
 });

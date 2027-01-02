@@ -448,6 +448,146 @@ describe('PUT /labs/:labId/review-queue/:verdictId', () => {
   });
 });
 
+describe('GET /labs/:labId/review-queue/:verdictId/history', () => {
+  /** @param {string} verdictId @param {string} [sub] @param {string} [role] @param {string} [lab] @param {string} [cursor] */
+  const history = async (
+    verdictId,
+    sub = 'ta-a',
+    role = 'ta',
+    lab = 'lab-a',
+    cursor,
+  ) =>
+    request(app)
+      .get(`/labs/${lab}/review-queue/${verdictId}/history`)
+      .query(cursor === undefined ? {} : { cursor })
+      .set('Authorization', `Bearer ${await token(sub, role)}`);
+  const LINE_4 = [{ line: 4, text: '  std::sort(a, a + 3);' }];
+
+  test('keeps every change: who, when, the old verdict and the new one', async () => {
+    const { items } = await judgedLab();
+    const id = items[1].id; // proposed as unsure
+    assert.deepEqual((await history(id)).body, { items: [] });
+
+    await decide('lab-a', id, { verdict: 'violation', evidenceLines: [4] });
+    clock = new Date('2026-11-27T10:05:00.000Z');
+    await decide('lab-a', id, { verdict: 'pass' }, 'admin1', 'admin');
+
+    const res = await history(id);
+    assert.equal(res.status, 200);
+    assert.deepEqual(
+      res.body.items.map((/** @type {object} */ c) => ({
+        ...c,
+        id: undefined,
+      })),
+      [
+        {
+          id: undefined,
+          oldVerdict: 'violation',
+          oldEvidence: LINE_4,
+          newVerdict: 'pass',
+          newEvidence: [],
+          changedBy: 'admin1',
+          changedAt: clock.toISOString(),
+        },
+        {
+          id: undefined,
+          oldVerdict: 'unsure',
+          oldEvidence: [],
+          newVerdict: 'violation',
+          newEvidence: LINE_4,
+          changedBy: 'ta-a',
+          changedAt: NOW.toISOString(),
+        },
+      ],
+    );
+    assert.deepEqual((await history(items[0].id)).body, { items: [] });
+  });
+
+  test('a repeated request adds nothing; other lines or another person do', async () => {
+    const { items } = await judgedLab();
+    const id = items[0].id;
+    const body = { verdict: 'violation', evidenceLines: [4] };
+    await decide('lab-a', id, body);
+    await decide('lab-a', id, body);
+    assert.equal((await history(id)).body.items.length, 1);
+    await decide('lab-a', id, { ...body, evidenceLines: [1, 4] });
+    assert.equal((await history(id)).body.items.length, 2);
+    await decide(
+      'lab-a',
+      id,
+      { ...body, evidenceLines: [1, 4] },
+      'admin1',
+      'admin',
+    );
+    assert.equal((await history(id)).body.items.length, 3);
+  });
+
+  test('a refused decision leaves no entry, and the history stays readable after publishing', async () => {
+    const { items } = await judgedLab();
+    const id = items[0].id;
+    await decide('lab-a', id, { verdict: 'violation', evidenceLines: [5] });
+    assert.deepEqual((await history(id)).body, { items: [] });
+    for (const row of items) await decide('lab-a', row.id, { verdict: 'pass' });
+    clock = AFTER_DEADLINE;
+    const published = await request(app)
+      .post('/labs/lab-a/publish')
+      .set('Authorization', `Bearer ${await token('ta-a', 'ta')}`)
+      .set('Idempotency-Key', 'history-publish');
+    assert.equal(published.status, 200);
+    assertProblem(
+      await decide('lab-a', id, { verdict: 'violation', evidenceLines: [4] }),
+      409,
+      'lab-published',
+    );
+    assert.equal((await history(id)).body.items.length, 1);
+  });
+
+  test('pages with a cursor, newest first', async () => {
+    const { items } = await judgedLab();
+    const id = items[0].id;
+    for (let i = 0; i < 51; i++) {
+      await decide(
+        'lab-a',
+        id,
+        i % 2
+          ? { verdict: 'pass' }
+          : { verdict: 'violation', evidenceLines: [4] },
+      );
+    }
+    const first = (await history(id)).body;
+    assert.equal(first.items.length, 50);
+    const second = (await history(id, 'ta-a', 'ta', 'lab-a', first.nextCursor))
+      .body;
+    assert.equal(second.items.length, 1);
+    assert.equal(second.nextCursor, undefined);
+    assertProblem(
+      await history(id, 'ta-a', 'ta', 'lab-a', 'nope'),
+      400,
+      'invalid-cursor',
+    );
+  });
+
+  test('access: 401, 404 for a TA of another class, 403 for a student, 404 for a verdict of another lab', async () => {
+    const { items } = await judgedLab();
+    const id = items[0].id;
+    await decide('lab-a', id, { verdict: 'pass' });
+    assertProblem(
+      await request(app).get(`/labs/lab-a/review-queue/${id}/history`),
+      401,
+      'unauthenticated',
+    );
+    assertProblem(await history(id, 'ta-b'), 404, 'lab-not-found');
+    assertProblem(await history(id, 's-b', 'student'), 404, 'lab-not-found');
+    assertProblem(await history(id, 's-a', 'student'), 403, 'staff-only');
+    assertProblem(
+      await history(id, 'ta-b', 'ta', 'lab-b'),
+      404,
+      'verdict-not-found',
+    );
+    assertProblem(await history('none'), 404, 'verdict-not-found');
+  });
+});
+
 describe('the human gate: a student never sees a verdict or a deduction', () => {
   test('before and after the TA decides, the submission shows only its status', async () => {
     const { submissionId, items } = await judgedLab();
