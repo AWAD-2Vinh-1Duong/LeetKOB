@@ -79,3 +79,5 @@ for (const [label, key] of [
     });
   });
 }
+
+// Temporary comment to verify live CODEOWNERS review requirement (W2.3).
