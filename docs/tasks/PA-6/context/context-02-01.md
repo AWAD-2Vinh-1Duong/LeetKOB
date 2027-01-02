@@ -23,3 +23,7 @@
 
 - Thêm hợp đồng xử lý chỉ dẫn trong literal và bốn fixture C++ độc lập ở `backend/eval/injection-literals`. Không sửa hai bộ eval cũ.
 - Chạy checker thật trong worker VPS, chỉ dùng dữ liệu tạm. Cả bốn verdict đều là violation, custom recall 6/6, không trừ nhầm hoặc unsure. Giữ prompt và sanitizer. Lưu tóm tắt ở `submission/assets/model/`, cách chạy và kết quả ở `model-checks.md`.
+
+## Thế Vinh · Task 3 (F11)
+
+- Viết hợp đồng `modelAlert` và probe, thêm test tại `backend/tests/observability/` trước code. Bốn test mới đỏ khi chưa triển khai. Các ca probe dùng HTTP stub trên loopback.

@@ -209,3 +209,41 @@ about the submission, such as an appeal, have their own traces and are found in 
   `error` log row (`service: "api"`, `event: "alert.fired"`, same timestamp) in
   `obs_logs`. That history is the proof the alert fired; the `history` array is newest
   first (max 20).
+
+## Model failure alert
+
+`GET /observability/overview` adds `modelAlert` alongside the existing SLO
+`alert`. The API evaluates both rules every five seconds with independent
+60-second cooldowns. Each history contains the newest 20 firings of that rule
+only. Each firing creates an `obs_alerts` row and an `alert.fired` log.
+
+```json
+{
+  "rule": "model-failure-rate",
+  "windowMinutes": 15,
+  "threshold": 0.2,
+  "calls": 4,
+  "failures": 1,
+  "rate": 0.25,
+  "breached": true,
+  "lastFiredAt": null,
+  "history": []
+}
+```
+
+Count `model.call` spans starting in the window. The numerator counts
+`model-error`, `timeout` and `schema` outcomes. Skipped calls generate no span.
+With zero calls the rate is null and the alert is inactive. Fire when the
+unrounded rate strictly exceeds `OBS_MODEL_FAILURE_THRESHOLD` (fraction in
+[0, 1], default 0.2). `OBS_MODEL_WINDOW_MINUTES` defaults to 15 and accepts
+whole minutes from 1 to 1440. Stored values and thresholds are fractions.
+
+## Operator probe
+
+Run `node backend/src/probe-model.js` after deploying or upgrading 9router.
+Using the worker's model settings, verify the configured ID in `GET /models`
+and make one short `POST /chat/completions` request under the configured
+`LLM_TIMEOUT_MS` (default 60 seconds). Require JSON content exactly matching
+`{"ok":true}`. Missing configuration, unavailable model, HTTP error, timeout,
+error payload or malformed reply must exit nonzero. Print only a fixed status
+and stage, never the response body, headers or credentials.
