@@ -1,6 +1,6 @@
 # Review queue
 
-Revision 3. Source of truth for the content of `GET /labs/{labId}/review-queue` and for `PUT /labs/{labId}/review-queue/{verdictId}`. Who may open the queue, and the order of the checks, is in `auth-and-lab-access.md` section 4. Errors are RFC 9457 problem details with `type` = `https://leettkob.dev/problems/<slug>`; a slug used in another contract keeps its status there.
+Revision 4. Source of truth for the content of `GET /labs/{labId}/review-queue`, for `PUT /labs/{labId}/review-queue/{verdictId}` and for `GET /labs/{labId}/review-queue/{verdictId}/history`. Who may open the queue, and the order of the checks, is in `auth-and-lab-access.md` section 4. Errors are RFC 9457 problem details with `type` = `https://leettkob.dev/problems/<slug>`; a slug used in another contract keeps its status there.
 
 A verdict is one (submission, constraint) pair. The hard rules or the model write a **proposal** (`pass`, `violation` or `unsure`). Only a TA's **decision** (`pass` or `violation`) can become a deduction, and the Publish endpoint freezes the reviewed deductions for student access. Students never see a proposal or a decision before publishing (product owners' FAQ-08).
 
@@ -41,7 +41,7 @@ A verdict is one (submission, constraint) pair. The hard rules or the model writ
 
 ## 2. PUT /labs/{labId}/review-queue/{verdictId}
 
-A TA of the lab's class, or an admin, records a decision on one verdict. Sending it again replaces the previous decision, so the request is safe to repeat.
+A TA of the lab's class, or an admin, records a decision on one verdict. Sending it again replaces the previous decision, so the request is safe to repeat. Every change is kept in the history (section 3).
 
 Body (no other field):
 
@@ -65,3 +65,37 @@ Body (no other field):
 | 404    | `verdict-not-found`      | No verdict with this id belongs to this lab.                                                                                         |
 | 422    | `evidence-not-in-source` | An evidence line is outside the source or is blank.                                                                                  |
 | 409    | `lab-published`          | The lab is published, so its decisions are frozen. Use an appeal or a correction (`appeals.md`).                                     |
+
+## 3. GET /labs/{labId}/review-queue/{verdictId}/history
+
+Every change of the decision on one verdict: who, when, the old verdict and the new one (FAQ-10). For a `ta` of the lab's class or an `admin`, before and after publishing.
+
+```json
+{
+  "items": [
+    {
+      "id": "string",
+      "oldVerdict": "violation",
+      "oldEvidence": [{ "line": 4, "text": "std::sort(a, a + n);" }],
+      "newVerdict": "pass",
+      "newEvidence": [],
+      "changedBy": "ta-1",
+      "changedAt": "2027-01-02T10:05:00.000Z"
+    }
+  ]
+}
+```
+
+- Newest first, at most 50 per page, with `nextCursor` and `cursor` as in section 1. A verdict nobody has decided returns `{ "items": [] }`.
+- The first decision is a change too: its `oldVerdict` and `oldEvidence` are the proposal's, so `oldVerdict` can be `unsure` only there.
+- A change is a new verdict, other evidence lines, or another person deciding. The same person sending the same decision again adds nothing, so a retried request leaves one entry.
+- The decision and its entry are stored in one transaction. A decision that is refused (section 2) leaves no entry. Entries are never edited or deleted by the API.
+- Decisions made before this revision have no entry. The next change starts from the decision stored at that time.
+
+| Status | Slug                | When                                                |
+| ------ | ------------------- | --------------------------------------------------- |
+| 401    | `unauthenticated`   | No valid bearer token.                              |
+| 404    | `lab-not-found`     | The lab does not exist or the caller cannot see it. |
+| 403    | `staff-only`        | The caller can see the lab but is a student.        |
+| 404    | `verdict-not-found` | No verdict with this id belongs to this lab.        |
+| 400    | `invalid-cursor`    | The cursor is not an entry of this history.         |

@@ -2,6 +2,14 @@
 
 Khi ghi AI Log thì phải ghi ở trên cùng.
 
+## 2027-01-02 — PA#6: Lịch sử đổi quyết định trước Publish (Task 2, Quang Vinh)
+
+Tool: Claude Code
+Asked for: Xem các task cần chỉnh trước vấn đáp, rồi làm Task 2 (lưu lịch sử TA đổi verdict trước Publish theo FAQ-10), gồm cả viết migration.
+Kept: Contract mục 3 của `docs/contract/review-queue.md`, migration `1796500000000_decision-history.sql`, `decisionChange` và `saveDecision` ghi trong một transaction, endpoint `/history`, `DecisionHistory.jsx`. 331 test backend và 44 test frontend đạt, 393 test backend đạt trên PostgreSQL 16 tạm. Chi tiết ở `docs/tasks/PA-6/context/context-02-01.md`.
+Changed:
+Rejected:
+
 ## 2026-12-31 — PA#6: xác nhận ngưỡng sau demo (Thế Vinh)
 
 Tool: Codex

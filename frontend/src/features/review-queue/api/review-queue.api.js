@@ -44,5 +44,41 @@ export function decideVerdict(
   );
 }
 
+/**
+ * One change of the decision on a verdict. For the first one the old side is the proposal.
+ * @typedef {object} DecisionChange
+ * @property {string} id
+ * @property {'pass' | 'violation' | 'unsure'} oldVerdict
+ * @property {EvidenceLine[]} oldEvidence
+ * @property {'pass' | 'violation'} newVerdict
+ * @property {EvidenceLine[]} newEvidence
+ * @property {string} changedBy
+ * @property {string} changedAt
+ */
+
+/**
+ * Newest change first.
+ * @param {import('@/shared/api/client.js').ApiClient} api
+ * @param {string} labId
+ * @param {string} verdictId
+ * @param {string} [cursor]
+ * @returns {Promise<{ items: DecisionChange[], nextCursor?: string }>}
+ */
+export function getDecisionHistory(api, labId, verdictId, cursor) {
+  return api.request(
+    'GET',
+    `/labs/${encodeURIComponent(labId)}/review-queue/${encodeURIComponent(verdictId)}/history`,
+    { query: { cursor } },
+  );
+}
+
+/** @param {string} labId @param {string} verdictId */
+export const decisionHistoryKey = (labId, verdictId) => [
+  'labs',
+  labId,
+  'decision-history',
+  verdictId,
+];
+
 /** @param {string} labId */
 export const reviewQueueKey = (labId) => ['labs', labId, 'review-queue'];

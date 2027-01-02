@@ -120,6 +120,18 @@ export class LabsController {
   };
 
   /** @type {import('express').RequestHandler<{ labId: string, verdictId: string }>} */
+  decisionHistory = async (req, res) => {
+    res.json(
+      await this.labService.decisionHistory(
+        res.locals.user,
+        req.params.labId,
+        req.params.verdictId,
+        req.query.cursor,
+      ),
+    );
+  };
+
+  /** @type {import('express').RequestHandler<{ labId: string, verdictId: string }>} */
   decide = async (req, res) => {
     const user = res.locals.user;
     const lab = await this.labService.getReviewable(user, req.params.labId);

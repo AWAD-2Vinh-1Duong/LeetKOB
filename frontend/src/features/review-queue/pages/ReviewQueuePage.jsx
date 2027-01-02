@@ -15,6 +15,7 @@ import { ProblemNotice } from '@/shared/components/Notice.jsx';
 import { Kbd } from '@/shared/ui/kbd.jsx';
 import {
   decideVerdict,
+  decisionHistoryKey,
   getReviewQueue,
   reviewQueueKey,
 } from '../api/review-queue.api.js';
@@ -97,6 +98,9 @@ export function ReviewQueuePage() {
       queryClient.setQueryData(reviewQueueKey(labId), (data) =>
         replaceItem(/** @type {any} */ (data), updated),
       );
+      queryClient.invalidateQueries({
+        queryKey: decisionHistoryKey(labId, updated.id),
+      });
       const after = items.map((item) =>
         item.id === updated.id ? updated : item,
       );
@@ -207,6 +211,7 @@ export function ReviewQueuePage() {
             {selected ? (
               <VerdictDetail
                 key={selected.id}
+                labId={labId}
                 item={selected}
                 picked={picked}
                 onToggleLine={(line) =>

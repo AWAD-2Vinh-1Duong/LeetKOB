@@ -1,5 +1,5 @@
 import { createHash, randomUUID } from 'node:crypto';
-import { JOB_LEASE_MS } from './judge-jobs.repository.js';
+import { decisionChange, JOB_LEASE_MS } from './judge-jobs.repository.js';
 
 /** @typedef {import('./judge-jobs.repository.js').JudgeJob} JudgeJob */
 /** @typedef {import('./judge-jobs.repository.js').VerdictInput} VerdictInput */
@@ -7,6 +7,7 @@ import { JOB_LEASE_MS } from './judge-jobs.repository.js';
 /** @typedef {import('./judge-jobs.repository.js').JobSubmissionContext} JobSubmissionContext */
 /** @typedef {import('./judge-jobs.repository.js').ReviewRow} ReviewRow */
 /** @typedef {import('./judge-jobs.repository.js').Decision} Decision */
+/** @typedef {import('./judge-jobs.repository.js').DecisionChange} DecisionChange */
 
 /**
  * Deterministic 64-char hex id for (submissionId, constraintId) so verdict writes are idempotent.
@@ -40,6 +41,8 @@ export class InMemoryJudgeJobsRepository {
     this.llmCalls = [];
     /** @type {Map<string, Decision>} TA decisions, keyed by verdict id */
     this.decisions = new Map();
+    /** @type {Map<string, DecisionChange[]>} oldest first, keyed by verdict id */
+    this.decisionChanges = new Map();
   }
 
   /**
@@ -371,11 +374,26 @@ export class InMemoryJudgeJobsRepository {
     const sub =
       v && (await this.submissionRepository?.findById(v.submissionId));
     if (!v || (sub && this.publications.has(sub.labId))) return false;
+    const change = decisionChange(
+      { verdict: v.verdict, evidence: v.evidence },
+      this.decisions.get(verdictId) ?? null,
+      decision,
+    );
+    if (change) {
+      const changes = this.decisionChanges.get(verdictId) ?? [];
+      changes.push({ id: String(changes.length + 1), ...change });
+      this.decisionChanges.set(verdictId, changes);
+    }
     this.decisions.set(verdictId, decision);
     v.deduction = decision.deduction;
     v.isReviewed = true;
     v.reviewedBy = decision.reviewedBy;
     v.reviewedAt = decision.reviewedAt;
     return true;
+  }
+
+  /** @param {string} verdictId */
+  async findDecisionChanges(verdictId) {
+    return [...(this.decisionChanges.get(verdictId) ?? [])].reverse();
   }
 }

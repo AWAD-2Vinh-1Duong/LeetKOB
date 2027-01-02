@@ -148,14 +148,14 @@ A feature creates only the folders it needs. A page file holds the page and its 
 piece with its own markup goes to `components/`, an effect or URL/keyboard logic to `hooks/`,
 and logic with no React to `lib/` where it can be tested.
 
-| Feature        | Folders                                                                                                                                                                           |
-| -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `auth`         | `api/`, `pages/LoginPage`, `components/RequireAuth`, `context/` (SessionProvider, session-context), `lib/session`                                                                 |
-| `labs`         | `api/`, `pages/` (LabPage, CreateLabPage), `components/FormSection`                                                                                                               |
-| `submissions`  | `api/`, `pages/SubmissionStatusPage`, `components/` (SubmitForm, CodeEditor), `hooks/use-live-submission`, `lib/submission-status`                                                |
-| `review-queue` | `api/`, `pages/ReviewQueuePage`, `components/` (QueueFilter, QueueRow, QueueStates, ReviewProgress, VerdictDetail), `hooks/` (use-queue-url, use-review-keys), `lib/review-state` |
-| `publish`      | `api/`, `components/PublishButton`                                                                                                                                                |
-| `appeals`      | `api/`, `pages/LabResultsPage`, `components/` (ResultPanel, AppealCard, MarkRow, MarkHistory, ReasonForm, Evidence, AppealTag), `hooks/` (use-results, use-lab-mutation)          |
+| Feature        | Folders                                                                                                                                                                                            |
+| -------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `auth`         | `api/`, `pages/LoginPage`, `components/RequireAuth`, `context/` (SessionProvider, session-context), `lib/session`                                                                                  |
+| `labs`         | `api/`, `pages/` (LabPage, CreateLabPage), `components/FormSection`                                                                                                                                |
+| `submissions`  | `api/`, `pages/SubmissionStatusPage`, `components/` (SubmitForm, CodeEditor), `hooks/use-live-submission`, `lib/submission-status`                                                                 |
+| `review-queue` | `api/`, `pages/ReviewQueuePage`, `components/` (QueueFilter, QueueRow, QueueStates, ReviewProgress, VerdictDetail, DecisionHistory), `hooks/` (use-queue-url, use-review-keys), `lib/review-state` |
+| `publish`      | `api/`, `components/PublishButton`                                                                                                                                                                 |
+| `appeals`      | `api/`, `pages/LabResultsPage`, `components/` (ResultPanel, AppealCard, MarkRow, MarkHistory, ReasonForm, Evidence, AppealTag), `hooks/` (use-results, use-lab-mutation)                           |
 
 Rules:
 
